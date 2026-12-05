@@ -455,15 +455,39 @@ class Settings(context: Context) {
             Choice(20, "after 20 minutes"), Choice(30, "after 30 minutes"),
         ), 10,
     )
+    val screensaverStyle = Setting(
+        prefs, "screensaver_style", "screensaver style",
+        "Artwork fills the screen with one picture after another, slowly zooming, with the title's logo. Mosaic is a wall of covers " +
+            "drifting slowly across the screen, a cover changing now and then, in the spirit of Media Center's own.",
+        listOf(Choice("artwork", "artwork"), Choice("mosaic", "mosaic")), "artwork",
+    )
     val screensaverShows = Setting(
         prefs, "screensaver_shows", "screensaver shows",
-        "What the screensaver shows: your films' and shows' backdrops (with their logos), your pictures, or both.",
-        listOf(Choice("titles", "films + shows"), Choice("pictures", "pictures"), Choice("both", "both")), "titles",
+        "What the screensaver shows: your films' and shows' artwork (with their logos), your music's artists and albums, your pictures, or everything.",
+        listOf(
+            Choice("titles", "films + shows"), Choice("movies", "films"), Choice("shows", "shows"), Choice("music", "music"),
+            Choice("pictures", "pictures"), Choice("both", "films, shows + pictures"), Choice("all", "everything"),
+        ), "titles",
     )
     val screensaverSeconds = Setting(
         prefs, "screensaver_seconds", "screensaver picture time",
         "How long each picture stays on the screensaver.",
         listOf(Choice(10, "10 seconds"), Choice(15, "15 seconds"), Choice(20, "20 seconds"), Choice(30, "30 seconds"), Choice(60, "1 minute")), 15,
+    )
+    val screensaverInfo = onOff(
+        "screensaver_info", "screensaver details",
+        "The year, rating and genres under each title on the screensaver.", true,
+    )
+    val screensaverSeason = Setting(
+        prefs, "screensaver_season", "seasons + holidays",
+        "Automatic dresses the screensaver for the time of year: snow and Christmas films in December, falling leaves and horror " +
+            "for Halloween, hearts and romance around Valentine's Day, confetti at New Year, and a light touch of the season in between " +
+            "(seasons follow the hemisphere of your TV's country). Holidays only leaves out the seasons; or pick one to keep.",
+        listOf(
+            Choice("auto", "automatic"), Choice("holidays", "holidays only"), Choice("off", "off"),
+            Choice("christmas", "christmas"), Choice("halloween", "halloween"), Choice("valentines", "valentine's day"), Choice("newyear", "new year"),
+            Choice("winter", "winter"), Choice("spring", "spring"), Choice("summer", "summer"), Choice("autumn", "autumn"),
+        ), "auto",
     )
     val visualizer = onOff(
         "visualizer", "music visualizer",
@@ -473,7 +497,7 @@ class Settings(context: Context) {
         "lyrics", "lyrics",
         "Shows a song's lyrics on now playing when the server has them, following along where they're timed.", true,
     )
-    val interfaceSettings get() = listOf(textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverShows, screensaverSeconds, visualizer, lyrics, showDemo, updateCheck)
+    val interfaceSettings get() = listOf(textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverStyle, screensaverShows, screensaverSeconds, screensaverInfo, screensaverSeason, visualizer, lyrics, showDemo, updateCheck)
     val liveTv get() = listOf(liveBitrate, liveResolution, channelBanner, miniGuide)
     val codecs get() = listOf(videoDecoding, allowHevc, allowVp9, allowAv1, allowHdr, allowDolbyVision, softwareAudio, passthrough, hiResAudio, losslessConversions)
 

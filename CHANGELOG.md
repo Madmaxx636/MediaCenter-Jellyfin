@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.3.0
+
+**Screensaver**
+- **Seasons and holidays:** set to automatic, the screensaver dresses for the time of year. December
+  brings snow and your Christmas films, Halloween brings falling leaves and horror, Valentine's Day
+  brings drifting hearts and romance, and New Year brings confetti, each with a greeting under the
+  date. In between there's a light touch of the season: snow in winter, blossom in spring, fireflies
+  in summer, leaves in autumn. Seasons follow the hemisphere of the TV's country; south of the
+  equator, Christmas has twinkling gold lights instead of snow. You can also keep one season or
+  holiday, have holidays only, or switch it off (settings › general › seasons + holidays).
+  Holiday films are found by their tags, genres and names; where the library has only a few, they
+  come round more often among everything else.
+- **Mosaic style:** a tilted wall of covers drifting slowly across the screen, a cover changing
+  now and then, in the spirit of Media Center's own (settings › general › screensaver style).
+- **More to show:** films only, shows only, music (artists' pictures with their logos, or album
+  covers in the mosaic) or everything, besides the choices there were. Under each title, its year,
+  rating and genres (settings › general › screensaver details).
+- **Easier to read:** the time, date and details are white with a soft shadow, so they read over
+  bright and snowy pictures.
+
+**Fixed**
+- **No more going round the same sixty pictures:** the screensaver picked its pictures once and
+  repeated them all evening. It now fetches a fresh batch each time it reaches the end.
+- **No black screens:** a picture that wouldn't load faded to black and stayed there for the
+  whole picture time. It's now skipped.
+- **Kinder to TVs left on:** the time and the title used to sit in exactly the same place for hours,
+  a risk for OLED and plasma screens. They now wander slowly and change sides every 12 minutes.
+
 ## Server plugin 1.0.2
 
 - **Sound uploads work from any browser:** the plugin's page turned away .ogg sounds uploaded from

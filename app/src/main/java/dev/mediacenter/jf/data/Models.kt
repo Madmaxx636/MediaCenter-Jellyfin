@@ -263,6 +263,12 @@ data class ItemQuery(
     val hasImages: String? = null,
     /** False leaves out episodes the server only knows of (not in the library), which can't be played. */
     val isMissing: Boolean? = null,
+    /** Genres by name, pipe-separated ("Horror|Thriller"). */
+    val genres: String? = null,
+    /** Names containing this. */
+    val searchTerm: String? = null,
+    /** Fields to fetch beyond the usual ones ("Genres"). */
+    val fields: String? = null,
 )
 
 enum class ImageKind { Primary, Backdrop, Thumb, Logo }

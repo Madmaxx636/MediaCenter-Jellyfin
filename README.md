@@ -52,8 +52,9 @@ It plays almost anything as-is, and is built to stay smooth on small TV boxes wi
   movie guide, recordings and scheduling.
 - **Music:** now playing with a visualizer and lyrics, a queue, radio and favorites.
 - **Pictures:** slide shows with pan and zoom, transitions, captions and music.
-- **Screensaver** with your server's artwork, which leaves music and paused videos alone; it can
-  be the TV's own screensaver too.
+- **Screensaver** with your server's artwork, full screen or as a drifting mosaic of covers, dressed
+  for the seasons and holidays (snow and Christmas films in December, leaves and horror at
+  Halloween); it leaves music and paused videos alone, and it can be the TV's own screensaver too.
 - **Voice search**, and "search Media Center for…" from the Assistant.
 - **Updates itself** from GitHub releases, once you confirm.
 - **Wallpapers and sizes:** five wallpaper patterns in eight colours (menus and highlights follow
