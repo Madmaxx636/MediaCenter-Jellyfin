@@ -13,7 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,7 +63,6 @@ import dev.mediacenter.jf.ui.components.WText
 import dev.mediacenter.jf.ui.components.WmcTextField
 import dev.mediacenter.jf.ui.components.aeroGlass
 import dev.mediacenter.jf.ui.components.focusWhenReady
-import dev.mediacenter.jf.ui.components.tryFocus
 import dev.mediacenter.jf.ui.theme.Wmc
 import dev.mediacenter.jf.ui.theme.WmcType
 import kotlinx.coroutines.delay
@@ -77,6 +80,7 @@ private enum class Step { Servers, Address, Users, Password, QuickConnect, House
  * With [setup] (from settings, while signed in) it adds a server or signs in more
  * people on one, and whoever is watching stays signed in.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LoginScreen(setup: ServerSetupDest? = null) {
     val app = LocalAppState.current
@@ -244,7 +248,8 @@ fun LoginScreen(setup: ServerSetupDest? = null) {
             val firstTime = found.isNullOrEmpty()
             found = results
             // Nothing typed yet: a server found on the network is the easier pick, so offer it first.
-            if (firstTime && results.isNotEmpty() && step == Step.Address && address.value.isEmpty()) firstFound.tryFocus()
+            // (Once its tile is on screen: it appears with this answer, a frame or two later.)
+            if (firstTime && results.isNotEmpty() && step == Step.Address && address.value.isEmpty()) firstFound.focusWhenReady()
             delay(8_000)
         }
     }
@@ -292,181 +297,186 @@ fun LoginScreen(setup: ServerSetupDest? = null) {
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        TopChrome(showBack = step != start || setup != null)
-        val wide = step == Step.Servers || step == Step.Address || step == Step.Users || step == Step.Household
-        Column(
-            Modifier.padding(start = ScreenPadH + 40.dp, end = ScreenPadH, top = 96.dp, bottom = 24.dp)
-                .then(if (wide) Modifier.fillMaxWidth() else Modifier.width(680.dp))
-                // Scrolls when it's taller than the screen (a server found on the network, a large interface size),
-                // so the buttons at the bottom come into view as the remote reaches them.
-                .aeroGlass(corner = 10.dp, strong = true).verticalScroll(rememberScrollState()).padding(28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            val serverName = server?.label ?: "your server"
-            when (step) {
-                Step.Servers -> {
-                    WText("choose a server", WmcType.Hero)
-                    WText("Your saved servers, and any Jellyfin servers found on your network. Rename or remove them in settings › servers.", WmcType.Body, maxLines = 2)
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()),
-                    ) {
-                        store.servers.forEachIndexed { i, saved ->
-                            ServerTile(
-                                saved, if (i == 0) Modifier.focusRequester(first) else Modifier,
-                                onClick = { openServer(saved) },
-                                // Held: its options, as everywhere else; removing it is a choice there, not the hold itself.
-                                onHold = {
-                                    // This screen's own "open" (inside a menu choice, the name would mean the app's).
-                                    val open = { openServer(saved) }
-                                    app.showMenu(saved.label, listOf(
-                                        dev.mediacenter.jf.ui.screens.MenuChoice("open", Glyph.Server) { open() },
-                                        dev.mediacenter.jf.ui.screens.MenuChoice("remove from this TV", Glyph.Exit) {
-                                            forgetServer(saved)
-                                            toast = "Removed ${saved.label} and its sign-ins from this TV"
-                                        },
-                                    ))
-                                },
+    // Scrolls only as far as needed to show what's chosen, rather than to the TV's usual third of the way down,
+    // which pushed the heading off the top when a found server was chosen.
+    val edgeMargin = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides remember(edgeMargin) { edgeOnly(edgeMargin) }) {
+        Box(Modifier.fillMaxSize()) {
+            TopChrome(showBack = step != start || setup != null)
+            val wide = step == Step.Servers || step == Step.Address || step == Step.Users || step == Step.Household
+            Column(
+                Modifier.padding(start = ScreenPadH + 40.dp, end = ScreenPadH, top = 96.dp, bottom = 24.dp)
+                    .then(if (wide) Modifier.fillMaxWidth() else Modifier.width(680.dp))
+                    // Scrolls when it's taller than the screen (a server found on the network, a large interface size),
+                    // so the buttons at the bottom come into view as the remote reaches them.
+                    .aeroGlass(corner = 10.dp, strong = true).verticalScroll(rememberScrollState()).padding(28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                val serverName = server?.label ?: "your server"
+                when (step) {
+                    Step.Servers -> {
+                        WText("choose a server", WmcType.Hero)
+                        WText("Your saved servers, and any Jellyfin servers found on your network. Rename or remove them in settings › servers.", WmcType.Body, maxLines = 2)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()),
+                        ) {
+                            store.servers.forEachIndexed { i, saved ->
+                                ServerTile(
+                                    saved, if (i == 0) Modifier.focusRequester(first) else Modifier,
+                                    onClick = { openServer(saved) },
+                                    // Held: its options, as everywhere else; removing it is a choice there, not the hold itself.
+                                    onHold = {
+                                        // This screen's own "open" (inside a menu choice, the name would mean the app's).
+                                        val open = { openServer(saved) }
+                                        app.showMenu(saved.label, listOf(
+                                            dev.mediacenter.jf.ui.screens.MenuChoice("open", Glyph.Server) { open() },
+                                            dev.mediacenter.jf.ui.screens.MenuChoice("remove from this TV", Glyph.Exit) {
+                                                forgetServer(saved)
+                                                toast = "Removed ${saved.label} and its sign-ins from this TV"
+                                            },
+                                        ))
+                                    },
+                                )
+                            }
+                            AddTile("add server", Glyph.Plus, if (store.servers.isEmpty()) Modifier.focusRequester(first) else Modifier) {
+                                address.value = ""; step = Step.Address
+                            }
+                            if (app.settings.showDemo.value) AddTile("try the demo", Glyph.Movies) { app.startDemo() }
+                        }
+                        FoundServers(found, store.servers, firstFound, ::pickFound)
+                    }
+                    Step.Address -> {
+                        WText(if (store.servers.isEmpty()) "welcome" else "add a server", WmcType.Hero)
+                        WText(
+                            "Pick a server found on your network, or type its address, like 192.168.1.20 or jellyfin.local:8096.",
+                            WmcType.Body, maxLines = 2,
+                        )
+                        FoundServers(found, store.servers, firstFound, ::pickFound)
+                        val nextButton = remember { FocusRequester() }
+                        StateField(
+                            address, "server address",
+                            // Down from the address goes to "next", the obvious next step.
+                            Modifier.width(460.dp).focusRequester(first).focusProperties { down = nextButton },
+                            keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, onDone = { connect() },
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ActionButton("next", { connect() }, Modifier.width(180.dp).focusRequester(nextButton), Glyph.Play)
+                            if (app.settings.showDemo.value && store.servers.isEmpty() && setup == null) {
+                                ActionButton("try the demo", { app.startDemo() }, Modifier.width(220.dp), Glyph.Movies)
+                            }
+                        }
+                    }
+                    Step.Users -> {
+                        WText("who's watching?", WmcType.Hero)
+                        WText(serverName, WmcType.Body)
+                        val saved = server?.users.orEmpty()
+                        val others = publicUsers.filter { p -> saved.none { it.id == p.id } }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(22.dp),
+                            modifier = Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()),
+                        ) {
+                            var index = 0
+                            saved.forEach { user ->
+                                UserTile(
+                                    user.name, userImage(server, user.id, user.imageTag),
+                                    if (index++ == 0) Modifier.focusRequester(first) else Modifier, caption = "signed in",
+                                ) { resume(user) }
+                            }
+                            others.forEach { user ->
+                                UserTile(
+                                    user.name ?: "", userImage(server, user.id, user.primaryImageTag),
+                                    if (index++ == 0) Modifier.focusRequester(first) else Modifier,
+                                ) {
+                                    username.value = user.name ?: ""
+                                    password.value = ""
+                                    if (!user.hasPassword) signIn() else step = Step.Password
+                                }
+                            }
+                            UserTile("someone else", null, if (index++ == 0) Modifier.focusRequester(first) else Modifier, glyph = Glyph.User) {
+                                username.value = ""; password.value = ""; step = Step.Password
+                            }
+                            UserTile("quick connect", null, glyph = Glyph.Tv) { step = Step.QuickConnect }
+                        }
+                        // Right under the people, so it's easy to find (a tile would scroll off past them).
+                        if (setup == null) {
+                            ActionButton(
+                                "switch server", { app.switchingServer = null; step = Step.Servers },
+                                Modifier.width(400.dp).padding(top = 4.dp), Glyph.Server,
+                                detail = if (store.servers.size > 1) "${store.servers.size} saved" else "add or choose another",
                             )
                         }
-                        AddTile("add server", Glyph.Plus, if (store.servers.isEmpty()) Modifier.focusRequester(first) else Modifier) {
-                            address.value = ""; step = Step.Address
-                        }
-                        if (app.settings.showDemo.value) AddTile("try the demo", Glyph.Movies) { app.startDemo() }
                     }
-                    FoundServers(found, store.servers, firstFound, ::pickFound)
-                }
-                Step.Address -> {
-                    WText(if (store.servers.isEmpty()) "welcome" else "add a server", WmcType.Hero)
-                    WText(
-                        "Pick a server found on your network, or type its address, like 192.168.1.20 or jellyfin.local:8096.",
-                        WmcType.Body, maxLines = 2,
-                    )
-                    FoundServers(found, store.servers, firstFound, ::pickFound)
-                    val nextButton = remember { FocusRequester() }
-                    StateField(
-                        address, "server address",
-                        // Down from the address goes to "next", the obvious next step.
-                        Modifier.width(460.dp).focusRequester(first).focusProperties { down = nextButton },
-                        keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, onDone = { connect() },
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ActionButton("next", { connect() }, Modifier.width(180.dp).focusRequester(nextButton), Glyph.Play)
-                        if (app.settings.showDemo.value && store.servers.isEmpty() && setup == null) {
-                            ActionButton("try the demo", { app.startDemo() }, Modifier.width(220.dp), Glyph.Movies)
-                        }
-                    }
-                }
-                Step.Users -> {
-                    WText("who's watching?", WmcType.Hero)
-                    WText(serverName, WmcType.Body)
-                    val saved = server?.users.orEmpty()
-                    val others = publicUsers.filter { p -> saved.none { it.id == p.id } }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(22.dp),
-                        modifier = Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()),
-                    ) {
-                        var index = 0
-                        saved.forEach { user ->
-                            UserTile(
-                                user.name, userImage(server, user.id, user.imageTag),
-                                if (index++ == 0) Modifier.focusRequester(first) else Modifier, caption = "signed in",
-                            ) { resume(user) }
-                        }
-                        others.forEach { user ->
-                            UserTile(
-                                user.name ?: "", userImage(server, user.id, user.primaryImageTag),
-                                if (index++ == 0) Modifier.focusRequester(first) else Modifier,
-                            ) {
-                                username.value = user.name ?: ""
-                                password.value = ""
-                                if (!user.hasPassword) signIn() else step = Step.Password
+                    Step.Household -> {
+                        WText("who else watches here?", WmcType.Hero)
+                        WText(
+                            "Sign in everyone who uses this TV on $serverName, and next time they're one press away, with no password.",
+                            WmcType.Body, maxLines = 2,
+                        )
+                        val saved = server?.users.orEmpty()
+                        val others = publicUsers.filter { p -> saved.none { it.id == p.id } }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(22.dp),
+                            modifier = Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()),
+                        ) {
+                            // The next person to add gets focus, since that's the likely next press.
+                            others.forEachIndexed { i, user ->
+                                UserTile(
+                                    user.name ?: "", userImage(server, user.id, user.primaryImageTag),
+                                    if (i == 0) Modifier.focusRequester(first) else Modifier,
+                                ) {
+                                    username.value = user.name ?: ""
+                                    password.value = ""
+                                    if (!user.hasPassword) signIn() else step = Step.Password
+                                }
+                            }
+                            UserTile("someone else", null, if (others.isEmpty()) Modifier.focusRequester(first) else Modifier, glyph = Glyph.User) {
+                                username.value = ""; password.value = ""; step = Step.Password
+                            }
+                            UserTile("quick connect", null, glyph = Glyph.Tv) { step = Step.QuickConnect }
+                            saved.forEach { user ->
+                                UserTile(user.name, userImage(server, user.id, user.imageTag), caption = "saved ✓") {}
                             }
                         }
-                        UserTile("someone else", null, if (index++ == 0) Modifier.focusRequester(first) else Modifier, glyph = Glyph.User) {
-                            username.value = ""; password.value = ""; step = Step.Password
-                        }
-                        UserTile("quick connect", null, glyph = Glyph.Tv) { step = Step.QuickConnect }
-                    }
-                    // Right under the people, so it's easy to find (a tile would scroll off past them).
-                    if (setup == null) {
-                        ActionButton(
-                            "switch server", { app.switchingServer = null; step = Step.Servers },
-                            Modifier.width(400.dp).padding(top = 4.dp), Glyph.Server,
-                            detail = if (store.servers.size > 1) "${store.servers.size} saved" else "add or choose another",
-                        )
-                    }
-                }
-                Step.Household -> {
-                    WText("who else watches here?", WmcType.Hero)
-                    WText(
-                        "Sign in everyone who uses this TV on $serverName, and next time they're one press away, with no password.",
-                        WmcType.Body, maxLines = 2,
-                    )
-                    val saved = server?.users.orEmpty()
-                    val others = publicUsers.filter { p -> saved.none { it.id == p.id } }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(22.dp),
-                        modifier = Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()),
-                    ) {
-                        // The next person to add gets focus, since that's the likely next press.
-                        others.forEachIndexed { i, user ->
-                            UserTile(
-                                user.name ?: "", userImage(server, user.id, user.primaryImageTag),
-                                if (i == 0) Modifier.focusRequester(first) else Modifier,
-                            ) {
-                                username.value = user.name ?: ""
-                                password.value = ""
-                                if (!user.hasPassword) signIn() else step = Step.Password
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp)) {
+                            val l = lead
+                            ActionButton(
+                                "done", ::householdDone, Modifier.width(if (l != null) 340.dp else 180.dp), Glyph.Check,
+                                detail = l?.let { "continue as ${it.userName}" },
+                            )
+                            val s = server
+                            if (setup != null && s != null && s.users.isNotEmpty() && app.currentServer()?.id != s.id) {
+                                ActionButton("switch to ${s.label}", { app.openServer(s) }, Modifier.width(340.dp), Glyph.Server)
                             }
                         }
-                        UserTile("someone else", null, if (others.isEmpty()) Modifier.focusRequester(first) else Modifier, glyph = Glyph.User) {
-                            username.value = ""; password.value = ""; step = Step.Password
-                        }
-                        UserTile("quick connect", null, glyph = Glyph.Tv) { step = Step.QuickConnect }
-                        saved.forEach { user ->
-                            UserTile(user.name, userImage(server, user.id, user.imageTag), caption = "saved ✓") {}
-                        }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp)) {
-                        val l = lead
-                        ActionButton(
-                            "done", ::householdDone, Modifier.width(if (l != null) 340.dp else 180.dp), Glyph.Check,
-                            detail = l?.let { "continue as ${it.userName}" },
+                    Step.Password -> {
+                        WText("sign in", WmcType.Hero)
+                        WText("Sign in to $serverName. You'll stay signed in on this device, so you won't need your password next time.", WmcType.Body, maxLines = 2)
+                        StateField(username, "user name", Modifier.width(460.dp).focusRequester(first))
+                        StateField(
+                            password, "password", Modifier.width(460.dp), password = true,
+                            keyboardType = KeyboardType.Password, imeAction = ImeAction.Done, onDone = { signIn() },
                         )
-                        val s = server
-                        if (setup != null && s != null && s.users.isNotEmpty() && app.currentServer()?.id != s.id) {
-                            ActionButton("switch to ${s.label}", { app.openServer(s) }, Modifier.width(340.dp), Glyph.Server)
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ActionButton("sign in", { signIn() }, Modifier.width(180.dp), Glyph.Play)
+                            ActionButton("use quick connect", { step = Step.QuickConnect }, Modifier.width(260.dp), Glyph.Tv)
                         }
                     }
-                }
-                Step.Password -> {
-                    WText("sign in", WmcType.Hero)
-                    WText("Sign in to $serverName. You'll stay signed in on this device, so you won't need your password next time.", WmcType.Body, maxLines = 2)
-                    StateField(username, "user name", Modifier.width(460.dp).focusRequester(first))
-                    StateField(
-                        password, "password", Modifier.width(460.dp), password = true,
-                        keyboardType = KeyboardType.Password, imeAction = ImeAction.Done, onDone = { signIn() },
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ActionButton("sign in", { signIn() }, Modifier.width(180.dp), Glyph.Play)
-                        ActionButton("use quick connect", { step = Step.QuickConnect }, Modifier.width(260.dp), Glyph.Tv)
+                    Step.QuickConnect -> {
+                        WText("quick connect", WmcType.Hero)
+                        WText(
+                            "On your phone or computer, open Jellyfin, go to your profile and choose Quick Connect, then enter this code:",
+                            WmcType.Body, maxLines = 3,
+                        )
+                        val code = quick?.code
+                        if (code == null) BusyIndicator() else WText(code.chunked(3).joinToString(" "), WmcType.Hero.copy(fontSize = WmcType.Hero.fontSize * 1.5f), color = Wmc.Accent)
+                        ActionButton("sign in with a password instead", { step = Step.Password }, Modifier.width(360.dp).focusRequester(first), Glyph.User)
                     }
                 }
-                Step.QuickConnect -> {
-                    WText("quick connect", WmcType.Hero)
-                    WText(
-                        "On your phone or computer, open Jellyfin, go to your profile and choose Quick Connect, then enter this code:",
-                        WmcType.Body, maxLines = 3,
-                    )
-                    val code = quick?.code
-                    if (code == null) BusyIndicator() else WText(code.chunked(3).joinToString(" "), WmcType.Hero.copy(fontSize = WmcType.Hero.fontSize * 1.5f), color = Wmc.Accent)
-                    ActionButton("sign in with a password instead", { step = Step.Password }, Modifier.width(360.dp).focusRequester(first), Glyph.User)
-                }
+                if (busy) BusyIndicator(size = 36.dp)
+                error?.let { WText(it, WmcType.Label, color = Wmc.Warning, maxLines = 3) }
             }
-            if (busy) BusyIndicator(size = 36.dp)
-            error?.let { WText(it, WmcType.Label, color = Wmc.Warning, maxLines = 3) }
         }
     }
 }
@@ -614,3 +624,16 @@ private fun StateField(
     imeAction: ImeAction = ImeAction.Next,
     onDone: () -> Unit = {},
 ) = WmcTextField(state.value, { state.value = it }, label, modifier, password, keyboardType, imeAction, onDone)
+
+/** Brings what's focused into view by scrolling no further than needed, leaving [margin] for its glow. */
+@OptIn(ExperimentalFoundationApi::class)
+private fun edgeOnly(margin: Float) = object : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val m = margin.coerceAtMost(((containerSize - size) / 2f).coerceAtLeast(0f))
+        return when {
+            offset < m -> offset - m
+            offset + size > containerSize - m -> offset + size - (containerSize - m)
+            else -> 0f
+        }
+    }
+}

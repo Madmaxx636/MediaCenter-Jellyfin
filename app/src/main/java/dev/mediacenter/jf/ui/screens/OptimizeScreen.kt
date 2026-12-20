@@ -151,8 +151,11 @@ fun OptimizeScreen(dest: OptimizeDest) {
                             ChosenRow("live tv quality", s.liveBitrate)
                             ChosenRow("audio output", s.surround)
                             Box(Modifier.height(4.dp))
-                            ActionButton("done", { app.navigator.pop() }, Modifier.focusRequester(doneButton), Glyph.Check)
-                            ActionButton("settings", { app.navigator.pop(); app.navigator.push(SettingsDest()) }, glyph = Glyph.Settings)
+                            // Side by side: stacked, the second one fell below the panel's edge.
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                ActionButton("done", { app.navigator.pop() }, Modifier.weight(1f).focusRequester(doneButton), Glyph.Check)
+                                ActionButton("settings", { app.navigator.pop(); app.navigator.push(SettingsDest()) }, Modifier.weight(1f), Glyph.Settings)
+                            }
                         }
                     }
                 }

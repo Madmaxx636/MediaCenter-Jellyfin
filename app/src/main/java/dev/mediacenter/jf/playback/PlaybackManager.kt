@@ -1215,8 +1215,14 @@ class PlaybackManager(
         }
     }
 
+    /** The stream whose stop the server has been told of, so it's told once (the end of a queue stops it twice over). */
+    private var stopReported: Any? = null
+
     private fun reportStopped() {
         progressJob?.cancel()
+        val stream = _nowPlaying.value?.stream
+        if (stream != null && stream === stopReported) return
+        stopReported = stream
         report { r, rep -> r.reportStop(rep) }
     }
 

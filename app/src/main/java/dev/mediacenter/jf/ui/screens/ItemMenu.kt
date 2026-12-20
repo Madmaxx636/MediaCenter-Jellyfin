@@ -270,6 +270,8 @@ private fun countOf(items: List<BaseItem>): String {
 }
 
 /** Plays one title: an episode carries on through the rest of the show, into the next seasons, as OK on it does. */
+suspend fun playTitle(app: AppState, repo: MediaRepository, item: BaseItem, resume: Boolean) = app.playItem(repo, item, resume)
+
 private suspend fun AppState.playItem(repo: MediaRepository, item: BaseItem, resume: Boolean) {
     val queue = if (item.type == "Episode" && item.seriesId != null) {
         runCatching { repo.episodesFrom(item.seriesId, item.id) }.getOrDefault(emptyList())

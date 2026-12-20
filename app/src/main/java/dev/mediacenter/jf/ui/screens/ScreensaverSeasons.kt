@@ -256,6 +256,8 @@ private fun starPath() = Path().apply {
 
 /** The holiday's glow along the bottom of the screen. */
 fun Modifier.seasonGlow(colour: Color?): Modifier = if (colour == null) this else drawWithCache {
-    val brush = Brush.verticalGradient(0.55f to Color.Transparent, 1f to colour)
-    onDrawBehind { drawRect(brush) }
+    val brush = Brush.verticalGradient(0.55f to Color.Transparent, 1f to colour, startY = 0f, endY = size.height)
+    // Clear above 55% of the way down, so only the part below is drawn.
+    val from = kotlin.math.floor(size.height * 0.55f)
+    onDrawBehind { drawRect(brush, androidx.compose.ui.geometry.Offset(0f, from), androidx.compose.ui.geometry.Size(size.width, size.height - from)) }
 }

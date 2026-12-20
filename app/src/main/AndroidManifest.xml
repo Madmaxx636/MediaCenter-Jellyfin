@@ -6,6 +6,9 @@
     <!-- For updating itself from its GitHub releases; Android still asks before installing. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- The TV's home screen "Continue watching" row (HomeScreenRow). -->
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
+
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <!-- Voice search: lets the app see whether the TV has speech recognition (Android 11 and later hide it otherwise). -->
@@ -46,6 +49,12 @@
                 <action android:name="android.intent.action.SEARCH" />
                 <action android:name="com.google.android.gms.actions.SEARCH_ACTION" />
                 <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- A film or episode chosen on the TV's home screen "Continue watching" row. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="mediacenter" android:host="play" />
             </intent-filter>
         </activity>
 

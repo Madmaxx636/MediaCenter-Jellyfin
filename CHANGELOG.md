@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.4.0
+
+- **Continue watching on the TV's home screen:** films and episodes you're part way through, and
+  the next episode of shows you're watching, now appear in the TV's own "Continue watching" (or
+  "Play Next") row, for whoever is signed in. Choosing one there opens Media Center and carries on
+  playing it. Something you remove from the row stays off it until you watch it some more. Android 8
+  and later; turn it off in settings › general › continue watching on the home screen.
+
+- **Smoother screensaver on TV boxes:** both styles now take far less drawing per frame, so a box
+  with a modest graphics chip keeps up where it used to drop frames. Its shading had been drawn
+  over the whole screen three times every frame, though it only shows at the edges; it's now drawn
+  only where it shows. Each cover on the mosaic was drawn four times every frame (a dark tile, the
+  picture, its sheen and its rim); its rounded corners, sheen and rim are now put on the picture
+  once as it loads. They look the same. Measured on an emulator set up to be limited by its
+  graphics like a TV box, the mosaic went from about 10 to 26 frames a second and the artwork
+  style from about 13 to 23. On ordinary graphics the mosaic holds a steady 60, waiting on the
+  graphics chip for 0.3 ms a frame instead of 12.
+
+**Fixed**
+- **Servers found on the network can be reached:** a server that doesn't know its own network
+  address announces itself as 127.0.0.1, which on the TV means the TV itself, so picking it failed.
+  The app now uses the address the server answered from.
+- **The welcome screen offers the server it found:** it meant to put the cursor on a server found on
+  the network but left it in the address box, scrolled down past the heading.
+- **"Optimize for this TV":** the settings button under "done" was cut off by the bottom of the panel.
+  The two buttons now sit side by side.
+- **Screensaver details were dimmed:** the year, rating and genres under a title sat beneath the
+  screensaver's dark edges, so they came out grey on bright pictures. They're now drawn over them.
+- **Holiday films stay out of a music or pictures screensaver:** set to music, the screensaver still
+  mixed in Christmas films in December, cropped into square album tiles. Holidays now bring only
+  their snow, leaves or hearts and greeting there.
+- **The mosaic no longer changes all at once:** every ten minutes, when new covers arrived, every
+  cover on the wall changed together. New covers now come in one at a time, like the rest.
+- **The mosaic's rows each have their own order:** every row ran through the covers in the same
+  sequence, so the wall looked patterned.
+- **The server hears once that a video stopped:** reaching the end of a queue told it twice.
+
 ## 1.3.0
 
 **Screensaver**

@@ -22,6 +22,7 @@ class MainActivity : ComponentActivity() {
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { state.playback.frameRate.collect { matchFrameRate(it) } }
         }
         openSearch(intent)
+        openHomeRow(intent)
         // Android plays its own click and D-pad sounds on views; turn those off so only ours play.
         window.decorView.isSoundEffectsEnabled = false
         setContent {
@@ -51,6 +52,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         openSearch(intent)
+        openHomeRow(intent)
+    }
+
+    /** A film or episode chosen on the TV's home screen row: carries on playing it. */
+    private fun openHomeRow(intent: android.content.Intent?) {
+        HomeScreenRow.link(intent)?.let(state::openHomeRowLink)
     }
 
     /** "Search Media Center for…" from the Assistant or the TV's own search: straight to search, words filled in. */
@@ -169,6 +176,8 @@ class MainActivity : ComponentActivity() {
         if (!isChangingConfigurations) {
             holdJob?.cancel()
             state.playback.pauseIfActive()
+            // Once the server has heard where playback stopped.
+            state.refreshHomeRow(afterMs = 2_000)
         }
     }
 }

@@ -55,6 +55,8 @@ It plays almost anything as-is, and is built to stay smooth on small TV boxes wi
 - **Screensaver** with your server's artwork, full screen or as a drifting mosaic of covers, dressed
   for the seasons and holidays (snow and Christmas films in December, leaves and horror at
   Halloween); it leaves music and paused videos alone, and it can be the TV's own screensaver too.
+- **Continue watching on the TV's home screen:** what you're part way through and the next episode
+  of your shows, in the TV's own row; choose one there to carry on playing it.
 - **Voice search**, and "search Media Center for…" from the Assistant.
 - **Updates itself** from GitHub releases, once you confirm.
 - **Wallpapers and sizes:** five wallpaper patterns in eight colours (menus and highlights follow

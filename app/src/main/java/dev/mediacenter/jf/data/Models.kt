@@ -132,6 +132,7 @@ data class UserData(
     val played: Boolean = false,
     val unplayedItemCount: Int? = null,
     val playedPercentage: Double? = null,
+    val lastPlayedDate: String? = null,
 )
 
 @Serializable

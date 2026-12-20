@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -54,6 +55,8 @@ import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import coil3.request.transformations
+import coil3.transform.Transformation
 import dev.mediacenter.jf.AppState
 import dev.mediacenter.jf.data.BaseItem
 import dev.mediacenter.jf.data.ImageKind
@@ -71,8 +74,10 @@ import dev.mediacenter.jf.ui.theme.WmcType
 import kotlinx.coroutines.delay
 import java.util.Date
 import kotlin.math.cos
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /** One picture on the screensaver: the artwork, and what it's from (a title's logo or name, and a line about it). */
@@ -101,9 +106,9 @@ fun Screensaver(app: AppState) {
     // Every 12 minutes the time and the title change sides.
     val flipped by remember { derivedStateOf { floor(seconds.value / (12 * 60)).toInt() % 2 == 1 } }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        if (settings.screensaverStyle.value == "mosaic") Mosaic(app, season, seconds)
+        // The artwork style puts its shade under the title itself, so the title stays bright.
+        if (settings.screensaverStyle.value == "mosaic") { Mosaic(app, season, seconds); Shade() }
         else Artwork(app, season, flipped, seconds)
-        Shade()
         Crossfade(flipped, Modifier.fillMaxSize(), animationSpec = tween(1_500), label = "clock shade") { left -> ClockShade(left) }
         Box(Modifier.fillMaxSize().seasonGlow(season.glow))
         SeasonalEffect(season.effect, seconds)
@@ -144,23 +149,53 @@ private val Bright = Color(0xF0FFFFFF)
 @Composable
 private fun ClockShade(left: Boolean) = Box(
     Modifier.fillMaxSize().drawWithCache {
+        val radius = size.width * 0.42f
         val corner = Offset(if (left) 0f else size.width, 0f)
-        val shade = Brush.radialGradient(0f to Color(0xA0000000), 0.5f to Color(0x50000000), 1f to Color.Transparent, center = corner, radius = size.width * 0.42f)
-        onDrawBehind { drawRect(shade) }
+        val shade = Brush.radialGradient(0f to Color(0xA0000000), 0.5f to Color(0x50000000), 1f to Color.Transparent, center = corner, radius = radius)
+        // Only the square it reaches: past its radius it's clear, and the chip needn't fill the rest of the screen.
+        val box = Size(minOf(radius, size.width), minOf(radius, size.height))
+        val at = Offset(if (left) 0f else size.width - box.width, 0f)
+        onDrawBehind { drawRect(shade, at, box) }
     },
 )
 
-/** A vignette, and shades at the top and bottom for the time and the title. */
+/**
+ * A vignette, and shades at the top and bottom for the time and the title.
+ *
+ * Each is drawn only where it isn't clear (the vignette in the four corners, the shades in their
+ * bands), the same picture as drawing all three over the whole screen but a quarter of the work
+ * for the graphics chip, which on a TV box is what limits the frame rate.
+ */
 @Composable
 private fun Shade() = Box(
     Modifier.fillMaxSize().drawWithCache {
+        val w = size.width
+        val h = size.height
+        val radius = maxOf(w, h) * 0.72f
         val vignette = Brush.radialGradient(
             0f to Color.Transparent, 0.7f to Color.Transparent, 1f to Color(0x99000000),
-            center = Offset(size.width / 2, size.height / 2), radius = maxOf(size.width, size.height) * 0.72f,
+            center = Offset(w / 2, h / 2), radius = radius,
         )
-        val top = Brush.verticalGradient(0f to Color(0x88000000), 0.22f to Color.Transparent)
-        val bottom = Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xB0000000))
-        onDrawBehind { drawRect(vignette); drawRect(top); drawRect(bottom) }
+        val top = Brush.verticalGradient(0f to Color(0x88000000), 0.22f to Color.Transparent, startY = 0f, endY = h)
+        val bottom = Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xB0000000), startY = 0f, endY = h)
+        // The vignette is clear within 0.7 of its radius of the middle; what's further out lies in
+        // four corner boxes this big (they meet at most, never overlap, so nothing is darkened twice).
+        val clear = radius * 0.7f
+        val cornerW = ceil(w / 2 - sqrt((clear * clear - h * h / 4).coerceAtLeast(0f)))
+        val cornerH = ceil(h / 2 - sqrt((clear * clear - w * w / 4).coerceAtLeast(0f)))
+        val corner = Size(cornerW, cornerH)
+        val topBand = Size(w, ceil(h * 0.22f))
+        val bottomFrom = floor(h * 0.6f)
+        onDrawBehind {
+            if (cornerW > 0f && cornerH > 0f) {
+                drawRect(vignette, Offset.Zero, corner)
+                drawRect(vignette, Offset(w - cornerW, 0f), corner)
+                drawRect(vignette, Offset(0f, h - cornerH), corner)
+                drawRect(vignette, Offset(w - cornerW, h - cornerH), corner)
+            }
+            drawRect(top, Offset.Zero, topBand)
+            drawRect(bottom, Offset(0f, bottomFrom), Size(w, h - bottomFrom))
+        }
     },
 )
 
@@ -222,7 +257,8 @@ private fun Artwork(app: AppState, season: SaverSeason, flipped: Boolean, second
                 contentScale = ContentScale.Crop,
             )
         }
-        // The title on the other side from the time, moving over when it does.
+        Shade()
+        // The title on the other side from the time, moving over when it does; over the shade, so it stays bright.
         Crossfade(current to flipped, Modifier.fillMaxSize(), animationSpec = tween(2_000), label = "screensaver title") { (picture, right) ->
             if (picture == null) return@Crossfade
             Box(Modifier.fillMaxSize()) {
@@ -268,11 +304,14 @@ private fun Mosaic(app: AppState, season: SaverSeason, seconds: State<Float>) {
     val repo = app.repository
     val context = LocalContext.current
     val shows = app.settings.screensaverShows.value
-    val pool = remember { mutableStateListOf<ScreensaverPicture>() }
+    // The covers the wall starts with; each place on it shows one of these until a cover is swapped in.
+    val wall = remember { mutableStateListOf<ScreensaverPicture>() }
+    // Each row's own shuffle of the wall, so no two rows run through the covers in the same order.
+    var orders by remember { mutableStateOf<List<List<Int>>>(emptyList()) }
     // Covers swapped in since it came up, by place on the wall (row and column).
-    val swapped = remember { mutableStateMapOf<Long, Int>() }
+    val swapped = remember { mutableStateMapOf<Long, ScreensaverPicture>() }
     var empty by remember { mutableStateOf(false) }
-    // Posters are tall; music and pictures go in squares. A holiday's titles are posters too.
+    // Posters are tall; music and pictures, alone or mixed in, go in squares.
     val tall = shows in setOf("titles", "movies", "shows")
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rowHeight = maxHeight / 3.1f
@@ -280,6 +319,7 @@ private fun Mosaic(app: AppState, season: SaverSeason, seconds: State<Float>) {
         val tileWidth = if (tall) rowHeight * 2 / 3 else rowHeight
         val density = LocalDensity.current.density
         val stepPx = with(LocalDensity.current) { (tileWidth + gap).toPx() }
+        val finish = with(LocalDensity.current) { CoverFinish(tileWidth.roundToPx(), rowHeight.roundToPx(), 6.dp.toPx(), 1.dp.toPx()) }
         // Wide enough to cover the screen once the wall is tilted.
         val wallWidth = maxWidth * 1.5f
         val perRow = (wallWidth / (tileWidth + gap)).toInt() + 2
@@ -289,41 +329,54 @@ private fun Mosaic(app: AppState, season: SaverSeason, seconds: State<Float>) {
             if (repo == null) { empty = true; return@LaunchedEffect }
             val first = batch(repo, shows, season, forMosaic = true)
             if (first.isEmpty()) { empty = true; return@LaunchedEffect }
-            pool.addAll(first)
+            orders = List(MosaicRows) { first.indices.shuffled() }
+            wall.addAll(first)
+            // Everything it can swap in: the wall's covers, and newer ones as they arrive (a few hundred at most).
+            val pool = first.toMutableList()
+            // Newly fetched covers, each swapped in once before any comes round again.
+            val fresh = ArrayDeque<ScreensaverPicture>()
+            fun firstColumn(row: Int) = floor(-seconds.value * speeds[row] * density / stepPx).toInt()
             var since = 0L
             while (true) {
                 delay(2_500)
                 since += 2_500
-                // A fresh batch every ten minutes, keeping the wall to a few hundred covers.
+                // A fresh batch every ten minutes. They come in one cover at a time, like any other swap,
+                // so the wall never changes all at once.
                 if (since >= 10 * 60_000L) {
                     since = 0
                     val more = batch(repo, shows, season, forMosaic = true).filter { p -> pool.none { it.id == p.id } }
+                    fresh.addAll(more)
                     pool.addAll(more)
                     while (pool.size > 240) pool.removeAt(0)
-                    swapped.clear()
+                    // Places that have slid out of sight are forgotten.
+                    if (swapped.size > 400) {
+                        val keep = List(MosaicRows) { r -> firstColumn(r).let { it - 2..it + perRow + 2 } }
+                        swapped.keys.filter { (it ushr 32).toInt().let { r -> it.toInt() !in keep[r] } }.forEach(swapped::remove)
+                    }
                 }
                 // One cover in view changes, loaded first so it cross-fades.
                 val row = Random.nextInt(MosaicRows)
-                val firstColumn = floor(-seconds.value * speeds[row] * density / stepPx).toInt()
-                val column = firstColumn + 2 + Random.nextInt((perRow - 4).coerceAtLeast(1))
+                val column = firstColumn(row) + 2 + Random.nextInt((perRow - 4).coerceAtLeast(1))
                 // Not the cover already there, nor one beside it.
-                fun at(c: Int) = swapped[place(row, c)] ?: Math.floorMod(c * 5 + row * 3, pool.size)
+                fun at(c: Int) = coverAt(wall, orders[row], swapped, row, c).id
                 val avoid = setOf(at(column - 1), at(column), at(column + 1))
-                val pick = (0 until 6).map { Random.nextInt(pool.size) }.firstOrNull { it !in avoid } ?: Random.nextInt(pool.size)
-                runCatching { context.imageLoader.execute(ImageRequest.Builder(context).data(pool[pick].image).build()) }
+                val pick = fresh.firstOrNull()?.takeIf { it.id !in avoid }?.also { fresh.removeFirst() }
+                    ?: (0 until 6).map { pool[Random.nextInt(pool.size)] }.firstOrNull { it.id !in avoid }
+                    ?: pool[Random.nextInt(pool.size)]
+                runCatching { context.imageLoader.execute(finish.request(context, pick.image)) }
                 swapped[place(row, column)] = pick
             }
         }
         if (empty) {
             dev.mediacenter.jf.ui.theme.CachedBackdrop()
             RibbonBackdrop(Modifier.fillMaxSize())
-        } else if (pool.isNotEmpty()) {
+        } else if (wall.isNotEmpty() && orders.isNotEmpty()) {
             Column(
                 Modifier.align(Alignment.Center).width(wallWidth)
                     .graphicsLayer { rotationZ = -8f; scaleX = 1.05f; scaleY = 1.05f },
             ) {
                 repeat(MosaicRows) { row ->
-                    MosaicRow(row, pool, swapped, speeds[row], stepPx, perRow, tileWidth, rowHeight, gap, seconds)
+                    MosaicRow(row, wall, orders[row], swapped, speeds[row], stepPx, perRow, tileWidth, rowHeight, gap, finish, seconds)
                 }
             }
         }
@@ -332,11 +385,18 @@ private fun Mosaic(app: AppState, season: SaverSeason, seconds: State<Float>) {
 
 private fun place(row: Int, column: Int) = row.toLong() shl 32 or (column.toLong() and 0xFFFFFFFFL)
 
+/**
+ * The cover at a place on the wall: the one swapped in there, or else the next of the wall's own in
+ * the row's own [order], so a cover never sits beside itself along a row (with more than one to show).
+ */
+private fun coverAt(wall: List<ScreensaverPicture>, order: List<Int>, swapped: Map<Long, ScreensaverPicture>, row: Int, column: Int) =
+    swapped[place(row, column)] ?: wall[order[Math.floorMod(column, order.size)]]
+
 /** One row of the wall, sliding at [speed] dp a second; its covers move along one place as it goes. */
 @Composable
 private fun MosaicRow(
-    row: Int, pool: List<ScreensaverPicture>, swapped: Map<Long, Int>, speed: Float, stepPx: Float, perRow: Int,
-    tileWidth: Dp, rowHeight: Dp, gap: Dp, seconds: State<Float>,
+    row: Int, wall: List<ScreensaverPicture>, order: List<Int>, swapped: Map<Long, ScreensaverPicture>, speed: Float, stepPx: Float, perRow: Int,
+    tileWidth: Dp, rowHeight: Dp, gap: Dp, finish: CoverFinish, seconds: State<Float>,
 ) {
     val density = LocalDensity.current.density
     // Places slid past: changes once every few seconds, so the row recomposes only then.
@@ -352,12 +412,10 @@ private fun MosaicRow(
             // Each tile belongs to its place on the wall, so moving along a place only moves it; it
             // cross-fades only when its cover is swapped.
             key(column) {
-                // Neighbours, along the row and across, are five and three apart in the pool, so a cover rarely sits beside itself.
-                val index = swapped[place(row, column)] ?: Math.floorMod(column * 5 + row * 3, pool.size)
-                val picture = pool[index.coerceIn(0, pool.size - 1)]
+                val picture = coverAt(wall, order, swapped, row, column)
                 Box(Modifier.offset { IntOffset(((column - first) * stepPx).toInt(), 0) }.size(tileWidth, rowHeight)) {
                     Crossfade(picture, animationSpec = tween(1_200), label = "mosaic cover") { p ->
-                        Cover(p.image, Modifier.fillMaxSize())
+                        Cover(p.image, finish, Modifier.fillMaxSize())
                     }
                 }
             }
@@ -367,16 +425,62 @@ private fun MosaicRow(
 
 /** A cover on the wall: cropped to its tile, rounded, with a thin glassy rim and a sheen across the top. */
 @Composable
-private fun Cover(image: String, modifier: Modifier) {
-    val shape = RoundedCornerShape(6.dp)
-    Box(modifier.clip(shape).background(Color(0xFF0B1A33)).border(1.dp, Color(0x33FFFFFF), shape)) {
-        AsyncImage(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Box(
-            Modifier.fillMaxSize().drawWithCache {
-                val sheen = Brush.verticalGradient(0f to Color(0x30FFFFFF), 0.35f to Color.Transparent, 1f to Color(0x40000000))
-                onDrawBehind { drawRect(sheen) }
-            },
+private fun Cover(image: String, finish: CoverFinish, modifier: Modifier) {
+    val context = LocalContext.current
+    val request = remember(image, finish) { finish.request(context, image) }
+    // The dark blue tile shows until the cover is in (and has faded in over it).
+    var waiting by remember(image) { mutableStateOf(true) }
+    var loaded by remember(image) { mutableStateOf(false) }
+    LaunchedEffect(loaded) { if (loaded) { delay(400); waiting = false } }
+    Box(modifier) {
+        if (waiting) {
+            val shape = RoundedCornerShape(6.dp)
+            Box(Modifier.fillMaxSize().clip(shape).background(Color(0xFF0B1A33)).border(1.dp, Color(0x33FFFFFF), shape))
+        }
+        AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds, onSuccess = { loaded = true })
+    }
+}
+
+/**
+ * Finishes a cover for the wall once, as it loads: cropped to the tile, rounded, with its sheen and
+ * rim drawn in. The wall then draws a single picture for each tile every frame, where drawing the
+ * picture through a rounded clip, then the sheen over it, then the rim, was three times the work
+ * for the graphics chip (what limits the frame rate on a TV box). It looks the same.
+ */
+private class CoverFinish(val width: Int, val height: Int, private val corner: Float, private val rim: Float) : Transformation() {
+    override val cacheKey = "wall-cover-$width-$height-$corner-$rim"
+
+    /** The request for a cover finished this way; the same for loading ahead and for showing, so one fetch serves both. */
+    fun request(context: android.content.Context, url: String) =
+        ImageRequest.Builder(context).data(url).size(width, height).transformations(this).build()
+
+    override suspend fun transform(input: android.graphics.Bitmap, size: coil3.size.Size): android.graphics.Bitmap {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val out = androidx.core.graphics.createBitmap(width, height)
+        val canvas = android.graphics.Canvas(out)
+        val tile = android.graphics.RectF(0f, 0f, w, h)
+        // Cropped to fill, centred (as ContentScale.Crop), and rounded.
+        val scale = maxOf(w / input.width, h / input.height)
+        val shader = android.graphics.BitmapShader(input, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP).apply {
+            setLocalMatrix(android.graphics.Matrix().apply { setScale(scale, scale); postTranslate((w - input.width * scale) / 2f, (h - input.height * scale) / 2f) })
+        }
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
+        paint.shader = shader
+        canvas.drawRoundRect(tile, corner, corner, paint)
+        // The sheen: light across the top, clear a third of the way down, darker at the foot.
+        paint.shader = android.graphics.LinearGradient(
+            0f, 0f, 0f, h, intArrayOf(0x30FFFFFF, 0x00000000, 0x40000000), floatArrayOf(0f, 0.35f, 1f), android.graphics.Shader.TileMode.CLAMP,
         )
+        canvas.drawRoundRect(tile, corner, corner, paint)
+        // The rim, just inside the edge.
+        paint.shader = null
+        paint.style = android.graphics.Paint.Style.STROKE
+        paint.strokeWidth = rim
+        paint.color = 0x33FFFFFF
+        val half = rim / 2f
+        canvas.drawRoundRect(android.graphics.RectF(half, half, w - half, h - half), corner - half, corner - half, paint)
+        return out
     }
 }
 
@@ -411,7 +515,9 @@ private fun ClockAndSong(app: AppState, greeting: String?, left: Boolean, modifi
  */
 private suspend fun batch(repo: MediaRepository, shows: String, season: SaverSeason, forMosaic: Boolean): List<ScreensaverPicture> =
     runCatching {
-        val holiday = season.titles?.let { holidayTitles(repo, it, forMosaic) }.orEmpty()
+        // Only where it shows films or shows: music and pictures keep just the holiday's look.
+        val types = titleTypes(shows)
+        val holiday = season.titles?.takeIf { types.isNotEmpty() }?.let { holidayTitles(repo, it, types, forMosaic) }.orEmpty()
         // The wall shows dozens at once, so it needs more of them to go holiday-only.
         when {
             holiday.size >= if (forMosaic) 18 else 6 -> holiday.shuffled()
@@ -421,13 +527,16 @@ private suspend fun batch(repo: MediaRepository, shows: String, season: SaverSea
         }
     }.getOrDefault(emptyList())
 
+/** The kinds of title the screensaver shows, for the choice in settings: films, shows, both or neither. */
+private fun titleTypes(shows: String) = when (shows) {
+    "movies" -> listOf("Movie")
+    "shows" -> listOf("Series")
+    "titles", "both", "all" -> listOf("Movie", "Series")
+    else -> emptyList()
+}
+
 private suspend fun usual(repo: MediaRepository, shows: String, forMosaic: Boolean): List<ScreensaverPicture> {
-    val titleTypes = when (shows) {
-        "movies" -> listOf("Movie")
-        "shows" -> listOf("Series")
-        "titles", "both", "all" -> listOf("Movie", "Series")
-        else -> emptyList()
-    }
+    val titleTypes = titleTypes(shows)
     val titles = if (titleTypes.isEmpty()) emptyList() else titles(repo, ItemQuery(includeItemTypes = titleTypes), forMosaic)
     val music = when {
         shows != "music" && shows != "all" -> emptyList()
@@ -454,9 +563,9 @@ private suspend fun titles(repo: MediaRepository, query: ItemQuery, forMosaic: B
             image?.let { ScreensaverPicture(item.id, it, logoUrl(repo, item), item.name.orEmpty(), info(item)) }
         }
 
-/** The holiday's films and shows: tagged for it, in its genres, or named for it. */
-private suspend fun holidayTitles(repo: MediaRepository, h: HolidayTitles, forMosaic: Boolean): List<ScreensaverPicture> {
-    val base = ItemQuery(includeItemTypes = listOf("Movie", "Series"))
+/** The holiday's films and shows (those of [types]): tagged for it, in its genres, or named for it. */
+private suspend fun holidayTitles(repo: MediaRepository, h: HolidayTitles, types: List<String>, forMosaic: Boolean): List<ScreensaverPicture> {
+    val base = ItemQuery(includeItemTypes = types)
     return listOfNotNull(
         h.tags?.let { base.copy(tags = it) },
         h.genres?.let { base.copy(genres = it) },

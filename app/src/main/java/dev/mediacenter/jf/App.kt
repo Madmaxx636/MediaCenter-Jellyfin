@@ -25,6 +25,7 @@ import dev.mediacenter.jf.ui.Navigator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class App : Application(), SingletonImageLoader.Factory {
@@ -207,6 +208,39 @@ class AppState(private val app: App) {
         serverControl.onSoundsChanged = { sounds.reloadServerSounds() }
         afterSignIn()
         refreshServerControl(force = true)
+        refreshHomeRow()
+        // The home screen row follows the setting, and catches up a moment after a video stops (once the server has its position).
+        scope.launch { androidx.compose.runtime.snapshotFlow { settings.homeScreenRow.value }.collect { refreshHomeRow() } }
+        scope.launch {
+            var last: BaseItem? = null
+            playback.nowPlaying.collect { np ->
+                val was = last
+                last = np?.item?.takeIf { np.isVideo && !np.isLive }
+                if (was != null && was.id != last?.id) refreshHomeRow(afterMs = 2_000)
+            }
+        }
+    }
+
+    /** Puts the TV's home screen "Continue watching" row in step with whoever is signed in (see [HomeScreenRow]). */
+    fun refreshHomeRow(afterMs: Long = 0) {
+        val repo = repository
+        val session = store.load()
+        val server = currentServer()?.id
+        scope.launch {
+            delay(afterMs)
+            HomeScreenRow.refresh(app, repo, server, session?.userId, settings.homeScreenRow.value)
+        }
+    }
+
+    /** A card chosen on the TV's home screen row: plays it on, if it's from whoever is signed in here. */
+    fun openHomeRowLink(link: HomeScreenRow.Link) {
+        val repo = repository ?: return
+        if (currentServer()?.id != link.serverId || store.load()?.userId != link.userId) return
+        screensaver = false
+        scope.launch {
+            val item = runCatching { repo.item(link.itemId) }.getOrNull() ?: run { toast = "That's no longer on the server"; return@launch }
+            dev.mediacenter.jf.ui.screens.playTitle(this@AppState, repo, item, resume = true)
+        }
     }
 
     /** Asks the server's Media Center plugin (if it has one) for its settings, notices and branding. */
@@ -249,12 +283,14 @@ class AppState(private val app: App) {
             afterSignIn()
         }
         refreshServerControl(force = true)
+        refreshHomeRow()
     }
 
     fun startDemo() {
         repository = DemoRepository(java.io.File(app.filesDir, "demo.mkv"))
         serverControl.use(null)
         navigator.reset()
+        refreshHomeRow()
     }
 
     /** Sends the log (and any saved crash) to the Jellyfin server; returns the file name it was saved as. */
@@ -273,6 +309,7 @@ class AppState(private val app: App) {
         repository = null
         serverControl.use(null)
         navigator.reset()
+        refreshHomeRow()
     }
 
     /**

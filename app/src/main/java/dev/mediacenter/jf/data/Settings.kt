@@ -489,6 +489,12 @@ class Settings(context: Context) {
             Choice("winter", "winter"), Choice("spring", "spring"), Choice("summer", "summer"), Choice("autumn", "autumn"),
         ), "auto",
     )
+    val homeScreenRow = onOff(
+        "home_screen_row", "continue watching on the home screen",
+        "Films and episodes you're part way through, and the next episode of shows you're watching, in the TV's own " +
+            "\"Continue watching\" row on its home screen (Android 8 and later), for whoever is signed in. Choosing one there carries on playing it.",
+        true,
+    )
     val visualizer = onOff(
         "visualizer", "music visualizer",
         "Light that moves with the music behind now playing, as Media Center's visualizations did.", true,
@@ -497,7 +503,7 @@ class Settings(context: Context) {
         "lyrics", "lyrics",
         "Shows a song's lyrics on now playing when the server has them, following along where they're timed.", true,
     )
-    val interfaceSettings get() = listOf(textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverStyle, screensaverShows, screensaverSeconds, screensaverInfo, screensaverSeason, visualizer, lyrics, showDemo, updateCheck)
+    val interfaceSettings get() = listOf(textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverStyle, screensaverShows, screensaverSeconds, screensaverInfo, screensaverSeason, homeScreenRow, visualizer, lyrics, showDemo, updateCheck)
     val liveTv get() = listOf(liveBitrate, liveResolution, channelBanner, miniGuide)
     val codecs get() = listOf(videoDecoding, allowHevc, allowVp9, allowAv1, allowHdr, allowDolbyVision, softwareAudio, passthrough, hiResAudio, losslessConversions)
 

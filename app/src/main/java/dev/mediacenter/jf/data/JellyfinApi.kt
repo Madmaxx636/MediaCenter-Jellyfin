@@ -156,11 +156,28 @@ class JellyfinApi(private val deviceId: String, private val deviceName: String) 
                     runCatching { JellyfinJson.decodeFromString<DiscoveredServer>(String(packet.data, 0, packet.length)) }
                         .getOrNull()
                         ?.takeIf { it.address.isNotBlank() }
+                        ?.let { it.copy(address = reachableAddress(it.address, packet.address)) }
                         ?.let { found[it.id.ifEmpty { it.address }] = it }
                 }
                 found.values.toList()
             }
         }.getOrDefault(emptyList())
+    }
+
+    /**
+     * A server that doesn't know its own network address (no published server URL, or a server
+     * bound to localhost) advertises 127.0.0.1, which on the TV is the TV itself. Then the address
+     * the answer came from is used instead, with the advertised port and path.
+     */
+    private fun reachableAddress(advertised: String, from: java.net.InetAddress): String {
+        val url = runCatching { java.net.URI(advertised) }.getOrNull() ?: return advertised
+        val host = url.host?.trim('[', ']') ?: return advertised
+        val unusable = host.equals("localhost", ignoreCase = true) ||
+            runCatching { java.net.InetAddress.getByName(host).let { it.isLoopbackAddress || it.isAnyLocalAddress } }.getOrDefault(false)
+        if (!unusable || from.isLoopbackAddress) return advertised
+        val fromHost = from.hostAddress?.substringBefore('%')?.let { if (':' in it) "[$it]" else it } ?: return advertised
+        val port = if (url.port != -1) ":${url.port}" else ""
+        return "${url.scheme ?: "http"}://$fromHost$port${url.rawPath.orEmpty()}"
     }
 
     /** Downloads [bytes] of Jellyfin's test data (/Playback/BitrateTest) and returns how many arrived. */
