@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.1
+
+**Fixed**
+- **The Christmas screensaver shows only Christmas titles:** it picked up any film tagged
+  "christmas" or "holiday", and plenty of ordinary films carry those tags. Some are tagged for a
+  single scene, and "holiday" usually means a vacation. Now a title counts if it's in a collection
+  with Christmas in its name (such as the Library Organizer's "Christmas Movies"), has Christmas or
+  Xmas in its title, or is in the Christmas genre. A "christmas" tag counts only when the title is
+  also in a Christmas or Holiday genre. The screensaver also needed 18 Christmas titles (6 for the
+  artwork style) before it stopped mixing in everything else; 8 (or 3) is now enough, and the
+  mosaic repeats them.
+
 ## 1.4.0
 
 - **Continue watching on the TV's home screen:** films and episodes you're part way through, and

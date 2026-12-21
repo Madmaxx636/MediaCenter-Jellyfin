@@ -16,8 +16,8 @@ android {
         // boxes (and Fire TV) run it too.
         minSdk = 23
         targetSdk = 36
-        versionCode = 42
-        versionName = "1.4.0"
+        versionCode = 43
+        versionName = "1.4.1"
     }
 
     // Release signing comes from signing/keystore.properties, which stays out of git.

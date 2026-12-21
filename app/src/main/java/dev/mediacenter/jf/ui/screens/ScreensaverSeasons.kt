@@ -25,8 +25,19 @@ import kotlin.random.Random
 /** What drifts over the screensaver for a season or holiday. */
 enum class SeasonEffect { None, Snow, LightSnow, AutumnLeaves, HalloweenLeaves, Petals, Fireflies, Hearts, GoldLights, Confetti }
 
-/** The titles a holiday brings to the screensaver: by tag, genre or name (any of them). */
-class HolidayTitles(val tags: String? = null, val genres: String? = null, val nameHas: String? = null)
+/**
+ * The titles a holiday brings to the screensaver, any of: those in a collection named for it (like
+ * "Christmas Movies"), with one of [names] in the title, in [genres], or tagged with [tags]. Where
+ * [tagsNeed] is given, a tag counts only on a title also in one of those genres or named for the
+ * holiday: films get tagged "christmas" for a single scene.
+ */
+class HolidayTitles(
+    val collection: String? = null,
+    val names: List<String> = emptyList(),
+    val genres: String? = null,
+    val tags: String? = null,
+    val tagsNeed: Set<String>? = null,
+)
 
 /**
  * A season or holiday on the screensaver: what drifts over it, a greeting under the date, a glow
@@ -43,7 +54,11 @@ class SaverSeason(
     }
 }
 
-private val Christmas = HolidayTitles(tags = "christmas|christmas movie|holiday", genres = "Holiday|Christmas", nameHas = "Christmas")
+// No "holiday" tag: on most titles it means a vacation.
+private val Christmas = HolidayTitles(
+    collection = "christmas", names = listOf("christmas", "xmas"), genres = "Christmas",
+    tags = "christmas|xmas|christmas movie", tagsNeed = setOf("christmas", "holiday"),
+)
 private val Halloween = HolidayTitles(tags = "halloween", genres = "Horror")
 private val Valentines = HolidayTitles(genres = "Romance")
 

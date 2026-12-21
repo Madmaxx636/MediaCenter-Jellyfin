@@ -518,9 +518,10 @@ private suspend fun batch(repo: MediaRepository, shows: String, season: SaverSea
         // Only where it shows films or shows: music and pictures keep just the holiday's look.
         val types = titleTypes(shows)
         val holiday = season.titles?.takeIf { types.isNotEmpty() }?.let { holidayTitles(repo, it, types, forMosaic) }.orEmpty()
-        // The wall shows dozens at once, so it needs more of them to go holiday-only.
+        // A handful is enough to go holiday-only (the wall repeats them); the wall shows dozens at
+        // once, so it wants a few more.
         when {
-            holiday.size >= if (forMosaic) 18 else 6 -> holiday.shuffled()
+            holiday.size >= if (forMosaic) 8 else 3 -> holiday.shuffled()
             // Only a few: they come round three times as often as the rest.
             holiday.isNotEmpty() -> (holiday + holiday + holiday + usual(repo, shows, forMosaic).filter { p -> holiday.none { it.id == p.id } }).shuffled()
             else -> usual(repo, shows, forMosaic)
@@ -556,21 +557,38 @@ private suspend fun usual(repo: MediaRepository, shows: String, forMosaic: Boole
 }
 
 /** Films and shows matching [query]: backdrops with logos for the artwork style, posters for the mosaic. */
-private suspend fun titles(repo: MediaRepository, query: ItemQuery, forMosaic: Boolean): List<ScreensaverPicture> =
+private suspend fun titles(repo: MediaRepository, query: ItemQuery, forMosaic: Boolean, keep: (BaseItem) -> Boolean = { true }): List<ScreensaverPicture> =
     repo.items(query.copy(hasImages = if (forMosaic) "Primary" else "Backdrop", sortBy = "Random", limit = 60, fields = "Genres"))
+        .filter(keep)
         .mapNotNull { item ->
             val image = if (forMosaic) repo.posterUrl(item, 480) else repo.backdropUrl(item, 1080)
             image?.let { ScreensaverPicture(item.id, it, logoUrl(repo, item), item.name.orEmpty(), info(item)) }
         }
 
-/** The holiday's films and shows (those of [types]): tagged for it, in its genres, or named for it. */
+/** The holiday's films and shows (those of [types]): see [HolidayTitles]. */
 private suspend fun holidayTitles(repo: MediaRepository, h: HolidayTitles, types: List<String>, forMosaic: Boolean): List<ScreensaverPicture> {
     val base = ItemQuery(includeItemTypes = types)
-    return listOfNotNull(
-        h.tags?.let { base.copy(tags = it) },
-        h.genres?.let { base.copy(genres = it) },
-        h.nameHas?.let { base.copy(searchTerm = it) },
-    ).flatMap { runCatching { titles(repo, it, forMosaic) }.getOrDefault(emptyList()) }.distinctBy { it.id }
+    fun named(item: BaseItem) = h.names.any { item.name.orEmpty().contains(it, ignoreCase = true) }
+    suspend fun safely(get: suspend () -> List<ScreensaverPicture>) = runCatching { get() }.getOrDefault(emptyList())
+    // Collections named for it, like the Library Organizer's "Christmas Movies".
+    val collected = h.collection?.let { word ->
+        safely {
+            repo.items(ItemQuery(includeItemTypes = listOf("BoxSet"), searchTerm = word, limit = 10))
+                .filter { it.name.orEmpty().contains(word, ignoreCase = true) }
+                .flatMap { set -> titles(repo, base.copy(parentId = set.id, recursive = false), forMosaic) }
+        }
+    }.orEmpty()
+    // The server's search is loose, so the title is checked too.
+    val byName = h.names.flatMap { word -> safely { titles(repo, base.copy(searchTerm = word), forMosaic, ::named) } }
+    val byGenre = h.genres?.let { safely { titles(repo, base.copy(genres = it), forMosaic) } }.orEmpty()
+    val byTag = h.tags?.let { tags ->
+        safely {
+            titles(repo, base.copy(tags = tags), forMosaic) { item ->
+                h.tagsNeed == null || named(item) || item.genres.any { g -> h.tagsNeed.any { g.contains(it, ignoreCase = true) } }
+            }
+        }
+    }.orEmpty()
+    return (collected + byName + byGenre + byTag).distinctBy { it.id }
 }
 
 /** "2003  ·  PG  ·  comedy, family" */
