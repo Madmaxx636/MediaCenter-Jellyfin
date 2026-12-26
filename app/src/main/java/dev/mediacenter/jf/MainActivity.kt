@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> pm.togglePlayPause()
                 KeyEvent.KEYCODE_MEDIA_PLAY -> pm.resume()
-                KeyEvent.KEYCODE_MEDIA_PAUSE -> pm.player.pause()
+                KeyEvent.KEYCODE_MEDIA_PAUSE -> pm.pause()
                 KeyEvent.KEYCODE_MEDIA_STOP -> pm.stop()
                 KeyEvent.KEYCODE_MEDIA_NEXT -> pm.next()
                 KeyEvent.KEYCODE_MEDIA_PREVIOUS -> pm.previous()
@@ -173,11 +173,15 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         state.onBack()
+        state.remote.foreground = true
+        state.remote.pressKey = { code -> dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code)); dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code)) }
     }
 
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) state.onAway()
+        state.remote.pressKey = null
+        if (!isChangingConfigurations) state.remote.foreground = false
         // No background service yet, so don't keep playing behind the TV's home screen
         // (nor resume there when a refresh-rate switch that was under way finishes).
         if (!isChangingConfigurations) {

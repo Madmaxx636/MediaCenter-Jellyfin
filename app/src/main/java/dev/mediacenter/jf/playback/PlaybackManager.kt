@@ -69,6 +69,34 @@ data class TrackOption(val label: String, val group: Tracks.Group?, val trackInd
  * (falling back to a server transcode if direct play fails) and reports progress.
  * It outlives screens so playback continues in the "now playing" inset.
  */
+/**
+ * Whoever playback belongs to while watching together: what the viewer asks for goes to the group,
+ * and what the group decides comes back to the player.
+ */
+interface GroupControl {
+    fun play()
+    fun pause()
+    fun seek(ms: Long)
+    fun next()
+    fun previous()
+    fun skipTo(index: Int)
+    fun remove(index: Int)
+    fun move(from: Int, to: Int)
+    fun setShuffle(on: Boolean)
+    fun setRepeat(repeat: Repeat)
+    fun setQueue(items: List<BaseItem>, index: Int, startTicks: Long)
+    fun enqueue(items: List<BaseItem>, next: Boolean)
+
+    /** Playback has stopped here. */
+    fun stopped()
+
+    /** Something's being loaded here, and will hold still until the group plays. */
+    fun loading()
+
+    /** The player's state changed (Player.STATE_…). */
+    fun playerState(state: Int)
+}
+
 class PlaybackManager(
     context: Context,
     private val scope: CoroutineScope,
@@ -206,7 +234,29 @@ class PlaybackManager(
     private val _speed = MutableStateFlow(1f)
     val speed = _speed.asStateFlow()
 
+    /** The group being watched with, if any (see SyncPlay). */
+    var group: GroupControl? = null
+
+    /** What the group has moved on to; it's loaded and held until the group plays. */
+    fun playFromGroup(queue: List<BaseItem>, index: Int, startTicks: Long, shuffle: Boolean, repeat: Repeat) {
+        reportStopped()
+        endStillWatching()
+        upNextJob?.cancel()
+        _upNext.value = null
+        _error.value = null
+        _nowPlaying.value = NowPlaying(queue, index, shuffle = shuffle, repeat = repeat)
+        load(index, startTicks)
+    }
+
+    /** The group's queue has changed around what's playing. */
+    fun groupQueue(queue: List<BaseItem>, index: Int, shuffle: Boolean, repeat: Repeat) {
+        if (index !in queue.indices) return
+        _nowPlaying.update { it?.copy(queue = queue, index = index, shuffle = shuffle, repeat = repeat) }
+    }
+
     fun setSpeed(speed: Float) {
+        // Together, everyone goes at the same pace.
+        if (group != null && speed != 1f) return
         _speed.value = speed
         if (_nowPlaying.value?.item?.type == "AudioBook") settings.bookSpeed = speed
         player.setPlaybackSpeed(speed)
@@ -225,9 +275,9 @@ class PlaybackManager(
     private var songGain = 0f
     private var booster: android.media.audiofx.LoudnessEnhancer? = null
 
-    fun setMuted(on: Boolean) { _muted.value = on; applyVolume() }
+    fun setMuted(on: Boolean) { _muted.value = on; applyVolume(); report { r, rep -> r.reportProgress(rep) } }
 
-    fun setVolume(level: Float) { _volume.value = level.coerceIn(0f, 1f); _muted.value = false; applyVolume() }
+    fun setVolume(level: Float) { _volume.value = level.coerceIn(0f, 1f); _muted.value = false; applyVolume(); report { r, rep -> r.reportProgress(rep) } }
 
     /** A loud song is turned down in the player; a quiet one is turned up by Android's loudness effect, which guards against clipping. */
     private fun applyVolume() {
@@ -477,6 +527,7 @@ class PlaybackManager(
                 }
                 if (state == Player.STATE_BUFFERING) dev.mediacenter.jf.AppLog.i("Player", "Buffering at ${player.currentPosition} ms")
                 liveBufferingSince = if (state == Player.STATE_BUFFERING) SystemClock.elapsedRealtime() else 0L
+                group?.playerState(state)
                 if (state == Player.STATE_ENDED) onEnded()
             }
 
@@ -538,6 +589,14 @@ class PlaybackManager(
     /** Plays [queue] from [index]: where that item was left off ([resume]), from [startTicks] when given, else its beginning. */
     fun play(queue: List<BaseItem>, index: Int = 0, resume: Boolean = true, startTicks: Long? = null) {
         if (queue.isEmpty()) return
+        // Live TV can't be watched together: it plays here, and the group carries on without this TV.
+        if (group != null && !queue[index].isChannel) {
+            // The part of a long queue around what's to play; a group's list goes to everyone in it.
+            val from = (index - 50).coerceAtLeast(0)
+            group?.setQueue(queue.drop(from).take(300), index - from, startTicks ?: if (resume) queue[index].resumeTicks else 0L)
+            return
+        }
+        group?.stopped()
         reportStopped()
         endStillWatching()
         unattended = 0
@@ -565,6 +624,7 @@ class PlaybackManager(
     fun skipTo(index: Int) {
         val np = _nowPlaying.value ?: return
         if (index !in np.queue.indices) return
+        group?.takeIf { !np.isLive }?.let { return it.skipTo(index) }
         upNextJob?.cancel()
         _upNext.value = null
         endStillWatching()
@@ -576,7 +636,7 @@ class PlaybackManager(
     fun next() {
         val np = _nowPlaying.value ?: return
         val position = player.currentPosition
-        _chapters.value.firstOrNull { it.startMs > position + 1_000 }?.let { return player.seekTo(it.startMs) }
+        _chapters.value.firstOrNull { it.startMs > position + 1_000 }?.let { return seek(it.startMs) }
         skipTo(np.index + 1)
     }
 
@@ -586,6 +646,7 @@ class PlaybackManager(
     fun enqueue(items: List<BaseItem>) {
         if (items.isEmpty()) return
         val np = _nowPlaying.value
+        if (np != null && !np.isLive) group?.let { return it.enqueue(items, next = false) }
         if (np == null) play(items, 0, resume = false) else _nowPlaying.update { it?.copy(queue = it.queue + items) }
     }
 
@@ -593,6 +654,7 @@ class PlaybackManager(
     fun playNext(items: List<BaseItem>) {
         if (items.isEmpty()) return
         val np = _nowPlaying.value
+        if (np != null && !np.isLive) group?.let { return it.enqueue(items, next = true) }
         if (np == null) play(items, 0, resume = false)
         else _nowPlaying.update { it?.copy(queue = it.queue.take(it.index + 1) + items + it.queue.drop(it.index + 1)) }
     }
@@ -600,6 +662,7 @@ class PlaybackManager(
     fun removeFromQueue(index: Int) {
         val np = _nowPlaying.value ?: return
         if (index !in np.queue.indices) return
+        group?.takeIf { !np.isLive }?.let { return it.remove(index) }
         if (index == np.index) {
             if (np.queue.size == 1) return stop()
             val rest = np.queue.toMutableList().apply { removeAt(index) }
@@ -616,6 +679,7 @@ class PlaybackManager(
         val np = _nowPlaying.value ?: return
         val to = index + delta
         if (index !in np.queue.indices || to !in np.queue.indices) return
+        group?.takeIf { !np.isLive }?.let { return it.move(index, to) }
         val q = np.queue.toMutableList().apply { add(to, removeAt(index)) }
         val current = when (np.index) { index -> to; to -> index; else -> np.index }
         _nowPlaying.update { it?.copy(queue = q, index = current) }
@@ -625,11 +689,17 @@ class PlaybackManager(
     fun toggleShuffle() {
         val np = _nowPlaying.value ?: return
         val on = !np.shuffle
+        group?.takeIf { !np.isLive }?.let { return it.setShuffle(on) }
         val q = if (on) np.queue.take(np.index + 1) + np.queue.drop(np.index + 1).shuffled() else np.queue
         _nowPlaying.update { it?.copy(queue = q, shuffle = on) }
     }
 
-    fun cycleRepeat() = _nowPlaying.update { it?.copy(repeat = Repeat.entries[(it.repeat.ordinal + 1) % Repeat.entries.size]) }
+    fun cycleRepeat() { _nowPlaying.value?.let { setRepeat(Repeat.entries[(it.repeat.ordinal + 1) % Repeat.entries.size]) } }
+
+    fun setRepeat(repeat: Repeat) {
+        group?.let { return it.setRepeat(repeat) }
+        _nowPlaying.update { it?.copy(repeat = repeat) }
+    }
 
     /** Changes channel while watching live TV, wrapping around the channel list. */
     fun channel(delta: Int) {
@@ -652,25 +722,44 @@ class PlaybackManager(
             val position = player.currentPosition
             val current = chapters.lastOrNull { it.startMs <= position }
             val target = if (current != null && position - current.startMs > 5_000) current else chapters.lastOrNull { it.startMs < (current?.startMs ?: 0) }
-            if (target != null) return player.seekTo(target.startMs)
+            if (target != null) return seek(target.startMs)
         }
-        if (player.currentPosition > 5_000 || np.index == 0) player.seekTo(0) else skipTo(np.index - 1)
+        if (player.currentPosition > 5_000 || np.index == 0) seek(0) else skipTo(np.index - 1)
     }
 
     /** Plays on, from a pause or from "are you still watching?". */
     fun resume() {
         if (_nowPlaying.value == null) return
-        if (_stillWatching.value != null) keepWatching() else player.play()
+        if (_stillWatching.value != null) return keepWatching()
+        togetherWith?.let { return it.play() }
+        player.play()
     }
+
+    fun pause() {
+        if (_nowPlaying.value == null) return
+        togetherWith?.let { return it.pause() }
+        player.pause()
+    }
+
+    /** Goes to [ms]: here, or for the whole group. */
+    fun seek(ms: Long) {
+        val to = ms.coerceAtLeast(0)
+        togetherWith?.let { return it.seek(if (player.duration > 0) to.coerceAtMost(player.duration) else to) }
+        player.seekTo(to)
+    }
+
+    /** The group, where what's playing is the group's (live TV never is). */
+    private val togetherWith get() = group?.takeIf { _nowPlaying.value?.isLive == false }
 
     fun togglePlayPause() {
         if (_nowPlaying.value == null) return
         if (_stillWatching.value != null) return keepWatching()
+        if (togetherWith != null) { if (player.playWhenReady) pause() else resume(); return }
         if (player.isPlaying) player.pause() else player.play()
     }
 
-    fun replay() = player.seekTo((player.currentPosition - settings.replaySeconds.value * 1000L).coerceAtLeast(0))
-    fun skip() = player.seekTo(player.currentPosition + settings.skipSeconds.value * 1000L)
+    fun replay() = seek(player.currentPosition - settings.replaySeconds.value * 1000L)
+    fun skip() = seek(player.currentPosition + settings.skipSeconds.value * 1000L)
 
     private var replaySubtitlesJob: Job? = null
 
@@ -703,6 +792,7 @@ class PlaybackManager(
     }
 
     fun stop() {
+        group?.stopped()
         reportStopped()
         loadJob?.cancel()
         monitorJob?.cancel()
@@ -803,6 +893,19 @@ class PlaybackManager(
     }
 
     /** Keeps an episode's soundtrack or subtitle choice for the rest of its show: the language, "off", or forced only. */
+    /** Picks a soundtrack or subtitle by the server's number for it (-1: no subtitles), as other apps' remotes ask. */
+    fun selectStream(type: Int, index: Int) {
+        val np = _nowPlaying.value ?: return
+        val options = tracks(type)
+        if (index < 0) { if (type == C.TRACK_TYPE_TEXT) options.firstOrNull { it.group == null }?.let { selectTrack(type, it) }; return }
+        scope.launch {
+            val source = runCatching { repository()?.item(np.item.id) }.getOrNull()?.let { full -> full.mediaSources.firstOrNull { it.id == np.stream?.mediaSourceId } ?: full.mediaSources.firstOrNull() } ?: return@launch
+            // The player lists what's in the file in the server's order, then the separate subtitle files.
+            val streams = source.mediaStreams.filter { it.type == if (type == C.TRACK_TYPE_AUDIO) "Audio" else "Subtitle" }.sortedBy { it.isExternal }
+            tracks(type).filter { it.group != null }.getOrNull(streams.indexOfFirst { it.index == index })?.let { selectTrack(type, it) }
+        }
+    }
+
     private fun rememberForShow(type: Int, option: TrackOption) {
         val item = _nowPlaying.value?.item ?: return
         val show = item.seriesId?.takeIf { item.type == "Episode" && settings.rememberTracks.value } ?: return
@@ -1027,8 +1130,11 @@ class PlaybackManager(
                 applyTrackPreferences()
                 // Live TV starts at the live edge; anything else where it left off.
                 if (item.isChannel) player.setMediaItem(mediaItem) else player.setMediaItem(mediaItem, startTicks / BaseItem.TicksPerMs)
+                // Together: ready, but still, until the group plays.
+                val together = togetherWith
+                if (together != null) { player.pause(); together.loading() }
                 player.prepare()
-                player.play()
+                if (together == null) player.play()
                 report { r, rep -> r.reportStart(rep) }
                 startProgressLoop()
                 prepareExtras(repo, item, stream)
@@ -1048,6 +1154,8 @@ class PlaybackManager(
         when {
             settings.sleepTimer.value == -1 -> stop()
             np.isLive -> stop()
+            // The first player to finish moves everyone on.
+            group != null -> if (np.hasNext || np.repeat != Repeat.Off) group?.next() else stop()
             np.repeat == Repeat.One && !np.isVideo -> { player.seekTo(0); player.play() }
             // The card has been up through the last moments, counting down to now: straight on to the next.
             _upNext.value?.early == true && canUpNext(np) -> advanceByItself()
@@ -1178,7 +1286,9 @@ class PlaybackManager(
             _segment.value = null
             return
         }
-        when (settings.skipMode(seg.type, np.item)) {
+        val mode = settings.skipMode(seg.type, np.item)
+        // Together, a skip is everyone's, so it waits to be asked for.
+        when (if (mode == "auto" && group != null) "button" else mode) {
             "auto" -> {
                 if (autoSkipped.add(segmentKey(seg))) skipSegment(seg)
             }
@@ -1191,7 +1301,7 @@ class PlaybackManager(
         _segment.value = null
         val np = _nowPlaying.value ?: return
         val nearEnd = player.duration > 0 && seg.endMs >= player.duration - 5_000
-        if (seg.type == "Outro" && nearEnd && canUpNext(np)) beginUpNext() else player.seekTo(seg.endMs)
+        if (seg.type == "Outro" && nearEnd && canUpNext(np)) beginUpNext() else seek(seg.endMs)
     }
 
     /** OK on the skip button. */
@@ -1232,7 +1342,7 @@ class PlaybackManager(
         }
     }
 
-    private fun canUpNext(np: NowPlaying) = np.item.type == "Episode" && np.hasNext && settings.autoplayNext.value
+    private fun canUpNext(np: NowPlaying) = np.item.type == "Episode" && np.hasNext && settings.autoplayNext.value && group == null
 
     private fun beginUpNext() {
         val np = _nowPlaying.value ?: return
@@ -1361,7 +1471,7 @@ class PlaybackManager(
         val np = _nowPlaying.value ?: return
         val stream = np.stream ?: return
         val repo = repository() ?: return
-        val rep = PlaybackReport(np.item.id, stream, player.currentPosition * BaseItem.TicksPerMs, !player.isPlaying)
+        val rep = PlaybackReport(np.item.id, stream, player.currentPosition * BaseItem.TicksPerMs, !player.isPlaying, (_volume.value * 100).toInt(), _muted.value)
         scope.launch { runCatching { block(repo, rep) } }
     }
 

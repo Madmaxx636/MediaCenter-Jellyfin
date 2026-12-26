@@ -171,6 +171,7 @@ private fun Screens() {
                         is ProgramDest -> ProgramScreen(dest)
                         is PersonDest -> dev.mediacenter.jf.ui.screens.PersonScreen(dest)
                         is QueueDest -> dev.mediacenter.jf.ui.screens.QueueScreen(dest)
+                        is dev.mediacenter.jf.ui.TogetherDest -> dev.mediacenter.jf.ui.screens.TogetherScreen()
                         is CatalogDest -> dev.mediacenter.jf.ui.screens.CatalogScreen(dest)
                         is SearchDest -> dev.mediacenter.jf.ui.screens.SearchScreen(dest)
                     }

@@ -447,6 +447,38 @@ class JellyfinRepository(
         api.post<Unit>(session, "/Sessions/Playing/Stopped", body = report.toJson())
     }
 
+    // --- Other apps controlling this TV, and watching together ---
+
+    /** The titles with these ids, in this order (without any the viewer can't see). */
+    suspend fun itemsById(ids: List<String>): List<BaseItem> {
+        val found = ids.distinct().chunked(50).flatMap { some ->
+            api.get<ItemsResult>(session, "/Items", user + mapOf("ids" to some.joinToString(","), "fields" to ListFields, "enableTotalRecordCount" to false)).items
+        }.associateBy { it.id.replace("-", "") }
+        return ids.mapNotNull { found[it.replace("-", "")] }
+    }
+
+    fun socket(scope: kotlinx.coroutines.CoroutineScope, onOpen: () -> Unit, onMessage: (String, kotlinx.serialization.json.JsonElement?) -> Unit) =
+        dev.mediacenter.jf.remote.ServerSocket(session.serverUrl.trimEnd('/') + "/socket", api.authorization(session.token), scope, onOpen, onMessage)
+
+    /** Tells the server what other apps can ask of this TV. */
+    suspend fun announce(control: Boolean, commands: List<String>) {
+        api.post<Unit>(session, "/Sessions/Capabilities/Full", body = buildJsonObject {
+            put("PlayableMediaTypes", buildJsonArray { listOf("Video", "Audio").forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+            put("SupportedCommands", buildJsonArray { if (control) commands.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+            put("SupportsMediaControl", control)
+            put("SupportsPersistentIdentifier", true)
+        })
+    }
+
+    suspend fun syncPlay(action: String, body: JsonObject?) = api.post<Unit>(session, "/SyncPlay/$action", body = body)
+
+    suspend fun syncGroups(): List<SyncGroup> = api.get(session, "/SyncPlay/List")
+
+    /** When the server got this question and when it answered, by its own clock. */
+    suspend fun serverTime(): Pair<Long, Long> = api.get<ServerTime>(session, "/GetUtcTime").let {
+        java.time.Instant.parse(it.requestReceptionTime).toEpochMilli() to java.time.Instant.parse(it.responseTransmissionTime).toEpochMilli()
+    }
+
     private fun PlaybackReport.toJson() = buildJsonObject {
         put("ItemId", itemId)
         stream.mediaSourceId?.let { put("MediaSourceId", it) }
@@ -455,6 +487,8 @@ class JellyfinRepository(
         put("PositionTicks", positionTicks)
         put("IsPaused", isPaused)
         put("CanSeek", true)
+        put("VolumeLevel", volume)
+        put("IsMuted", isMuted)
         put("PlayMethod", if (stream.isTranscode) "Transcode" else "DirectPlay")
     }
 

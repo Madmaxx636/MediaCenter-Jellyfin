@@ -161,6 +161,13 @@ data class MediaUrl(val url: String? = null, val name: String? = null)
 @Serializable
 data class NameId(val name: String? = null, val id: String? = null)
 
+/** A group watching together (SyncPlay). */
+@Serializable
+data class SyncGroup(val groupId: String = "", val groupName: String = "", val state: String = "", val participants: List<String> = emptyList())
+
+@Serializable
+data class ServerTime(val requestReceptionTime: String, val responseTransmissionTime: String)
+
 @Serializable
 data class MediaStream(
     val type: String? = null,

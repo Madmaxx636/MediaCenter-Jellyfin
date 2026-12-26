@@ -537,7 +537,12 @@ class Settings(context: Context) {
         "lyrics", "lyrics",
         "Shows a song's lyrics on now playing when the server has them, following along where they're timed.", true,
     )
-    val interfaceSettings get() = listOf(textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverStyle, screensaverShows, screensaverSeconds, screensaverInfo, screensaverSeason, homeScreenRow, visualizer, lyrics, themeSongs, showDemo, updateCheck)
+    val interfaceSettings get() = listOf(textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverStyle, screensaverShows, screensaverSeconds, screensaverInfo, screensaverSeason, homeScreenRow, visualizer, lyrics, themeSongs, showDemo, remoteControl, updateCheck)
+    val remoteControl = onOff(
+        "remote_control", "control from other devices",
+        "Lists this TV in the Jellyfin app on phones and computers (under \"play on\") while Media Center is open, so they can send it things to play, control it and send it messages.",
+        true,
+    )
     val reminderLead = Setting(
         prefs, "reminder_lead", "program reminders",
         "When a reminder set in the guide comes up, over whatever you're watching. Media Center has to be open for it to appear.",

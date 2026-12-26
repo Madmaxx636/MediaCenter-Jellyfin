@@ -252,6 +252,12 @@ class AppState(private val app: App) {
     /** A show's or film's theme, while its page is open. */
     val themeMusic = dev.mediacenter.jf.playback.ThemeMusic(app, scope, settings, busy = { playback.nowPlaying.value != null }) { repository }
 
+    /** Watching together with other players on the server. */
+    val syncPlay = dev.mediacenter.jf.remote.SyncPlay(this)
+
+    /** Other Jellyfin apps playing things here and controlling them. */
+    val remote = dev.mediacenter.jf.remote.RemoteControl(this)
+
     /** Starts live TV on [channel], or on the last channel watched. */
     fun watchLiveTv(channels: List<BaseItem>, channel: BaseItem? = null) {
         if (channels.isEmpty()) return
@@ -273,6 +279,7 @@ class AppState(private val app: App) {
         settings.liveResolution.autoDetail = settings.maxResolution.autoDetail
         settings.surround.autoDetail = { if (dev.mediacenter.jf.playback.AutoTune.autoStereo()) "stereo" else "surround" }
         serverControl.onSoundsChanged = { sounds.reloadServerSounds() }
+        remote.start()
         afterSignIn()
         refreshServerControl(force = true)
         refreshHomeRow()
@@ -376,6 +383,7 @@ class AppState(private val app: App) {
         afterUnlock = null
         themeMusic.stop()
         accountCache.clear()
+        syncPlay.leave()
         playback.stop()
         store.clear()
         repository = null

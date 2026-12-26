@@ -37,6 +37,9 @@ data class PlaybackReport(
     val stream: Stream,
     val positionTicks: Long,
     val isPaused: Boolean,
+    /** 0 to 100, as set from a remote control app. */
+    val volume: Int = 100,
+    val isMuted: Boolean = false,
 )
 
 /** Everything the UI needs from a media server. [JellyfinRepository] talks to a real one, [DemoRepository] fakes it. */

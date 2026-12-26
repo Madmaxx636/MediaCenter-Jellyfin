@@ -109,6 +109,9 @@ class ServerSetupDest(val serverId: String? = null) : Destination()
 
 class QueueDest : Destination()
 
+/** Watching together (SyncPlay). */
+class TogetherDest : Destination()
+
 class PersonDest(val personId: String) : Destination()
 
 class SearchDest : Destination() {

@@ -445,6 +445,7 @@ private fun buildCategories(app: AppState, data: StartData, nowPlaying: NowPlayi
             add(StripItem("settings", "settings", TileArt.Settings) { nav.push(SettingsDest()) })
             add(StripItem("exit", "close", TileArt.Power) { exit() })
             add(StripItem("switch-user", if (repo.isDemo) "connect server" else "switch users", TileArt.User) { app.switchUser() })
+            if (!repo.isDemo) add(StripItem("together", "watch together", TileArt.Screen) { nav.push(dev.mediacenter.jf.ui.TogetherDest()) })
             if (!repo.isDemo && app.settings.tasksSwitchServer.value) {
                 add(StripItem("switch-server", "switch server", TileArt.Server) { app.switchServer() })
             }

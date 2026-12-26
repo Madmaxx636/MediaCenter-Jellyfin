@@ -170,7 +170,7 @@ fun PlayerScreen() {
     // Where the scrub started, so a replay can bring subtitles on for what it goes back over.
     var scrubFrom by remember { mutableLongStateOf(0L) }
     fun commitScrub(target: Long) {
-        pm.player.seekTo(target)
+        pm.seek(target)
         if (target < scrubFrom && app.settings.replaySubtitles.value) pm.subtitlesForReplay(until = scrubFrom)
         scrubTarget = null
     }
@@ -341,6 +341,10 @@ fun PlayerScreen() {
             NowPlayingPage(current, pm, progress, playButton, chapters, marks)
         }
 
+        if (app.syncPlay.waiting && !app.syncPlay.steppedOut && error == null) WText(
+            "waiting for the others…", WmcType.Label,
+            Modifier.align(Alignment.TopCenter).padding(top = 40.dp).aeroGlass(corner = 6.dp, strong = true).padding(horizontal = 20.dp, vertical = 10.dp),
+        )
         trackMenu?.let { type ->
             val canFind = type == C.TRACK_TYPE_TEXT && isVideo && !current.isLive && app.repository?.isDemo == false
             TrackMenu(pm, type, Modifier.align(Alignment.CenterEnd), onFind = if (canFind) ({ trackMenu = null; findSubtitles = true }) else null) {
@@ -804,7 +808,7 @@ private fun NowPlayingPage(
                         )
                         if (chapters.size > 1) ActionButton("chapters", {
                             app.showMenu("chapters", chapters.mapIndexed { i, c ->
-                                MenuChoice(c.name ?: "chapter ${i + 1}", if (i == chapter) Glyph.Check else Glyph.Play) { pm.player.seekTo(c.startMs) }
+                                MenuChoice(c.name ?: "chapter ${i + 1}", if (i == chapter) Glyph.Check else Glyph.Play) { pm.seek(c.startMs) }
                             })
                         }, Modifier.width(190.dp), Glyph.ListLines, detail = "${chapters.size}", height = 38.dp)
                     } else {
