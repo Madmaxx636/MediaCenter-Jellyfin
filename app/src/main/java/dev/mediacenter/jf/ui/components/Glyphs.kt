@@ -24,7 +24,7 @@ enum class Glyph {
     Movies, Tv, Music, Pictures, Video, Settings, Resume, NextUp, Recent, Playlist, NowPlaying, User, Exit, Guide,
     Folder, Info, Collections, LiveTv, Record, ListLines, Minus, Plus, Search, Grid, Sort,
     Play, Pause, Stop, Rewind, FastForward, SkipBack, SkipNext, Subtitles, Audio, Check, Star, Shuffle, Back,
-    Server, Mic,
+    Server, Mic, Bell, Lock, People,
 }
 
 @Composable
@@ -188,6 +188,33 @@ fun DrawScope.drawGlyph(glyph: Glyph, color: Color) {
             poly(3f, 17f, 8f, 17f, 16f, 7f, 20f, 7f, filled = false, close = false)
             poly(18f, 4.5f, 21f, 7f, 18f, 9.5f, filled = false, close = false)
             poly(18f, 14.5f, 21f, 17f, 18f, 19.5f, filled = false, close = false)
+        }
+        Glyph.Bell -> {
+            val bell = Path().apply {
+                moveTo(5f * u, 17f * u)
+                cubicTo(7f * u, 15f * u, 7f * u, 13f * u, 7f * u, 11f * u)
+                cubicTo(7f * u, 7.5f * u, 9f * u, 5.5f * u, 12f * u, 5.5f * u)
+                cubicTo(15f * u, 5.5f * u, 17f * u, 7.5f * u, 17f * u, 11f * u)
+                cubicTo(17f * u, 13f * u, 17f * u, 15f * u, 19f * u, 17f * u)
+                close()
+            }
+            drawPath(bell, color, style = stroke)
+            line(12f, 3.5f, 12f, 5.5f); line(10.5f, 20f, 13.5f, 20f)
+        }
+        Glyph.Lock -> {
+            rect(5f, 11f, 14f, 9.5f)
+            val shackle = Path().apply {
+                moveTo(8f * u, 11f * u); lineTo(8f * u, 8f * u)
+                cubicTo(8f * u, 2.8f * u, 16f * u, 2.8f * u, 16f * u, 8f * u)
+                lineTo(16f * u, 11f * u)
+            }
+            drawPath(shackle, color, style = stroke)
+            line(12f, 14.5f, 12f, 17f)
+        }
+        Glyph.People -> {
+            circle(8.5f, 8.5f, 3f); circle(16.5f, 9.5f, 2.4f)
+            poly(3f, 19f, 4f, 15.5f, 6.5f, 14f, 10.5f, 14f, 13f, 15.5f, 14f, 19f, filled = false, close = false)
+            poly(15.5f, 14.5f, 18.5f, 14.5f, 20.3f, 16f, 21f, 19f, filled = false, close = false)
         }
         Glyph.Back -> {
             line(7f, 12f, 18f, 12f)

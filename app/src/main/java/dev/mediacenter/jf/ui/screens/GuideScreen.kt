@@ -347,6 +347,7 @@ private fun GuideCell(title: String, program: BaseItem?, x: Dp, width: Dp, focus
                 Modifier.weight(1f, fill = false),
                 color = if (program == null) Wmc.TextFaint else Wmc.Text,
             )
+            if (program != null && dev.mediacenter.jf.LocalAppState.current.reminders.has(program.id)) dev.mediacenter.jf.ui.components.GlyphIcon(dev.mediacenter.jf.ui.components.Glyph.Bell, size = 15.dp)
             if (program != null) Badges(program, small = true)
             if (clippedEnd) WText("›", WmcType.Label, color = Wmc.TextDim)
         }

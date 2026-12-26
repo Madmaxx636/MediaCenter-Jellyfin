@@ -208,6 +208,7 @@ class PlaybackManager(
 
     fun setSpeed(speed: Float) {
         _speed.value = speed
+        if (_nowPlaying.value?.item?.type == "AudioBook") settings.bookSpeed = speed
         player.setPlaybackSpeed(speed)
     }
 
@@ -486,6 +487,7 @@ class PlaybackManager(
                         if (f.channelCount > 0) "${f.channelCount}ch" else null, f.language).joinToString(" ")
                 }
                 if (formats.isNotEmpty()) dev.mediacenter.jf.AppLog.i("Player", "Selected tracks: ${formats.joinToString(" | ")}")
+                readBookChapters(tracks)
                 val text = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
                 if (text.isNotEmpty()) dev.mediacenter.jf.AppLog.i(
                     "Player",
@@ -533,7 +535,8 @@ class PlaybackManager(
         return p
     }
 
-    fun play(queue: List<BaseItem>, index: Int = 0, resume: Boolean = true) {
+    /** Plays [queue] from [index]: where that item was left off ([resume]), from [startTicks] when given, else its beginning. */
+    fun play(queue: List<BaseItem>, index: Int = 0, resume: Boolean = true, startTicks: Long? = null) {
         if (queue.isEmpty()) return
         reportStopped()
         endStillWatching()
@@ -541,7 +544,22 @@ class PlaybackManager(
         _error.value = null
         _nowPlaying.value = NowPlaying(queue, index)
         if (queue[index].isChannel) onChannelChanged?.invoke(queue[index])
-        load(index, if (resume) queue[index].resumeTicks else 0L)
+        load(index, startTicks ?: if (resume) queue[index].resumeTicks else 0L)
+    }
+
+    /** An audiobook in MP3 often has its chapters inside the file, which the server doesn't list: read as it opens. */
+    private fun readBookChapters(tracks: Tracks) {
+        if (_nowPlaying.value?.item?.type != "AudioBook" || _chapters.value.isNotEmpty()) return
+        val found = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }.flatMap { g ->
+            val metadata = g.getTrackFormat(0).metadata ?: return@flatMap emptyList()
+            (0 until metadata.length()).mapNotNull { metadata.get(it) as? androidx.media3.extractor.metadata.id3.ChapterFrame }
+        }.map { frame ->
+            val title = (0 until frame.subFrameCount).firstNotNullOfOrNull { i ->
+                (frame.getSubFrame(i) as? androidx.media3.extractor.metadata.id3.TextInformationFrame)?.values?.firstOrNull()
+            }
+            dev.mediacenter.jf.data.Chapter(frame.startTimeMs * BaseItem.TicksPerMs, title)
+        }.sortedBy { it.startMs }
+        if (found.size > 1) _chapters.value = found
     }
 
     fun skipTo(index: Int) {
@@ -956,7 +974,7 @@ class PlaybackManager(
                     },
                 )
                 // The song's level, fetched alongside where the list it came from didn't have it.
-                val gain = if (item.isAudio && settings.evenVolume.value && !repo.isDemo) {
+                val gain = if (item.type == "Audio" && settings.evenVolume.value && !repo.isDemo) {
                     async { item.normalizationGain ?: runCatching { repo.item(item.id) }.getOrNull()?.normalizationGain ?: 0f }
                 } else null
                 val stream = repo.resolveStream(item, mode, settings.version(item.id))
@@ -1001,7 +1019,9 @@ class PlaybackManager(
                 // The TV switches to the film's frame rate before it starts (not for live TV: every channel change would blank it).
                 _frameRate.value = stream.frameRate.takeIf { settings.matchFrameRate.value && item.isVideo && !item.isChannel }
                 _subtitleDelay.value = 0L
-                if (_speed.value != 1f) setSpeed(1f)
+                // Everything starts at normal speed but audiobooks, which keep the listener's own.
+                val pace = if (item.type == "AudioBook") settings.bookSpeed else 1f
+                if (_speed.value != pace) { _speed.value = pace; player.setPlaybackSpeed(pace) }
                 songGain = level
                 applyVolume()
                 applyTrackPreferences()
@@ -1061,6 +1081,12 @@ class PlaybackManager(
                 // One "chapter" covering the whole film isn't worth skipping by.
                 if (list.size > 1 && _nowPlaying.value?.item?.id == item.id) _chapters.value = list
             }
+        }
+        if (item.type == "AudioBook") scope.launch {
+            val list = runCatching { repo.chapters(item.id) }.getOrDefault(emptyList()).sortedBy { it.startMs }
+            if (list.size > 1 && _nowPlaying.value?.item?.id == item.id) _chapters.value = list
+        }
+        if (item.isVideo && !item.isChannel) {
             if (settings.trickplay.value) scope.launch {
                 val info = runCatching { repo.trickplay(item, stream.mediaSourceId) }
                     .onFailure { dev.mediacenter.jf.AppLog.w("Player", "Trickplay info couldn't be fetched: ${it.message}") }

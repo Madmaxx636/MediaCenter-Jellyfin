@@ -18,7 +18,24 @@ data class Session(
 
 /** A user who has signed in on this device. The access token lets them back in without a password. */
 @Serializable
-data class SavedUser(val id: String, val name: String, val token: String, val imageTag: String? = null)
+data class SavedUser(
+    val id: String,
+    val name: String,
+    val token: String,
+    val imageTag: String? = null,
+    /** This person's PIN on this TV, salted and hashed; null for none. */
+    val pin: String? = null,
+)
+
+/** PINs are kept hashed, with a salt of their own, rather than as typed. */
+object Pin {
+    fun hash(pin: String, salt: String = UUID.randomUUID().toString()): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest("$salt:$pin".toByteArray())
+        return salt + ":" + digest.joinToString("") { "%02x".format(it) }
+    }
+
+    fun matches(pin: String, stored: String): Boolean = hash(pin, stored.substringBefore(':')) == stored
+}
 
 /** A server added on this device, named after what the server calls itself (or a name given here). */
 @Serializable
@@ -94,7 +111,8 @@ class SessionStore(context: Context) {
     private fun remember(session: Session, imageTag: String?) {
         val key = session.serverId.ifEmpty { session.serverUrl }
         val existing = servers.firstOrNull { it.id == key || it.url == session.serverUrl }
-        val user = SavedUser(session.userId, session.userName, session.token, imageTag)
+        // Signing in again (a new token, a new picture) keeps the PIN.
+        val user = SavedUser(session.userId, session.userName, session.token, imageTag, existing?.users?.firstOrNull { it.id == session.userId }?.pin)
         val updated = SavedServer(
             id = key,
             name = existing?.name ?: session.serverName.ifEmpty { session.serverUrl },
@@ -122,9 +140,18 @@ class SessionStore(context: Context) {
     fun rememberUser(serverId: String, user: SavedUser): SavedServer? {
         val i = servers.indexOfFirst { it.id == serverId }
         if (i < 0) return null
-        servers[i] = servers[i].copy(users = servers[i].users.filter { it.id != user.id } + user)
+        val pin = user.pin ?: servers[i].users.firstOrNull { it.id == user.id }?.pin
+        servers[i] = servers[i].copy(users = servers[i].users.filter { it.id != user.id } + user.copy(pin = pin))
         persistServers()
         return servers[i]
+    }
+
+    /** Sets someone's PIN on this TV, or takes it off (null). */
+    fun setPin(serverId: String, userId: String, pin: String?) {
+        val i = servers.indexOfFirst { it.id == serverId }
+        if (i < 0) return
+        servers[i] = servers[i].copy(users = servers[i].users.map { if (it.id == userId) it.copy(pin = pin?.let { p -> Pin.hash(p) }) else it })
+        persistServers()
     }
 
     /** Names a server on this device; blank goes back to the server's own name. */

@@ -78,7 +78,7 @@ enum class TileShape(val aspect: Float, val rows: Int) {
             val type = items.firstOrNull()?.type
             return when (type) {
                 "Movie", "Series", "BoxSet", "Trailer", "Person" -> Poster
-                "MusicAlbum", "MusicArtist", "Audio", "Playlist" -> Square
+                "MusicAlbum", "MusicArtist", "Audio", "Playlist", "AudioBook" -> Square
                 "Genre", "MusicGenre" -> Text
                 else -> Wide
             }
@@ -361,7 +361,7 @@ private fun Footer(item: BaseItem?, index: Int, count: Int, left: Dp) {
             if (item != null) {
                 WText(item.name ?: "", WmcType.ItemTitle)
                 val line1 = listOfNotNull(
-                    item.albumArtist?.takeIf { item.type == "MusicAlbum" || item.type == "Audio" },
+                    item.albumArtist?.takeIf { item.type == "MusicAlbum" || item.type == "Audio" || item.type == "AudioBook" },
                     item.album?.takeIf { item.type == "Audio" },
                     item.runTimeTicks?.takeIf { item.type == "Audio" }?.let { dev.mediacenter.jf.ui.components.formatDuration(it / 10_000) },
                     item.seriesName?.takeIf { item.type == "Episode" },

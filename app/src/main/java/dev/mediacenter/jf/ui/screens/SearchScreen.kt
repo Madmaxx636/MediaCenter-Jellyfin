@@ -57,7 +57,7 @@ private val SearchPivots = listOf(
     SearchPivot("movies", TileShape.Poster) { it.type == "Movie" || it.type == "BoxSet" },
     SearchPivot("tv shows", TileShape.Poster) { it.type == "Series" },
     SearchPivot("episodes", TileShape.Wide) { it.type == "Episode" },
-    SearchPivot("music", TileShape.Square) { it.type in setOf("MusicAlbum", "Audio", "MusicArtist", "Playlist") },
+    SearchPivot("music", TileShape.Square) { it.type in setOf("MusicAlbum", "Audio", "MusicArtist", "Playlist", "AudioBook") },
     SearchPivot("people", TileShape.Poster) { it.type == "Person" },
     SearchPivot("pictures + videos", TileShape.Wide) { it.type == "Photo" || it.type == "PhotoAlbum" || it.type == "Video" },
 )
@@ -193,7 +193,7 @@ fun SearchScreen(dest: SearchDest) {
 
 private fun kindLabel(type: String) = when (type) {
     "Movie" -> "movie"; "Series" -> "tv show"; "Episode" -> "episode"; "MusicAlbum" -> "album"
-    "Audio" -> "song"; "MusicArtist" -> "artist"; "Person" -> "person"; "Playlist" -> "playlist"; "BoxSet" -> "collection"
+    "Audio" -> "song"; "AudioBook" -> "audiobook"; "MusicArtist" -> "artist"; "Person" -> "person"; "Playlist" -> "playlist"; "BoxSet" -> "collection"
     else -> type.lowercase()
 }
 

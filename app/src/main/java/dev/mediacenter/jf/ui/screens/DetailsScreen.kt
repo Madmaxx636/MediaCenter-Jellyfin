@@ -149,6 +149,7 @@ fun DetailsScreen(dest: DetailsDest) {
                 val pivots = buildList {
                     add("details"); add("synopsis")
                     if (current.people.isNotEmpty()) add("cast + crew")
+                    if (current.isAudiobook && current.chapters.size > 1) add("chapters")
                     if (extras.isNotEmpty()) add("extras")
                     if (similar.isNotEmpty()) add("more like this")
                     add("actions")
@@ -162,6 +163,15 @@ fun DetailsScreen(dest: DetailsDest) {
                                 "details" -> DetailsPivot(app, repo, current, extras, firstButton, onInfo = { showInfo = true })
                                 "synopsis" -> SynopsisPivot(current)
                                 "cast + crew" -> CastRow(app, repo, current.people.filter { it.name != null }.distinctBy { "${it.id}-${it.type}-${it.role}" }, current)
+                                "chapters" -> {
+                                    val scope = rememberCoroutineScope()
+                                    ChapterList(app, current.chapters) { chapter ->
+                                        scope.launch {
+                                            app.playback.play(bookQueue(repo, current), 0, startTicks = chapter.startPositionTicks)
+                                            app.navigator.showPlayer()
+                                        }
+                                    }
+                                }
                                 "extras" -> ExtrasRow(app, repo, extras)
                                 "more like this" -> SimilarRow(app, repo, similar)
                                 else -> ActionsPivot(app, repo, current, onInfo = { showInfo = true }) { version++ }
@@ -217,7 +227,7 @@ private fun DetailsPivot(app: AppState, repo: MediaRepository, item: BaseItem, e
             val queue = if (isEpisode && item.seriesId != null) {
                 runCatching { repo.episodesFrom(item.seriesId, item.id) }.getOrDefault(emptyList())
                     .let { eps -> eps.dropWhile { it.id != item.id }.ifEmpty { listOf(item) } }
-            } else listOf(item)
+            } else if (item.isAudiobook) bookQueue(repo, item) else listOf(item)
             app.playback.play(queue, 0, resume)
             app.navigator.showPlayer()
         }
@@ -247,6 +257,7 @@ private fun DetailsPivot(app: AppState, repo: MediaRepository, item: BaseItem, e
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             WText(if (isEpisode) item.seriesName ?: "" else item.name ?: "", WmcType.Title)
+            if (item.isAudiobook) author(item)?.let { WText("by $it", WmcType.Label, color = Wmc.Text) }
             if (isEpisode) WText(listOfNotNull(episodeCode(item), item.name).joinToString("  "), WmcType.Label, color = Wmc.Text)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 item.productionYear?.let { WText("$it", WmcType.Label, Modifier.padding(end = 12.dp), color = Wmc.Text) }

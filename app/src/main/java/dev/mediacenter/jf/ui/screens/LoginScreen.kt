@@ -380,8 +380,13 @@ fun LoginScreen(setup: ServerSetupDest? = null) {
                             saved.forEach { user ->
                                 UserTile(
                                     user.name, userImage(server, user.id, user.imageTag),
-                                    if (index++ == 0) Modifier.focusRequester(first) else Modifier, caption = "signed in",
-                                ) { resume(user) }
+                                    if (index++ == 0) Modifier.focusRequester(first) else Modifier, caption = if (user.pin != null) "PIN" else "signed in",
+                                ) {
+                                    if (user.pin == null) resume(user)
+                                    else app.pinPrompt = PinPrompt("hello, ${user.name}", "Enter your PIN.") { pin ->
+                                        app.checkPin(user, pin).also { if (it == null) resume(user) }
+                                    }
+                                }
                             }
                             others.forEach { user ->
                                 UserTile(

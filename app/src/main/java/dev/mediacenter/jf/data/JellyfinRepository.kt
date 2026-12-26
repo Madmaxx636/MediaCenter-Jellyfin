@@ -98,7 +98,7 @@ class JellyfinRepository(
                 session, "/Items",
                 user + mapOf(
                     "searchTerm" to term, "recursive" to true, "limit" to 120,
-                    "includeItemTypes" to "Movie,Series,Episode,MusicAlbum,Audio,MusicArtist,Playlist,BoxSet,Photo,PhotoAlbum,Video",
+                    "includeItemTypes" to "Movie,Series,Episode,MusicAlbum,Audio,AudioBook,MusicArtist,Playlist,BoxSet,Photo,PhotoAlbum,Video",
                     "fields" to "$ListFields,Overview", "enableImageTypes" to ImageTypes, "imageTypeLimit" to 1,
                     "enableTotalRecordCount" to false,
                 ),

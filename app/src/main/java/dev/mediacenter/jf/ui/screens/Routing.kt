@@ -13,6 +13,7 @@ import dev.mediacenter.jf.ui.SeriesDest
 /** The library gallery for one of the user's views, with pivots matching Media Center's for that kind of media. */
 fun libraryFor(view: BaseItem): dev.mediacenter.jf.ui.Destination {
     if (view.collectionType == "movies" || view.collectionType == "tvshows") return dev.mediacenter.jf.ui.CatalogDest(view)
+    if (view.type == "AudiobookLibrary") return audiobookLibrary(view)
     val id = view.id
     val pivots = when (view.collectionType) {
         "movies" -> listOf(
@@ -66,7 +67,8 @@ fun simpleList(title: String, load: suspend (dev.mediacenter.jf.data.MediaReposi
 fun AppState.open(item: BaseItem, siblings: List<BaseItem>, view: BaseItem?, genreItemType: String? = null) {
     val nav = navigator
     when (item.type) {
-        "CollectionFolder", "UserView" -> nav.push(libraryFor(item))
+        "BookAuthor" -> nav.push(booksBy(item.name ?: "", view))
+        "CollectionFolder", "UserView", "AudiobookLibrary" -> nav.push(libraryFor(item))
         "TvChannel" -> watchLiveTv(siblings.filter { it.isChannel }, item)
         "Program" -> nav.push(dev.mediacenter.jf.ui.ProgramDest(item.id))
         "Person" -> nav.push(dev.mediacenter.jf.ui.PersonDest(item.id))

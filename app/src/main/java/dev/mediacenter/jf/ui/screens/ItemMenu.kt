@@ -135,6 +135,7 @@ private fun AppState.itemChoices(
                 if (item.seriesTimerId != null) add("stop recording series", Glyph.Record) { repo.cancelRecording(item, series = true); toast = "Stopped recording the series" }
                 else add("record series", Glyph.Record) { repo.record(item, series = true); toast = "The series will be recorded" }
             }
+            if (canRemind(item)) add(if (reminders.has(item.id)) "don't remind me" else "remind me", Glyph.Bell) { toggleReminder(item) }
             add("more info", Glyph.Info) { navigator.push(ProgramDest(item.id)) }
             return out
         }
@@ -160,7 +161,7 @@ private fun AppState.itemChoices(
                 add(if (resume) "play from beginning" else "play", Glyph.Play) { playItem(repo, item, resume = false) }
                 add("add to queue", Glyph.Playlist) { queue(listOf(item), next = false, what = "“$name”") }
                 if (playing) add("play next", Glyph.SkipNext) { queue(listOf(item), next = true, what = "“$name”") }
-                if (item.isAudio) add("instant mix", Glyph.NowPlaying) { instantMix(repo, item) }
+                if (item.type == "Audio") add("instant mix", Glyph.NowPlaying) { instantMix(repo, item) }
                 if (item.type in Listable) add("add to playlist…", Glyph.Plus) { choosePlaylist(repo, name, item.isAudio) { listOf(item) } }
             } else if (pictures) {
                 add("play slide show", Glyph.Play) { slideShow(repo, item, shuffle = false) }
@@ -192,7 +193,7 @@ private fun AppState.itemChoices(
     }
 
     // Watched and favourites, for the things Jellyfin keeps them for.
-    val markable = item.type in setOf("Movie", "Episode", "Video", "Series", "Season", "MusicVideo", "Recording", "Audio", "MusicAlbum", "BoxSet")
+    val markable = item.type in setOf("Movie", "Episode", "Video", "Series", "Season", "MusicVideo", "Recording", "Audio", "MusicAlbum", "BoxSet", "AudioBook")
     if (markable) {
         val played = data?.played == true
         val music = item.type == "Audio" || item.type == "MusicAlbum"
@@ -324,7 +325,7 @@ private suspend fun AppState.playItem(repo: MediaRepository, item: BaseItem, res
     val queue = if (item.type == "Episode" && item.seriesId != null) {
         runCatching { repo.episodesFrom(item.seriesId, item.id) }.getOrDefault(emptyList())
             .let { eps -> eps.dropWhile { it.id != item.id }.ifEmpty { listOf(item) } }
-    } else listOf(item)
+    } else if (item.isAudiobook) bookQueue(repo, item) else listOf(item)
     startPlaying(queue, 0, resume)
 }
 

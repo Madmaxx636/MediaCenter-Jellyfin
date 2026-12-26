@@ -65,7 +65,7 @@ fun AppHost() {
         // The screen underneath loads while the intro plays, and is revealed as it hands over. While the
         // intro covers the whole screen, it isn't drawn at all (a clear layer is skipped outright).
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (app.introCovers) 0f else 1f }) {
-            if (app.repository == null) LoginScreen() else Screens()
+            if (app.repository == null) LoginScreen() else if (app.locked) dev.mediacenter.jf.ui.screens.LockScreen() else Screens()
         }
         // Signing in has nothing to load first; the intro needn't wait for it.
         if (app.repository == null) LaunchedEffect(Unit) { app.introMenuReady = true }
@@ -74,6 +74,8 @@ fun AppHost() {
         dev.mediacenter.jf.ui.screens.ToastHost()
         dev.mediacenter.jf.ui.screens.ItemMenuHost()
         dev.mediacenter.jf.ui.screens.TextPromptHost()
+        dev.mediacenter.jf.ui.screens.PinPromptHost()
+        dev.mediacenter.jf.ui.screens.ReminderHost()
         // The screensaver, over everything, after the idle time set in settings (not while a video plays).
         LaunchedEffect(Unit) {
             while (true) {

@@ -338,7 +338,7 @@ fun PlayerScreen() {
             stillWatching?.let { StillWatchingPanel(it, pm) }
             if (current.isLive && app.settings.channelBanner.value) ChannelBanner(current.item, osd, Modifier.align(Alignment.TopStart))
         } else {
-            NowPlayingPage(current, pm, progress, playButton)
+            NowPlayingPage(current, pm, progress, playButton, chapters, marks)
         }
 
         trackMenu?.let { type ->
@@ -752,7 +752,10 @@ private fun StillWatchingPanel(next: BaseItem, pm: PlaybackManager) {
 }
 
 @Composable
-private fun NowPlayingPage(np: NowPlaying, pm: PlaybackManager, progress: Progress, playButton: FocusRequester) {
+private fun NowPlayingPage(
+    np: NowPlaying, pm: PlaybackManager, progress: Progress, playButton: FocusRequester,
+    chapters: List<dev.mediacenter.jf.data.Chapter>, marks: List<Float>,
+) {
     val app = LocalAppState.current
     val repo = app.repository ?: return
     val item = np.item
@@ -760,7 +763,9 @@ private fun NowPlayingPage(np: NowPlaying, pm: PlaybackManager, progress: Progre
     val lyrics by produceState<dev.mediacenter.jf.data.Lyrics?>(null, item.id) {
         value = if (app.settings.lyrics.value) runCatching { repo.lyrics(item.id) }.getOrNull()?.takeIf { it.lyrics.isNotEmpty() } else null
     }
-    if (app.settings.visualizer.value) MusicVisualizer(pm.audioLevels, progress.playing)
+    val book = item.isAudiobook
+    val chapter = if (book) chapters.indexOfLast { it.startMs <= progress.position } else -1
+    if (app.settings.visualizer.value && !book) MusicVisualizer(pm.audioLevels, progress.playing)
     Column(Modifier.fillMaxSize()) {
         TopChrome()
         Row(Modifier.fillMaxSize().padding(horizontal = ScreenPadH).padding(top = 18.dp)) {
@@ -771,8 +776,11 @@ private fun NowPlayingPage(np: NowPlaying, pm: PlaybackManager, progress: Progre
                 WText("now playing", WmcType.Label, color = Wmc.Accent)
                 WText(item.name ?: "", WmcType.Title, Modifier.padding(top = 4.dp), maxLines = 2)
                 WText(item.albumArtist ?: item.artists.joinToString(", "), WmcType.Heading, color = Wmc.TextDim)
-                item.album?.let { WText(it, WmcType.Label, color = Wmc.TextFaint) }
-                ProgressBar(progress.fraction, Modifier.padding(top = 20.dp), progress.buffered)
+                if (chapter >= 0) WText(
+                    listOfNotNull("chapter ${chapter + 1} of ${chapters.size}", chapters[chapter].name).joinToString("  ·  "), WmcType.Label, color = Wmc.Text,
+                )
+                else item.album?.let { WText(it, WmcType.Label, color = Wmc.TextFaint) }
+                ProgressBar(progress.fraction, Modifier.padding(top = 20.dp), progress.buffered, marks = marks)
                 Row(Modifier.fillMaxWidth()) {
                     WText(formatDuration(progress.position), WmcType.Caption)
                     Box(Modifier.weight(1f))
@@ -787,6 +795,19 @@ private fun NowPlayingPage(np: NowPlaying, pm: PlaybackManager, progress: Progre
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     ActionButton("view queue", { app.navigator.push(dev.mediacenter.jf.ui.QueueDest()) }, Modifier.width(190.dp), Glyph.ListLines, height = 38.dp)
+                    if (book) {
+                        val speed by pm.speed.collectAsState()
+                        val speeds = listOf(0.8f, 1f, 1.1f, 1.2f, 1.3f, 1.5f, 1.75f, 2f)
+                        ActionButton(
+                            "speed", { pm.setSpeed(speeds.firstOrNull { it > speed + 0.01f } ?: speeds.first()) }, Modifier.width(190.dp), Glyph.FastForward, height = 38.dp,
+                            detail = if (speed == 1f) "normal" else "${speed.toString().removeSuffix(".0")}×",
+                        )
+                        if (chapters.size > 1) ActionButton("chapters", {
+                            app.showMenu("chapters", chapters.mapIndexed { i, c ->
+                                MenuChoice(c.name ?: "chapter ${i + 1}", if (i == chapter) Glyph.Check else Glyph.Play) { pm.player.seekTo(c.startMs) }
+                            })
+                        }, Modifier.width(190.dp), Glyph.ListLines, detail = "${chapters.size}", height = 38.dp)
+                    } else {
                     ActionButton("shuffle", { pm.toggleShuffle() }, Modifier.width(170.dp), Glyph.Shuffle, detail = if (np.shuffle) "on" else "off", height = 38.dp)
                     ActionButton(
                         "repeat", { pm.cycleRepeat() }, Modifier.width(190.dp), Glyph.Resume, height = 38.dp,
@@ -801,6 +822,7 @@ private fun NowPlayingPage(np: NowPlaying, pm: PlaybackManager, progress: Progre
                             if (photos.isNotEmpty()) app.navigator.push(dev.mediacenter.jf.ui.PhotoDest(photos.shuffled(), 0, slideshow = true))
                         }
                     }, Modifier.width(230.dp), Glyph.Pictures, height = 38.dp)
+                    }
                 }
                 val upNext = np.queue.drop(np.index + 1).take(4)
                 val words = lyrics

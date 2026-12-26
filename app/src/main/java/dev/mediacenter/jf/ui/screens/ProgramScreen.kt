@@ -132,6 +132,9 @@ fun ProgramScreen(dest: ProgramDest) {
                                 ActionButton("cancel series", { change { repo.cancelRecording(p, series = true) } }, Modifier.firstButton(), Glyph.Stop)
                             }
                         }
+                        if (canRemind(p)) ActionButton(
+                            if (app.reminders.has(p.id)) "don't remind me" else "remind me", { app.toggleReminder(p) }, Modifier.firstButton(), Glyph.Bell,
+                        )
                         // Recording options for this program (Media Center's "Record Settings").
                         p.timerId?.let { timer ->
                             val padding by androidx.compose.runtime.produceState<Pair<Int, Int>?>(null, timer, version) {

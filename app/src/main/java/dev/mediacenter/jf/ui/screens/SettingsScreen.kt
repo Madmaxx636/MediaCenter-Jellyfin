@@ -407,6 +407,32 @@ private fun AccountSection(app: AppState, onHelp: (String) -> Unit) {
         if (repo.isDemo) "Leave the demo library and connect to a Jellyfin server." else "Sign out of this server. Settings on this device are kept.",
         { app.switchUser() }, glyph = Glyph.User,
     )
+    val user = app.currentUser() ?: return
+    val server = app.currentServer() ?: return
+    /** Asks for a new PIN, then the same again, so a slip of the remote can't lock anyone out. */
+    fun choosePin() {
+        app.pinPrompt = PinPrompt("choose a PIN", "Four digits, just for ${user.name} on this TV.") { chosen ->
+            app.pinPrompt = PinPrompt("the same again", "Enter your new PIN once more.") { again ->
+                if (again != chosen) "That's different from the first one. Try again, or press Back to start over."
+                else { app.store.setPin(server.id, user.id, chosen); app.toast = "PIN set for ${user.name}"; null }
+            }
+            null
+        }
+    }
+    /** Changing or removing a PIN takes the one that's set. */
+    fun withPin(then: () -> Unit) {
+        app.pinPrompt = PinPrompt("your PIN now", null) { pin -> app.checkPin(user, pin).also { if (it == null) then() } }
+    }
+    SettingRow(
+        if (user.pin == null) "set a PIN" else "change PIN", if (user.pin == null) null else "on",
+        "Asks for four digits before anyone can open Media Center as ${user.name} on this TV: when ${user.name} is chosen, when the app starts, " +
+            "and after it's been away for five minutes. Forgotten it? Sign ${user.name} out in settings › servers, then in again with the password.",
+        { if (user.pin == null) choosePin() else withPin(::choosePin) }, glyph = Glyph.Lock,
+    )
+    if (user.pin != null) SettingRow(
+        "remove PIN", null, "Anyone using this TV can open Media Center as ${user.name} again.",
+        { withPin { app.store.setPin(server.id, user.id, null); app.toast = "PIN removed" } }, glyph = Glyph.Exit,
+    )
 }
 
 @Composable

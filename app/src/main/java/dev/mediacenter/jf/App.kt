@@ -153,6 +153,67 @@ class AppState(private val app: App) {
     /** A question waiting for a few words (a new playlist's name), if any (see PromptDialog.kt). */
     var prompt by mutableStateOf<dev.mediacenter.jf.ui.screens.TextPrompt?>(null)
 
+    /** A PIN being asked for (see PinPad.kt). */
+    var pinPrompt by mutableStateOf<dev.mediacenter.jf.ui.screens.PinPrompt?>(null)
+
+    /** Programme reminders set on this TV. */
+    val reminders = dev.mediacenter.jf.data.Reminders(app)
+
+    /** Whose reminders these are: the server and user in use. */
+    fun viewerKey(): Pair<String, String> = if (repository?.isDemo == true) "demo" to "demo" else (currentServer()?.id ?: "") to (store.load()?.userId ?: "")
+
+    // --- PINs: whoever has one gives it when they're chosen, when the app starts, and after it's been away a while ---
+
+    /** Whoever is signed in as they're saved on this TV (null for the demo). */
+    fun currentUser(): dev.mediacenter.jf.data.SavedUser? = store.load()?.let { s -> currentServer()?.users?.firstOrNull { it.id == s.userId } }
+
+    /** Waiting for the PIN of whoever is signed in; nothing of theirs shows or plays until it's given. */
+    var locked by mutableStateOf(store.load()?.let { s ->
+        store.server(s.serverId.ifEmpty { s.serverUrl })?.users?.firstOrNull { it.id == s.userId }?.pin != null
+    } ?: false)
+        private set
+
+    /** What was asked for from outside (the TV's home screen, a search) while locked: done once unlocked. */
+    var afterUnlock: (() -> Unit)? = null
+
+    private var wrongPins = 0
+    private var pinsAgainAt = 0L
+
+    /** Checks [pin] against [user]'s; null if it's right, else what to say. After five wrong ones, a wait. */
+    fun checkPin(user: dev.mediacenter.jf.data.SavedUser, pin: String): String? {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now < pinsAgainAt) return "Too many wrong tries. Try again in ${(pinsAgainAt - now) / 1000 + 1} seconds."
+        val stored = user.pin ?: return null
+        if (dev.mediacenter.jf.data.Pin.matches(pin, stored)) { wrongPins = 0; return null }
+        wrongPins++
+        if (wrongPins % 5 == 0) {
+            pinsAgainAt = now + 30_000
+            return "Too many wrong tries. Try again in 30 seconds."
+        }
+        return "That isn't the right PIN."
+    }
+
+    fun tryUnlock(pin: String): String? {
+        val user = currentUser()
+        val problem = user?.let { checkPin(it, pin) }
+        if (problem == null) {
+            locked = false
+            afterUnlock?.let { afterUnlock = null; it() }
+        }
+        return problem
+    }
+
+    private var awaySince = 0L
+
+    /** The app has gone behind the TV's home screen, or come back: after five minutes away, a PIN is asked for again. */
+    fun onAway() { awaySince = android.os.SystemClock.elapsedRealtime() }
+
+    fun onBack() {
+        val away = if (awaySince == 0L) 0L else android.os.SystemClock.elapsedRealtime() - awaySince
+        awaySince = 0L
+        if (away > 5 * 60_000L && currentUser()?.pin != null) locked = true
+    }
+
     /** The screensaver is showing (after a while idle, per settings › general). */
     var screensaver by mutableStateOf(false)
 
@@ -242,6 +303,7 @@ class AppState(private val app: App) {
     /** A card chosen on the TV's home screen row: plays it on, if it's from whoever is signed in here. */
     fun openHomeRowLink(link: HomeScreenRow.Link) {
         val repo = repository ?: return
+        if (locked) { afterUnlock = { openHomeRowLink(link) }; return }
         if (currentServer()?.id != link.serverId || store.load()?.userId != link.userId) return
         screensaver = false
         scope.launch {
@@ -310,6 +372,9 @@ class AppState(private val app: App) {
     }
 
     fun signOut() {
+        locked = false
+        afterUnlock = null
+        themeMusic.stop()
         accountCache.clear()
         playback.stop()
         store.clear()

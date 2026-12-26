@@ -538,7 +538,17 @@ class Settings(context: Context) {
         "Shows a song's lyrics on now playing when the server has them, following along where they're timed.", true,
     )
     val interfaceSettings get() = listOf(textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverStyle, screensaverShows, screensaverSeconds, screensaverInfo, screensaverSeason, homeScreenRow, visualizer, lyrics, themeSongs, showDemo, updateCheck)
-    val liveTv get() = listOf(liveBitrate, liveResolution, channelBanner, miniGuide)
+    val reminderLead = Setting(
+        prefs, "reminder_lead", "program reminders",
+        "When a reminder set in the guide comes up, over whatever you're watching. Media Center has to be open for it to appear.",
+        listOf(Choice(0, "as it starts"), Choice(1, "1 minute before"), Choice(2, "2 minutes before"), Choice(5, "5 minutes before"), Choice(10, "10 minutes before")), 2,
+    )
+    val liveTv get() = listOf(liveBitrate, liveResolution, channelBanner, miniGuide, reminderLead)
+
+    /** How fast audiobooks play, kept from one to the next (films and music always start at normal speed). */
+    var bookSpeed: Float
+        get() = prefs.getFloat("book_speed", 1f)
+        set(v) = prefs.edit { putFloat("book_speed", v) }
     val codecs get() = listOf(videoDecoding, allowHevc, allowVp9, allowAv1, allowHdr, allowDolbyVision, softwareAudio, passthrough, hiResAudio, losslessConversions)
 
     /** Every setting, by the settings section it's in (as the server's settings page shows them). */

@@ -19,6 +19,7 @@ class DemoRepository(
         view("v-movies", "Movies", "movies"),
         view("v-tv", "TV Shows", "tvshows"),
         view("v-music", "Music", "music"),
+        view("v-books", "Audiobooks", "books"),
         view("v-photos", "Photos", "homevideos"),
         view("v-livetv", "Live TV", "livetv"),
     )
@@ -112,6 +113,19 @@ class DemoRepository(
         "bs1" to listOf("Nosferatu", "The Cabinet of Dr. Caligari", "The Phantom of the Opera", "Night of the Living Dead", "Carnival of Souls"),
     )
 
+    private val books = listOf(
+        Triple("The Time Machine", "H. G. Wells", 1895), Triple("Around the World in Eighty Days", "Jules Verne", 1872),
+        Triple("The War of the Worlds", "H. G. Wells", 1898), Triple("Treasure Island", "Robert Louis Stevenson", 1883),
+    ).mapIndexed { i, (title, author, year) ->
+        BaseItem(
+            id = "book$i", name = title, type = "AudioBook", mediaType = "Audio", albumArtist = author, productionYear = year,
+            runTimeTicks = (180L + i * 95) * BaseItem.TicksPerMinute, genres = listOf("Adventure"),
+            overview = "A demo entry for “$title” by $author.",
+            userData = UserData(playbackPositionTicks = if (i == 0) 42L * BaseItem.TicksPerMinute else 0),
+            chapters = (0 until 9).map { c -> Chapter(c * 20L * BaseItem.TicksPerMinute, "Chapter ${c + 1}") },
+        )
+    }
+
     private fun view(id: String, name: String, collection: String) =
         BaseItem(id = id, name = name, type = "CollectionFolder", collectionType = collection, isFolder = true)
 
@@ -133,6 +147,7 @@ class DemoRepository(
                 }
             }
             "Playlist" in types -> playlists
+            "AudioBook" in types -> books
             "MusicAlbum" in types -> albums.filter {
                 (query.albumArtistIds ?: query.artistIds).let { a -> a == null || "artist-${it.albumArtist}" == a } &&
                     (query.years == null || it.productionYear.toString() == query.years)
@@ -161,6 +176,7 @@ class DemoRepository(
             "Runtime,SortName" -> list.sortedBy { it.runTimeTicks }
             "OfficialRating,SortName" -> list.sortedBy { it.officialRating }
             "IsPlayed,SortName" -> list.sortedBy { it.userData?.played == true }
+            "DatePlayed" -> list
             "DateCreated" -> list.sortedBy { it.dateCreated }
             "SortName" -> list.sortedBy { it.name?.removePrefix("The ") }
             "Random" -> list.shuffled()
@@ -177,7 +193,7 @@ class DemoRepository(
     override suspend fun item(id: String): BaseItem = if (id.startsWith("person-")) people(null).first { it.id == id } else demoItem(id)
 
     private fun demoItem(id: String): BaseItem =
-        (movies + series + albums + series.flatMap { s -> seasonsOf(s).flatMap { episodesOf(s, it) } } + albums.flatMap(::tracks))
+        (movies + series + albums + books + series.flatMap { s -> seasonsOf(s).flatMap { episodesOf(s, it) } } + albums.flatMap(::tracks))
             .first { it.id == id }.let(::withUserState)
 
     override suspend fun resume() = movies.filter { it.resumeTicks > 0 }
@@ -428,7 +444,7 @@ class DemoRepository(
         )
 
     /** The sample video's chapters, every half minute, to try the chapter marks and skipping. */
-    override suspend fun chapters(itemId: String): List<Chapter> =
+    override suspend fun chapters(itemId: String): List<Chapter> = books.firstOrNull { it.id == itemId }?.chapters ?:
         if (sampleVideo?.exists() == true) listOf("Opening", "The Middle", "Late On", "The End").mapIndexed { i, n -> Chapter(i * 30 * 10_000_000L, n) }
         else emptyList()
 

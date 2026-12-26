@@ -25,6 +25,7 @@ data class BaseItem(
     val parentBackdropImageTags: List<String> = emptyList(),
     val parentThumbItemId: String? = null,
     val parentThumbImageTag: String? = null,
+    val parentId: String? = null,
     val seriesId: String? = null,
     val seriesName: String? = null,
     val seriesPrimaryImageTag: String? = null,

@@ -117,6 +117,12 @@ private class StartData(
     val latest: Map<String, List<BaseItem>>,
     /** The newest few collections (box sets), for the collections tile's shelf; empty when there are none. */
     val collections: List<BaseItem> = emptyList(),
+    /** What was watched last, for "because you watched". */
+    val watchedMovies: List<BaseItem> = emptyList(),
+    val watchedShows: List<BaseItem> = emptyList(),
+    /** The newest few audiobooks, by the library they're in, and the one being listened to. */
+    val audiobooks: Map<String, List<BaseItem>> = emptyMap(),
+    val currentBook: BaseItem? = null,
     val error: String? = null,
 )
 
@@ -241,12 +247,22 @@ private suspend fun loadStart(repo: MediaRepository): StartData = coroutineScope
             repo.items(dev.mediacenter.jf.data.ItemQuery(includeItemTypes = listOf("BoxSet"), sortBy = "DateCreated", descending = true, limit = 7))
         }.getOrDefault(emptyList())
     }
+    val movies = async { runCatching { watchedMovies(repo) }.getOrDefault(emptyList()) }
+    val shows = async { runCatching { watchedShows(repo) }.getOrDefault(emptyList()) }
     val v = views.await()
     val list = v.getOrDefault(emptyList())
     val latest = list.filter { it.collectionType in setOf("movies", "tvshows", "music", "photos", "homevideos") }
         .map { view -> view.id to async { runCatching { repo.latest(view.id) }.getOrDefault(emptyList()) } }
         .associate { (id, d) -> id to d.await() }
-    StartData(list, resume.await(), nextUp.await(), latest, collections.await(), v.exceptionOrNull()?.let { "Couldn't reach the server: ${it.message}" })
+    val books = list.filter { it.collectionType == "books" }.map { view ->
+        view.id to async {
+            runCatching { repo.items(dev.mediacenter.jf.data.ItemQuery(view.id, listOf("AudioBook"), sortBy = "DateCreated", descending = true, limit = 18)) }.getOrDefault(emptyList())
+        }
+    }.associate { (id, d) -> id to d.await() }.filterValues { it.isNotEmpty() }
+    val currentBook = if (books.isEmpty()) null else runCatching {
+        repo.items(dev.mediacenter.jf.data.ItemQuery(includeItemTypes = listOf("AudioBook"), filters = "IsResumable", sortBy = "DatePlayed", descending = true, limit = 1))
+    }.getOrDefault(emptyList()).firstOrNull()
+    StartData(list, resume.await(), nextUp.await(), latest, collections.await(), movies.await(), shows.await(), books, currentBook, v.exceptionOrNull()?.let { "Couldn't reach the server: ${it.message}" })
 }
 
 private fun buildCategories(app: AppState, data: StartData, nowPlaying: NowPlaying?, exit: () -> Unit): List<Category> {
@@ -285,7 +301,7 @@ private fun buildCategories(app: AppState, data: StartData, nowPlaying: NowPlayi
     val categories = mutableListOf<Category>()
 
     // Extras first, as in Media Center: anything else the server has (books, folders). Collections are with Movies.
-    val extras = byType("books", "musicvideos", null, "folders", "mixed").map {
+    val extras = byType("books", "musicvideos", null, "folders", "mixed").filter { it.id !in data.audiobooks }.map {
         viewTile(
             it, (it.name ?: "extras").lowercase(),
             when (it.collectionType) { "books" -> TileArt.Books; "musicvideos" -> TileArt.Filmstrip; else -> TileArt.Folder },
@@ -333,6 +349,23 @@ private fun buildCategories(app: AppState, data: StartData, nowPlaying: NowPlayi
         byType("playlists").forEach { add(viewTile(it, "playlists", TileArt.Playlist)) }
     })
 
+    // Audiobooks, with music's things to listen to: the library, and the book you're part way through.
+    val bookViews = data.views.filter { it.id in data.audiobooks }
+    if (bookViews.isNotEmpty()) categories += Category("Audiobooks", buildList {
+        data.currentBook?.let { book ->
+            add(StripItem("current-book", "continue listening", TileArt.Resume, repo.posterUrl(book, 200), hold = { app.showItemMenu(book) }) {
+                app.scope.launch { runCatching { playTitle(app, repo, book, resume = true) }.onFailure { app.toast = "Couldn't play “${book.name}”: ${it.message}" } }
+            })
+        }
+        bookViews.forEach { view ->
+            val covers = data.audiobooks.getValue(view.id).mapNotNull { repo.posterUrl(it, 120) }
+            add(StripItem("books-${view.id}", label(view, "audiobook library", bookViews.size), TileArt.Books, pictures = covers) { nav.push(audiobookLibrary(view)) })
+            // The rest of the library: books to read, and folders.
+            add(StripItem("folders-${view.id}", "folders", TileArt.Folder) { nav.push(libraryFor(view)) })
+        }
+        add(search(4))
+    })
+
     // Now Playing, between Music and Movies while something plays, as in Media Center.
     if (nowPlayingTile != null) categories += Category("Now Playing", buildList {
         add(nowPlayingTile)
@@ -358,6 +391,7 @@ private fun buildCategories(app: AppState, data: StartData, nowPlaying: NowPlayi
         val resumeMovies = data.resume.filter { it.type != "Episode" }
         if (resumeMovies.isNotEmpty()) add(listTile("resume", "continue watching", TileArt.Resume, "continue watching", "continue watching", repo.thumbUrl(resumeMovies.first())))
         if (!data.latest[movies.id].isNullOrEmpty()) add(listTile("latest-movies", "recently added", TileArt.Recent, "last added", "recently added"))
+        if (data.watchedMovies.isNotEmpty()) add(StripItem("suggested-movies", "suggestions", TileArt.DvdCases) { nav.push(suggestionsFor(movies, data.watchedMovies)) })
         add(listTile("fav-movies", "favorites", TileArt.Star, "favorites", "favorite movies"))
         add(StripItem("people", "people", TileArt.People) {
             // My Movies' person library: everyone in your films and shows, by role.
@@ -384,6 +418,7 @@ private fun buildCategories(app: AppState, data: StartData, nowPlaying: NowPlayi
         val resumeEpisodes = data.resume.filter { it.type == "Episode" }
         if (resumeEpisodes.isNotEmpty()) add(listTile("resume-tv", "continue watching", TileArt.Resume, "continue watching", "continue watching", repo.thumbUrl(resumeEpisodes.first())))
         if (!data.latest[shows.id].isNullOrEmpty()) add(listTile("latest-tv", "recently added", TileArt.Recent, "last added", "recently added"))
+        if (data.watchedShows.isNotEmpty()) add(StripItem("suggested-shows", "suggestions", TileArt.PosterWall) { nav.push(suggestionsFor(shows, data.watchedShows)) })
         add(listTile("fav-shows", "favorites", TileArt.Star, "favorites", "favorite shows"))
     })
 

@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
         val searching = intent?.action == android.content.Intent.ACTION_SEARCH || intent?.action == "com.google.android.gms.actions.SEARCH_ACTION"
         val query = intent?.takeIf { searching }?.getStringExtra(android.app.SearchManager.QUERY)?.trim()
         if (query.isNullOrEmpty() || state.repository == null) return
+        if (state.locked) { state.afterUnlock = { openSearch(intent) }; return }
         state.screensaver = false
         state.navigator.push(dev.mediacenter.jf.ui.SearchDest().also { it.query = query })
     }
@@ -84,11 +85,11 @@ class MainActivity : ComponentActivity() {
         val pm = state.playback
         if (event.action == KeyEvent.ACTION_DOWN) pm.userActivity()
         // The remote's search button opens search from anywhere (once signed in).
-        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_SEARCH && state.repository != null) {
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_SEARCH && state.repository != null && !state.locked) {
             if (state.navigator.current !is dev.mediacenter.jf.ui.SearchDest) state.navigator.push(dev.mediacenter.jf.ui.SearchDest())
             return true
         }
-        if (event.action == KeyEvent.ACTION_DOWN && pm.nowPlaying.value != null) {
+        if (event.action == KeyEvent.ACTION_DOWN && pm.nowPlaying.value != null && !state.locked) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> pm.togglePlayPause()
                 KeyEvent.KEYCODE_MEDIA_PLAY -> pm.resume()
@@ -169,8 +170,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        state.onBack()
+    }
+
     override fun onStop() {
         super.onStop()
+        if (!isChangingConfigurations) state.onAway()
         // No background service yet, so don't keep playing behind the TV's home screen
         // (nor resume there when a refresh-rate switch that was under way finishes).
         if (!isChangingConfigurations) {
