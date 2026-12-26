@@ -69,6 +69,15 @@ class DemoRepository(
                         MediaStream(type = "Subtitle", codec = "subrip", language = "spa"),
                     ),
                 )
+            ) + if (i != 0) emptyList() else listOf(
+                // The first film comes in a second version, to show choosing between them.
+                MediaSource(
+                    id = "ms$i-4k", name = "4K restoration", container = "mkv", size = 21_400_000_000L, bitrate = 38_000_000,
+                    mediaStreams = listOf(
+                        MediaStream(type = "Video", codec = "hevc", width = 3840, height = 2160, videoRange = "HDR", videoRangeType = "HDR10"),
+                        MediaStream(type = "Audio", codec = "flac", language = "eng", channels = 2, channelLayout = "stereo", isDefault = true),
+                    ),
+                )
             ),
         )
     }
@@ -248,7 +257,8 @@ class DemoRepository(
 
     override suspend fun createPlaylist(name: String, ids: List<String>, mediaType: String): String {
         val id = "pl${playlists.size}"
-        playlists += BaseItem(id = id, name = name, type = "Playlist", isFolder = true, childCount = ids.size)
+        playlists += BaseItem(id = id, name = name, type = "Playlist", mediaType = mediaType, isFolder = true, childCount = ids.size)
+        addToPlaylist(id, ids)
         return id
     }
 
@@ -263,6 +273,36 @@ class DemoRepository(
         return (movies + series + episodes + albums + albums.flatMap(::tracks) + people)
             .filter { it.name?.lowercase()?.contains(t) == true }.map(::withUserState)
     }
+
+    /** What's in the demo's playlists, by playlist: item ids, each entry with an id of its own. */
+    private val playlistEntries = mutableMapOf<String, MutableList<Pair<String, String>>>()
+    private var nextEntry = 0
+
+    override suspend fun playlistItems(playlistId: String) =
+        playlistEntries[playlistId].orEmpty().map { (entry, id) -> demoItem(id).copy(playlistItemId = entry) }
+
+    override suspend fun addToPlaylist(playlistId: String, ids: List<String>) {
+        playlistEntries.getOrPut(playlistId) { mutableListOf() }.addAll(ids.map { "entry${nextEntry++}" to it })
+        val i = playlists.indexOfFirst { it.id == playlistId }
+        if (i >= 0) playlists[i] = playlists[i].copy(childCount = playlistEntries.getValue(playlistId).size)
+    }
+
+    override suspend fun removeFromPlaylist(playlistId: String, playlistItemId: String) {
+        playlistEntries[playlistId]?.removeAll { it.first == playlistItemId }
+    }
+
+    override suspend fun moveInPlaylist(playlistId: String, playlistItemId: String, index: Int) {
+        val list = playlistEntries[playlistId] ?: return
+        val from = list.indexOfFirst { it.first == playlistItemId }.takeIf { it >= 0 } ?: return
+        list.add(index.coerceIn(0, list.lastIndex), list.removeAt(from))
+    }
+
+    override suspend fun instantMix(id: String) = albums.flatMap(::tracks).shuffled().take(30)
+
+    override suspend fun extras(id: String): List<BaseItem> = if (movies.none { it.id == id }) emptyList() else listOf(
+        BaseItem(id = "$id-trailer", name = "Trailer", type = "Trailer", mediaType = "Video", extraType = "Trailer", runTimeTicks = 2 * BaseItem.TicksPerMinute),
+        BaseItem(id = "$id-making", name = "Restoring the Film", type = "Video", mediaType = "Video", extraType = "BehindTheScenes", runTimeTicks = 14 * BaseItem.TicksPerMinute),
+    )
 
     override suspend fun similar(id: String): List<BaseItem> {
         val genre = movies.firstOrNull { it.id == id }?.genres?.firstOrNull()
@@ -368,7 +408,7 @@ class DemoRepository(
 
     override fun imageUrl(itemId: String, kind: ImageKind, tag: String?, maxHeight: Int): String? = null
 
-    override suspend fun resolveStream(item: BaseItem, mode: StreamMode): Stream {
+    override suspend fun resolveStream(item: BaseItem, mode: StreamMode, mediaSourceId: String?): Stream {
         val file = sampleVideo?.takeIf { it.exists() }
             ?: error("Demo mode has no media to play. Connect a Jellyfin server from Tasks → settings.")
         return Stream(

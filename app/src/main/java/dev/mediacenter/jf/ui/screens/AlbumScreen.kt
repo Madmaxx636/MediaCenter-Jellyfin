@@ -20,6 +20,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -71,7 +73,7 @@ fun AlbumScreen(dest: AlbumDest) {
             val a = repo.item(dest.albumId)
             album = a
             tracks = if (a.type == "Playlist") {
-                repo.items(ItemQuery(a.id, recursive = false, sortBy = null))
+                repo.playlistItems(a.id)
             } else {
                 repo.items(ItemQuery(a.id, listOf("Audio"), sortBy = "ParentIndexNumber,IndexNumber,SortName"))
             }
@@ -87,6 +89,35 @@ fun AlbumScreen(dest: AlbumDest) {
     }
     LaunchedEffect(notice) {
         if (notice != null) { kotlinx.coroutines.delay(2500); notice = null }
+    }
+
+    val scope = rememberCoroutineScope()
+    var editing by remember { mutableStateOf(false) }
+
+    /** Changes the playlist here at once and then on the server; if the server won't, puts it back. */
+    fun edit(change: (MutableList<BaseItem>) -> Unit, send: suspend () -> Unit) {
+        val before = tracks ?: return
+        tracks = before.toMutableList().also(change)
+        scope.launch {
+            try {
+                send()
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                notice = "Couldn't change the playlist: ${e.message}"
+                tracks = runCatching { repo.playlistItems(dest.albumId) }.getOrDefault(before)
+            }
+        }
+    }
+    fun move(from: Int, delta: Int) {
+        val list = tracks ?: return
+        val to = from + delta
+        val entry = list.getOrNull(from)?.playlistItemId ?: return
+        if (to !in list.indices) return
+        edit({ it.add(to, it.removeAt(from)) }) { repo.moveInPlaylist(dest.albumId, entry, to) }
+    }
+    fun remove(at: Int) {
+        val entry = tracks?.getOrNull(at)?.playlistItemId ?: return
+        edit({ it.removeAt(at) }) { repo.removeFromPlaylist(dest.albumId, entry) }
     }
 
     fun play(list: List<BaseItem>, index: Int) {
@@ -115,6 +146,14 @@ fun AlbumScreen(dest: AlbumDest) {
                             app.playback.enqueue(t); notice = "Added ${t.size} songs to the queue"
                         }, glyph = Glyph.Playlist)
                         ActionButton("shuffle", { play(t.shuffled(), 0) }, glyph = Glyph.Shuffle)
+                        if (a.type == "MusicAlbum" || t.firstOrNull()?.isAudio == true) ActionButton("instant mix", {
+                            scope.launch {
+                                runCatching { app.instantMix(repo, a) }.onFailure { notice = "Couldn't make a mix: ${it.message}" }
+                            }
+                        }, glyph = Glyph.NowPlaying)
+                        if (isPlaylist && t.any { it.playlistItemId != null }) {
+                            ActionButton(if (editing) "done" else "edit playlist", { editing = !editing }, glyph = Glyph.ListLines)
+                        }
                         if (nowPlaying != null) {
                             ActionButton("view queue", { app.navigator.push(QueueDest()) }, glyph = Glyph.ListLines)
                         }
@@ -133,13 +172,14 @@ fun AlbumScreen(dest: AlbumDest) {
                             verticalArrangement = Arrangement.spacedBy(1.dp),
                             contentPadding = PaddingValues(vertical = 4.dp, horizontal = 4.dp),
                         ) {
-                            itemsIndexed(t, key = { i, it -> "${it.id}#$i" }) { i, track ->
+                            itemsIndexed(t, key = { i, it -> it.playlistItemId ?: "${it.id}#$i" }) { i, track ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
                                 FocusBox(
                                     onClick = { play(t, i) },
                                     onLongClick = { app.showItemMenu(track, t) },
                                     onFocus = { dest.focusIndex = i },
                                     fill = true, scale = 1.01f, corner = 3.dp,
-                                    modifier = Modifier.fillMaxWidth().height(36.dp)
+                                    modifier = Modifier.weight(1f).height(36.dp)
                                         .then(if (i == dest.focusIndex) Modifier.focusRequester(restore) else Modifier),
                                 ) { f ->
                                     Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -147,6 +187,12 @@ fun AlbumScreen(dest: AlbumDest) {
                                         if (isPlaylist) WText(track.albumArtist ?: "", WmcType.Caption, Modifier.padding(horizontal = 12.dp), color = if (f) Wmc.Text else Wmc.TextFaint)
                                         WText(formatDuration((track.runTimeTicks ?: 0) / BaseItem.TicksPerMs), WmcType.Caption, color = if (f) Wmc.Text else Wmc.TextFaint)
                                     }
+                                }
+                                if (editing) {
+                                    QueueButton(Glyph.Sort) { move(i, -1) }
+                                    QueueButton(Glyph.Sort, flipped = true) { move(i, 1) }
+                                    QueueButton(Glyph.Plus, rotated = true) { remove(i) }
+                                }
                                 }
                             }
                         }

@@ -183,6 +183,13 @@ class Settings(context: Context) {
         ),
         30,
     )
+    val stillWatching = Setting(
+        prefs, "still_watching", "are you still watching?",
+        "After this many episodes in a row with no button pressed, playback stops to ask before starting another, so a show doesn't play on " +
+            "to an empty room and lose your place. OK carries on; with no answer in five minutes, it stops.",
+        listOf(Choice(0, "never ask"), Choice(2, "after 2 episodes"), Choice(3, "after 3 episodes"), Choice(4, "after 4 episodes"), Choice(6, "after 6 episodes")),
+        3,
+    )
     val trickplay = onOff(
         "trickplay", "trickplay previews",
         "Thumbnail previews while scrubbing. Requires trickplay images on the server (Dashboard \u203a Libraries \u203a Trickplay).", true,
@@ -424,10 +431,37 @@ class Settings(context: Context) {
         "mini_guide", "mini guide",
         "While watching live TV, OK brings up Media Center's mini guide: what's on now and next on each channel, without leaving the picture.", true,
     )
-    val playback get() = listOf(maxBitrate, maxResolution, directPlay, surround, matchFrameRate, autoplayNext, upNextLead, nextCountdown, trickplay, sleepTimer)
+    val playback get() = listOf(maxBitrate, maxResolution, directPlay, surround, matchFrameRate, autoplayNext, upNextLead, nextCountdown, stillWatching, trickplay, sleepTimer)
     val playerControls get() = listOf(okPauses, arrowSkip, replaySeconds, skipSeconds, controlsAtStart, upForInfo, pauseInfo, downForTracks, replaySubtitles)
     val skipping get() = listOf(skipIntro, skipCredits, skipCommercials, skipRecaps)
-    val audioSubtitles get() = listOf(audioLanguage, subtitleMode, subtitleLanguage, subtitleSize, subtitleBackground, styledSubtitles, rememberTracks, nightMode)
+    val audioSubtitles get() = listOf(audioLanguage, subtitleMode, subtitleLanguage, subtitleSize, subtitleBackground, styledSubtitles, rememberTracks, nightMode, evenVolume)
+
+    val evenVolume = onOff(
+        "even_volume", "even volume in music",
+        "Plays every song about as loud as the next, turning loud ones down and quiet ones up by what the server measured " +
+            "(Jellyfin 10.9 and later; its audio normalization task does the measuring). Films and shows aren't changed.",
+        true,
+    )
+    val themeSongs = Setting(
+        prefs, "theme_songs", "theme songs",
+        "Plays a show's or film's theme music while you're on its page, where the server has it (a theme.mp3 beside the show), " +
+            "fading out as you leave. Not while something else is playing.",
+        listOf(Choice(0f, "off"), Choice(0.12f, "quiet"), Choice(0.3f, "medium"), Choice(0.6f, "loud")), 0.12f,
+    )
+
+    // Which version of a film to play, where the server has several; kept per film.
+    private val versionState = androidx.compose.runtime.mutableStateMapOf<String, String>()
+
+    fun version(itemId: String): String? = versionState[itemId] ?: prefs.getString("version_$itemId", null)
+
+    fun setVersion(itemId: String, sourceId: String) {
+        versionState[itemId] = sourceId
+        prefs.edit { putString("version_$itemId", sourceId) }
+    }
+
+    /** The version of [item] that plays: the one chosen for it, else the server's first. */
+    fun sourceOf(item: BaseItem): MediaSource? =
+        version(item.id)?.let { id -> item.mediaSources.firstOrNull { it.id == id } } ?: item.mediaSources.firstOrNull()
 
     /** How much later (positive) or earlier the sound plays than the picture, in milliseconds; set in the player. */
     var audioDelayMs: Long
@@ -503,7 +537,7 @@ class Settings(context: Context) {
         "lyrics", "lyrics",
         "Shows a song's lyrics on now playing when the server has them, following along where they're timed.", true,
     )
-    val interfaceSettings get() = listOf(textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverStyle, screensaverShows, screensaverSeconds, screensaverInfo, screensaverSeason, homeScreenRow, visualizer, lyrics, showDemo, updateCheck)
+    val interfaceSettings get() = listOf(textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverStyle, screensaverShows, screensaverSeconds, screensaverInfo, screensaverSeason, homeScreenRow, visualizer, lyrics, themeSongs, showDemo, updateCheck)
     val liveTv get() = listOf(liveBitrate, liveResolution, channelBanner, miniGuide)
     val codecs get() = listOf(videoDecoding, allowHevc, allowVp9, allowAv1, allowHdr, allowDolbyVision, softwareAudio, passthrough, hiResAudio, losslessConversions)
 

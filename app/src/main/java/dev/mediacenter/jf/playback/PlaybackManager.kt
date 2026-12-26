@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -210,6 +211,38 @@ class PlaybackManager(
         player.setPlaybackSpeed(speed)
     }
 
+    // --- Volume: mute, the volume set from a remote control app, and even volume between songs ---
+
+    private val _muted = MutableStateFlow(false)
+    val muted = _muted.asStateFlow()
+
+    /** 0..1, as set from another device (the TV's own remote changes the TV's volume, not this). */
+    private val _volume = MutableStateFlow(1f)
+    val volume = _volume.asStateFlow()
+
+    /** Decibels to add to this song so it's about as loud as the rest; 0 for everything else. */
+    private var songGain = 0f
+    private var booster: android.media.audiofx.LoudnessEnhancer? = null
+
+    fun setMuted(on: Boolean) { _muted.value = on; applyVolume() }
+
+    fun setVolume(level: Float) { _volume.value = level.coerceIn(0f, 1f); _muted.value = false; applyVolume() }
+
+    /** A loud song is turned down in the player; a quiet one is turned up by Android's loudness effect, which guards against clipping. */
+    private fun applyVolume() {
+        if (!hasPlayer) return
+        val down = if (songGain < 0f) Math.pow(10.0, songGain / 20.0).toFloat() else 1f
+        player.volume = if (_muted.value) 0f else _volume.value * down
+        booster?.let { runCatching { it.release() } }
+        booster = null
+        val session = player.audioSessionId
+        if (songGain > 0.5f && outputEncoding.isPcm() && session != C.AUDIO_SESSION_ID_UNSET) {
+            booster = runCatching {
+                android.media.audiofx.LoudnessEnhancer(session).apply { setTargetGain((songGain.coerceAtMost(12f) * 100).toInt()); enabled = true }
+            }.getOrNull()
+        }
+    }
+
     private val nightMode = NightMode()
 
     /** How loud the bass, middle and treble of what's playing are, for the music visualizer. */
@@ -228,6 +261,14 @@ class PlaybackManager(
 
     private fun Int.isPcm() = this == C.ENCODING_INVALID || this == C.ENCODING_PCM_16BIT || this == C.ENCODING_PCM_FLOAT ||
         this == C.ENCODING_PCM_24BIT || this == C.ENCODING_PCM_32BIT
+
+    /** "Are you still watching?" is up: the episode that plays if someone is. */
+    private val _stillWatching = MutableStateFlow<BaseItem?>(null)
+    val stillWatching = _stillWatching.asStateFlow()
+
+    /** How many episodes have started by themselves since a button was last pressed. */
+    private var unattended = 0
+    private var stillWatchingJob: Job? = null
 
     private var segments: List<MediaSegment> = emptyList()
     private val autoSkipped = mutableSetOf<String>()
@@ -393,6 +434,7 @@ class PlaybackManager(
             ) {
                 outputEncoding = config.encoding
                 applyNightMode()
+                applyVolume()
                 dev.mediacenter.jf.AppLog.i(
                     "Player",
                     "Audio output: ${encodingName(config.encoding)}, ${config.sampleRate} Hz, " +
@@ -494,6 +536,8 @@ class PlaybackManager(
     fun play(queue: List<BaseItem>, index: Int = 0, resume: Boolean = true) {
         if (queue.isEmpty()) return
         reportStopped()
+        endStillWatching()
+        unattended = 0
         _error.value = null
         _nowPlaying.value = NowPlaying(queue, index)
         if (queue[index].isChannel) onChannelChanged?.invoke(queue[index])
@@ -505,6 +549,7 @@ class PlaybackManager(
         if (index !in np.queue.indices) return
         upNextJob?.cancel()
         _upNext.value = null
+        endStillWatching()
         reportStopped()
         load(index, 0L)
     }
@@ -594,8 +639,15 @@ class PlaybackManager(
         if (player.currentPosition > 5_000 || np.index == 0) player.seekTo(0) else skipTo(np.index - 1)
     }
 
+    /** Plays on, from a pause or from "are you still watching?". */
+    fun resume() {
+        if (_nowPlaying.value == null) return
+        if (_stillWatching.value != null) keepWatching() else player.play()
+    }
+
     fun togglePlayPause() {
         if (_nowPlaying.value == null) return
+        if (_stillWatching.value != null) return keepWatching()
         if (player.isPlaying) player.pause() else player.play()
     }
 
@@ -638,6 +690,10 @@ class PlaybackManager(
         monitorJob?.cancel()
         upNextJob?.cancel()
         _upNext.value = null
+        endStillWatching()
+        songGain = 0f
+        booster?.let { runCatching { it.release() } }
+        booster = null
         _segment.value = null
         _trickplay.value?.release()
         _trickplay.value = null
@@ -687,7 +743,7 @@ class PlaybackManager(
     }
 
     private fun subtitleCount(item: BaseItem) =
-        item.mediaSources.firstOrNull()?.mediaStreams.orEmpty().ifEmpty { item.mediaStreams }.count { it.type == "Subtitle" }
+        settings.sourceOf(item)?.mediaStreams.orEmpty().ifEmpty { item.mediaStreams }.count { it.type == "Subtitle" }
 
     /**
      * After a subtitle has been downloaded for what's playing: waits for the server to list it with the video
@@ -899,7 +955,12 @@ class PlaybackManager(
                         StreamMode.ConvertAll -> " converted"
                     },
                 )
-                val stream = repo.resolveStream(item, mode)
+                // The song's level, fetched alongside where the list it came from didn't have it.
+                val gain = if (item.isAudio && settings.evenVolume.value && !repo.isDemo) {
+                    async { item.normalizationGain ?: runCatching { repo.item(item.id) }.getOrNull()?.normalizationGain ?: 0f }
+                } else null
+                val stream = repo.resolveStream(item, mode, settings.version(item.id))
+                val level = gain?.await() ?: 0f
                 // A soundtrack this TV couldn't play as it is before starts straight in the sound that worked.
                 val known = stream.audioKey?.let { soundFallbacks[it] }
                 if (known != null && !stream.isTranscode && attempt < known) {
@@ -941,6 +1002,8 @@ class PlaybackManager(
                 _frameRate.value = stream.frameRate.takeIf { settings.matchFrameRate.value && item.isVideo && !item.isChannel }
                 _subtitleDelay.value = 0L
                 if (_speed.value != 1f) setSpeed(1f)
+                songGain = level
+                applyVolume()
                 applyTrackPreferences()
                 // Live TV starts at the live edge; anything else where it left off.
                 if (item.isChannel) player.setMediaItem(mediaItem) else player.setMediaItem(mediaItem, startTicks / BaseItem.TicksPerMs)
@@ -967,7 +1030,7 @@ class PlaybackManager(
             np.isLive -> stop()
             np.repeat == Repeat.One && !np.isVideo -> { player.seekTo(0); player.play() }
             // The card has been up through the last moments, counting down to now: straight on to the next.
-            _upNext.value?.early == true && canUpNext(np) -> playUpNextNow()
+            _upNext.value?.early == true && canUpNext(np) -> advanceByItself()
             canUpNext(np) -> beginUpNext()
             !np.hasNext && np.repeat == Repeat.All && np.queue.size > 1 -> load(0, 0L)
             np.hasNext && np.item.type != "Episode" -> load(np.index + 1, 0L)
@@ -1017,7 +1080,7 @@ class PlaybackManager(
                 _trickplay.value = frames
             }
         }
-        userActivity()
+        restartSleepTimer()
         monitorJob?.cancel()
         monitorJob = scope.launch {
             while (isActive) {
@@ -1082,7 +1145,7 @@ class PlaybackManager(
 
     private fun checkSegments() {
         val np = _nowPlaying.value ?: return
-        if (segments.isEmpty() || _upNext.value != null) return
+        if (segments.isEmpty() || _upNext.value != null || _stillWatching.value != null) return
         val pos = player.currentPosition
         val seg = segments.firstOrNull { pos >= it.startMs && pos < it.endMs - 1_000 }
         if (seg == null) {
@@ -1129,7 +1192,7 @@ class PlaybackManager(
         val np = _nowPlaying.value ?: return
         val lead = settings.upNextLead.value
         val duration = player.duration
-        if (lead <= 0 || upNextHidden || duration <= 0 || !canUpNext(np)) return
+        if (lead <= 0 || upNextHidden || duration <= 0 || _stillWatching.value != null || !canUpNext(np)) return
         val current = _upNext.value
         if (current != null && !current.early) return
         val left = ((duration - player.currentPosition) / 1000L).toInt()
@@ -1150,7 +1213,7 @@ class PlaybackManager(
         if (_upNext.value != null) return
         val next = np.queue[np.index + 1]
         val seconds = settings.nextCountdown.value
-        if (seconds <= 0) return playUpNextNow()
+        if (seconds <= 0) return advanceByItself()
         _upNext.value = UpNext(next, seconds)
         upNextJob?.cancel()
         upNextJob = scope.launch {
@@ -1158,8 +1221,44 @@ class PlaybackManager(
                 _upNext.value = UpNext(next, left)
                 delay(1_000)
             }
-            playUpNextNow()
+            advanceByItself()
         }
+    }
+
+    /** On to the next episode with nobody having asked for it: now and then, checks first that someone's still there. */
+    private fun advanceByItself() {
+        val np = _nowPlaying.value ?: return
+        val limit = settings.stillWatching.value
+        if (limit <= 0 || unattended + 1 < limit || !np.hasNext) {
+            unattended++
+            return playUpNextNow()
+        }
+        dev.mediacenter.jf.AppLog.i("Player", "Asking whether anyone's still watching, after $limit episodes")
+        _upNext.value = null
+        _segment.value = null
+        // The credits may still be running.
+        player.pause()
+        _stillWatching.value = np.queue[np.index + 1]
+        stillWatchingJob?.cancel()
+        stillWatchingJob = scope.launch {
+            delay(5 * 60_000L)
+            stillWatchingJob = null
+            stop()
+        }
+    }
+
+    /** OK on "are you still watching?": on to the next episode. */
+    fun keepWatching() {
+        if (_stillWatching.value == null) return
+        endStillWatching()
+        unattended = 0
+        playUpNextNow()
+    }
+
+    private fun endStillWatching() {
+        stillWatchingJob?.cancel()
+        stillWatchingJob = null
+        _stillWatching.value = null
     }
 
     fun playUpNextNow() {
@@ -1178,15 +1277,21 @@ class PlaybackManager(
         if (stopIfEnded && hasPlayer && player.playbackState == Player.STATE_ENDED) stop()
     }
 
-    /** Any button press restarts the sleep timer, so it only fires when nobody's watching. */
+    /** A button was pressed: somebody's there. */
     fun userActivity() {
+        unattended = 0
+        restartSleepTimer()
+    }
+
+    /** Any button press (or a new item) restarts the sleep timer, so it only fires when nobody's watching. */
+    private fun restartSleepTimer() {
         val minutes = settings.sleepTimer.value
         sleepDeadline = if (minutes > 0) SystemClock.elapsedRealtime() + minutes * 60_000L else 0L
     }
 
     private fun checkSleep() {
         if (sleepDeadline == 0L) {
-            if (settings.sleepTimer.value > 0) userActivity()
+            if (settings.sleepTimer.value > 0) restartSleepTimer()
             return
         }
         if (settings.sleepTimer.value <= 0) {

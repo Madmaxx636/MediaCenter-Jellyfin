@@ -119,6 +119,15 @@ fun DetailsScreen(dest: DetailsDest) {
     LaunchedEffect(dest.itemId) {
         if (dest.preview?.type != "Episode") similar = runCatching { repo.similar(dest.itemId) }.getOrDefault(emptyList()).distinctBy { it.id }.filter { it.id != dest.itemId }
     }
+    var extras by remember { mutableStateOf<List<BaseItem>>(emptyList()) }
+    LaunchedEffect(full) {
+        val it = item?.takeIf { full && it.type != "Episode" } ?: return@LaunchedEffect
+        // Only asked for where the server says there are some (or doesn't say).
+        if ((it.localTrailerCount ?: 1) > 0 || (it.specialFeatureCount ?: 1) > 0) {
+            extras = runCatching { repo.extras(it.id) }.getOrDefault(emptyList())
+        }
+    }
+    item?.let { ThemeSong(it.seriesId ?: it.id) }
     LaunchedEffect(item != null) {
         if (item != null) {
             app.sounds.quiet()
@@ -140,6 +149,7 @@ fun DetailsScreen(dest: DetailsDest) {
                 val pivots = buildList {
                     add("details"); add("synopsis")
                     if (current.people.isNotEmpty()) add("cast + crew")
+                    if (extras.isNotEmpty()) add("extras")
                     if (similar.isNotEmpty()) add("more like this")
                     add("actions")
                 }
@@ -149,9 +159,10 @@ fun DetailsScreen(dest: DetailsDest) {
                         PivotBar(pivots, pivots.indexOf(selected), onSelect = { pivotName = pivots[it] }, big = true)
                         Box(Modifier.padding(top = 12.dp).fillMaxSize()) {
                             when (selected) {
-                                "details" -> DetailsPivot(app, repo, current, firstButton, onInfo = { showInfo = true })
+                                "details" -> DetailsPivot(app, repo, current, extras, firstButton, onInfo = { showInfo = true })
                                 "synopsis" -> SynopsisPivot(current)
                                 "cast + crew" -> CastRow(app, repo, current.people.filter { it.name != null }.distinctBy { "${it.id}-${it.type}-${it.role}" }, current)
+                                "extras" -> ExtrasRow(app, repo, extras)
                                 "more like this" -> SimilarRow(app, repo, similar)
                                 else -> ActionsPivot(app, repo, current, onInfo = { showInfo = true }) { version++ }
                             }
@@ -196,7 +207,7 @@ private fun CurvedPanel(modifier: Modifier, content: @Composable () -> Unit) {
 
 /** Play buttons on the left; title, facts and a short synopsis in the middle; cover and format badges on the right. */
 @Composable
-private fun DetailsPivot(app: AppState, repo: MediaRepository, item: BaseItem, firstButton: FocusRequester, onInfo: () -> Unit) {
+private fun DetailsPivot(app: AppState, repo: MediaRepository, item: BaseItem, extras: List<BaseItem>, firstButton: FocusRequester, onInfo: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val isEpisode = item.type == "Episode"
@@ -224,6 +235,14 @@ private fun DetailsPivot(app: AppState, repo: MediaRepository, item: BaseItem, f
             } else {
                 ActionButton("play", { play(false) }, Modifier.focusRequester(firstButton).then(toInfo), Glyph.Play, onLongClick = menu)
             }
+            val trailer = extras.firstOrNull { extraKind(it) == "trailer" }
+            val online = onlineTrailer(item)
+            if (trailer != null) ActionButton("play trailer", { app.playExtra(trailer) }, toInfo, glyph = Glyph.Movies, onLongClick = menu)
+            else if (online != null) ActionButton("play trailer", { app.openTrailer(context, online) }, toInfo, glyph = Glyph.Movies, onLongClick = menu)
+            if (item.mediaSources.size > 1) ActionButton(
+                "version", { app.chooseVersion(item) }, toInfo, glyph = Glyph.Video,
+                detail = app.settings.sourceOf(item)?.let { shortVersion(it) }, onLongClick = menu,
+            )
             if (isEpisode && item.seriesId != null) ActionButton("go to series", { app.navigator.push(SeriesDest(item.seriesId)) }, toInfo, glyph = Glyph.Tv, onLongClick = menu)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -252,7 +271,7 @@ private fun DetailsPivot(app: AppState, repo: MediaRepository, item: BaseItem, f
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 item.officialRating?.let { Badge(it) }
-                val streams = item.mediaStreams.ifEmpty { item.mediaSources.firstOrNull()?.mediaStreams.orEmpty() }
+                val streams = streamsOf(app, item)
                 videoBadge(streams)?.let { Badge(it) }
                 streams.firstOrNull { it.type == "Video" }?.codec?.uppercase()?.let { Badge(it) }
                 streams.firstOrNull { it.type == "Audio" && it.isDefault }?.let { a -> (a.channelLayout ?: a.channels?.let { "$it ch" })?.let { Badge(it) } }
@@ -350,8 +369,9 @@ private fun ActionsPivot(app: AppState, repo: MediaRepository, item: BaseItem, o
 /** The fact sheet: credits, release, and what's in the file. */
 @Composable
 private fun Facts(item: BaseItem, modifier: Modifier) {
-    val streams = item.mediaStreams.ifEmpty { item.mediaSources.firstOrNull()?.mediaStreams.orEmpty() }
-    val source = item.mediaSources.firstOrNull()
+    val app = LocalAppState.current
+    val streams = streamsOf(app, item)
+    val source = app.settings.sourceOf(item)
     val names = { type: String -> item.people.filter { it.type == type }.mapNotNull { it.name }.distinct() }
     val released = item.premiereDate?.let { d ->
         item.start ?: runCatching { java.time.Instant.parse(d) }.getOrNull()
@@ -484,8 +504,8 @@ private fun MediaInfoPanel(item: BaseItem, onClose: () -> Unit) {
     val first = remember { FocusRequester() }
     androidx.activity.compose.BackHandler { app.sounds.back(); onClose() }
     LaunchedEffect(Unit) { first.focusWhenReady() }
-    val source = item.mediaSources.firstOrNull()
-    val streams = item.mediaStreams.ifEmpty { source?.mediaStreams.orEmpty() }
+    val source = app.settings.sourceOf(item)
+    val streams = streamsOf(app, item)
     val sep = "  ·  "
 
     fun rate(b: Long?) = b?.let { if (it >= 1_000_000) "%.1f Mbps".format(it / 1e6) else "${it / 1000} kbps" }

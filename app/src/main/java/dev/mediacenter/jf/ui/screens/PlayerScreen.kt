@@ -73,6 +73,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.ui.compose.ContentFrame
 import dev.mediacenter.jf.LocalAppState
+import dev.mediacenter.jf.data.BaseItem
 import dev.mediacenter.jf.data.posterUrl
 import dev.mediacenter.jf.playback.NowPlaying
 import dev.mediacenter.jf.playback.PlaybackManager
@@ -153,6 +154,7 @@ fun PlayerScreen() {
     var trackMenu by remember { mutableStateOf<Int?>(null) }
     val segment by pm.segment.collectAsState()
     val upNext by pm.upNext.collectAsState()
+    val stillWatching by pm.stillWatching.collectAsState()
     val trickplay by pm.trickplay.collectAsState()
     val chapters by pm.chapters.collectAsState()
     // Chapter starts as fractions of the running time, for the marks on the progress bars.
@@ -213,11 +215,12 @@ fun PlayerScreen() {
     }
 
     // What Back closes first: the up-next card, a scrub, an error, a menu or panel, the info bar, the controls.
-    val backHandled = error != null || trackMenu != null || upNext != null || scrubTarget != null || panel || findSubtitles || miniGuide || infoBar ||
+    val backHandled = stillWatching != null || error != null || trackMenu != null || upNext != null || scrubTarget != null || panel || findSubtitles || miniGuide || infoBar ||
         segment != null || (isVideo && osd)
     fun onBack() {
         app.sounds.back()
         when {
+            stillWatching != null -> pm.stop()
             upNext != null -> pm.cancelUpNext()
             scrubTarget != null -> scrubTarget = null
             error != null -> {
@@ -260,7 +263,7 @@ fun PlayerScreen() {
                 }
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 touched = System.nanoTime()
-                if (osd || error != null || trackMenu != null || upNext != null || panel || findSubtitles || miniGuide) return@onPreviewKeyEvent false
+                if (osd || error != null || stillWatching != null || trackMenu != null || upNext != null || panel || findSubtitles || miniGuide) return@onPreviewKeyEvent false
                 val settings = app.settings
                 fun scrub(direction: Int) {
                     val stepSec = if (direction < 0) settings.replaySeconds.value else settings.skipSeconds.value
@@ -326,12 +329,13 @@ fun PlayerScreen() {
             PauseInfo(
                 current, progress, marks,
                 visible = app.settings.pauseInfo.value && !osd && !progress.playing && !progress.buffering &&
-                    scrubTarget == null && error == null && trackMenu == null && upNext == null && !panel && !current.isLive,
+                    stillWatching == null && scrubTarget == null && error == null && trackMenu == null && upNext == null && !panel && !current.isLive,
             )
             segment?.let { seg ->
                 if (upNext == null) SkipPill(seg.label, osd, Modifier.align(Alignment.BottomEnd)) { pm.skipCurrentSegment() }
             }
             upNext?.let { UpNextCard(it, pm, Modifier.align(Alignment.BottomEnd)) }
+            stillWatching?.let { StillWatchingPanel(it, pm) }
             if (current.isLive && app.settings.channelBanner.value) ChannelBanner(current.item, osd, Modifier.align(Alignment.TopStart))
         } else {
             NowPlayingPage(current, pm, progress, playButton)
@@ -443,10 +447,9 @@ private fun TransportStrip(
         StripButton(Glyph.FastForward) { pm.skip() }
         StripDivider()
         // Mute the app's own audio: TV boxes usually have fixed-volume HDMI, so system volume keys do nothing.
-        var muted by remember { mutableStateOf(pm.player.volume == 0f) }
+        val muted by pm.muted.collectAsState()
         StripButton(Glyph.Audio, tint = if (muted) Color(0xFFFF8A6A) else Color(0xFFD6E4F2)) {
-            muted = !muted
-            pm.player.volume = if (muted) 0f else 1f
+            pm.setMuted(!muted)
         }
         if (onTracks != null) {
             StripDivider()
@@ -716,6 +719,33 @@ private fun UpNextCard(upNext: UpNext, pm: PlaybackManager, modifier: Modifier) 
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionButton("play now", { pm.playUpNextNow() }, Modifier.width(150.dp).focusRequester(playNow), Glyph.Play, height = 38.dp)
                 ActionButton("cancel", { pm.cancelUpNext() }, Modifier.width(130.dp), height = 38.dp)
+            }
+        }
+    }
+}
+
+/** After several episodes with no button pressed: asks before playing another. */
+@Composable
+private fun StillWatchingPanel(next: BaseItem, pm: PlaybackManager) {
+    val repo = LocalAppState.current.repository ?: return
+    val yes = remember { FocusRequester() }
+    LaunchedEffect(next.id) { yes.focusWhenReady() }
+    Box(Modifier.fillMaxSize().background(Color(0xB3000814)), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.width(680.dp).aeroGlass(corner = 10.dp, strong = true).padding(24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Artwork(repo.thumbUrl(next, 240), next.name, Modifier.size(208.dp, 117.dp), glyph = Glyph.Tv)
+            Column(Modifier.weight(1f).padding(start = 22.dp)) {
+                WText("are you still watching?", WmcType.Title)
+                WText(
+                    listOfNotNull(next.seriesName, episodeCode(next), next.name).joinToString("  \u00b7  "),
+                    WmcType.Label, Modifier.padding(top = 4.dp), color = Wmc.TextDim, maxLines = 2,
+                )
+                Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ActionButton("keep watching", { pm.keepWatching() }, Modifier.width(210.dp).focusRequester(yes), Glyph.Play)
+                    ActionButton("stop", { pm.stop() }, Modifier.width(130.dp), Glyph.Stop)
+                }
             }
         }
     }

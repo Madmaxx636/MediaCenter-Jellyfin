@@ -150,6 +150,9 @@ class AppState(private val app: App) {
     /** The hold-OK menu that's open, if any (see ItemMenu.kt). */
     var menu by mutableStateOf<dev.mediacenter.jf.ui.screens.MenuSheet?>(null)
 
+    /** A question waiting for a few words (a new playlist's name), if any (see PromptDialog.kt). */
+    var prompt by mutableStateOf<dev.mediacenter.jf.ui.screens.TextPrompt?>(null)
+
     /** The screensaver is showing (after a while idle, per settings › general). */
     var screensaver by mutableStateOf(false)
 
@@ -185,6 +188,9 @@ class AppState(private val app: App) {
         onChannelChanged = { store.lastChannelId = it.id }
     }
 
+    /** A show's or film's theme, while its page is open. */
+    val themeMusic = dev.mediacenter.jf.playback.ThemeMusic(app, scope, settings, busy = { playback.nowPlaying.value != null }) { repository }
+
     /** Starts live TV on [channel], or on the last channel watched. */
     fun watchLiveTv(channels: List<BaseItem>, channel: BaseItem? = null) {
         if (channels.isEmpty()) return
@@ -214,6 +220,7 @@ class AppState(private val app: App) {
         scope.launch {
             var last: BaseItem? = null
             playback.nowPlaying.collect { np ->
+                if (np != null) themeMusic.stop()
                 val was = last
                 last = np?.item?.takeIf { np.isVideo && !np.isLive }
                 if (was != null && was.id != last?.id) refreshHomeRow(afterMs = 2_000)

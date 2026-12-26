@@ -160,6 +160,8 @@ private fun AppState.itemChoices(
                 add(if (resume) "play from beginning" else "play", Glyph.Play) { playItem(repo, item, resume = false) }
                 add("add to queue", Glyph.Playlist) { queue(listOf(item), next = false, what = "“$name”") }
                 if (playing) add("play next", Glyph.SkipNext) { queue(listOf(item), next = true, what = "“$name”") }
+                if (item.isAudio) add("instant mix", Glyph.NowPlaying) { instantMix(repo, item) }
+                if (item.type in Listable) add("add to playlist…", Glyph.Plus) { choosePlaylist(repo, name, item.isAudio) { listOf(item) } }
             } else if (pictures) {
                 add("play slide show", Glyph.Play) { slideShow(repo, item, shuffle = false) }
                 add("shuffle slide show", Glyph.Shuffle) { slideShow(repo, item, shuffle = true) }
@@ -173,6 +175,10 @@ private fun AppState.itemChoices(
                 add("shuffle", Glyph.Shuffle) { startPlaying(contents(true)) }
                 add("add to queue", Glyph.Playlist) { contents(false).let { queue(it, next = false, what = countOf(it)) } }
                 if (playing) add("play next", Glyph.SkipNext) { contents(false).let { queue(it, next = true, what = countOf(it)) } }
+                val music = item.type in setOf("MusicAlbum", "MusicArtist", "MusicGenre") || (item.type == "Playlist" && item.mediaType == "Audio") ||
+                    (item.type == "Genre" && genreItemType == "MusicAlbum")
+                if (music) add("instant mix", Glyph.NowPlaying) { instantMix(repo, item) }
+                if (item.type != "Playlist") add("add to playlist…", Glyph.Plus) { choosePlaylist(repo, name, music) { contents(false) } }
             }
             // Where OK itself goes, when that's somewhere other than playing.
             if (!fromDetails && !library) when {
@@ -213,6 +219,48 @@ private fun AppState.itemChoices(
         }
     }
     return out
+}
+
+/** The single things a playlist can hold. */
+private val Listable = setOf("Audio", "Movie", "Episode", "Video", "MusicVideo", "Recording")
+
+/** Plays songs like [item], chosen by the server. */
+suspend fun AppState.instantMix(repo: MediaRepository, item: BaseItem) {
+    val mix = repo.instantMix(item.id)
+    if (mix.isEmpty()) { toast = "The server couldn't find anything like “${item.name ?: "this"}”"; return }
+    startPlaying(mix)
+}
+
+/** Asks which playlist (or a new one, named after [name] unless changed), then adds what [items] gives to it. */
+suspend fun AppState.choosePlaylist(repo: MediaRepository, name: String, audio: Boolean, items: suspend () -> List<BaseItem>) {
+    val kind = if (audio) "Audio" else "Video"
+    val lists = repo.playlists(kind)
+    val choices = buildList {
+        add(MenuChoice("new playlist…", Glyph.Plus) {
+            prompt = TextPrompt("new playlist", "playlist name", name, "create") { chosen ->
+                scope.launch {
+                    toast = try {
+                        val all = items()
+                        repo.createPlaylist(chosen, all.map { it.id }, kind)
+                        "Created “$chosen” with ${countOf(all)}"
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        "Couldn't create the playlist: ${e.message}"
+                    }
+                }
+            }
+        })
+        lists.forEach { list ->
+            add(MenuChoice(list.name ?: "playlist", Glyph.Playlist) {
+                val all = items()
+                if (all.isEmpty()) { toast = "There's nothing here to add"; return@MenuChoice }
+                repo.addToPlaylist(list.id, all.map { it.id })
+                toast = "Added ${countOf(all)} to “${list.name}”"
+            })
+        }
+    }
+    menu = MenuSheet("add to playlist", name, choices)
 }
 
 /** What a folder-like item plays: in order, or shuffled ([random]). Null when it has nothing to play. */

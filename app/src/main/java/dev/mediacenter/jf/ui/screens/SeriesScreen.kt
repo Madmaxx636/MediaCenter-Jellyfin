@@ -74,6 +74,10 @@ fun SeriesScreen(dest: SeriesDest) {
         }
     }
 
+    var extras by remember { mutableStateOf<List<BaseItem>>(emptyList()) }
+    LaunchedEffect(dest.seriesId) { extras = runCatching { repo.extras(dest.seriesId) }.getOrDefault(emptyList()) }
+    ThemeSong(dest.seriesId)
+
     val season = seasons?.getOrNull(dest.season)
     val episodes = season?.let { dest.episodes[it.id] }
     LaunchedEffect(season?.id) {
@@ -97,7 +101,7 @@ fun SeriesScreen(dest: SeriesDest) {
             error != null -> CenteredMessage("Couldn't load this series", error)
             episodes == null -> CenteredBusy()
             episodes.isEmpty() -> CenteredMessage("No episodes")
-            else -> EpisodeBrowser(dest, episodes, takeFocus = { !onSeasons }) { app.navigator.push(DetailsDest(it.id, it)) }
+            else -> EpisodeBrowser(dest, episodes, series, extras, takeFocus = { !onSeasons }) { app.navigator.push(DetailsDest(it.id, it)) }
         }
     }
     }
@@ -105,7 +109,7 @@ fun SeriesScreen(dest: SeriesDest) {
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun EpisodeBrowser(dest: SeriesDest, episodes: List<BaseItem>, takeFocus: () -> Boolean, onOpen: (BaseItem) -> Unit) {
+private fun EpisodeBrowser(dest: SeriesDest, episodes: List<BaseItem>, series: BaseItem?, extras: List<BaseItem>, takeFocus: () -> Boolean, onOpen: (BaseItem) -> Unit) {
     val app = LocalAppState.current
     val repo = app.repository ?: return
     val listState = rememberLazyListState()
@@ -134,6 +138,21 @@ private fun EpisodeBrowser(dest: SeriesDest, episodes: List<BaseItem>, takeFocus
                 dev.mediacenter.jf.ui.components.ActionButton(
                     "skipping for this show", { settings.cycleSkipOverride(dest.seriesId) }, glyph = Glyph.SkipNext,
                     detail = "\u2039 ${settings.skipOverrideLabel(dest.seriesId)} \u203a", height = 40.dp,
+                )
+            }
+            val trailer = series?.let(::onlineTrailer)
+            if (extras.isNotEmpty() || trailer != null) item(key = "extras") {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                dev.mediacenter.jf.ui.components.ActionButton(
+                    if (extras.isEmpty()) "play trailer" else "trailers + extras",
+                    {
+                        if (extras.isEmpty()) app.openTrailer(context, trailer!!)
+                        else app.showMenu(series?.name ?: "extras", extras.map { x ->
+                            MenuChoice(x.name ?: extraKind(x), if (extraKind(x) == "trailer") Glyph.Movies else Glyph.Video) { playExtra(x) }
+                        })
+                    },
+                    glyph = Glyph.Movies, height = 40.dp,
+                    detail = extras.size.takeIf { it > 0 }?.toString(),
                 )
             }
             itemsIndexed(episodes, key = { _, e -> e.id }) { i, e ->

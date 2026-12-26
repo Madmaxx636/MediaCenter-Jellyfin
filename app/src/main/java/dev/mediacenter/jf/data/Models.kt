@@ -68,6 +68,16 @@ data class BaseItem(
     val mediaSources: List<MediaSource> = emptyList(),
     val trickplay: Map<String, Map<String, TrickplayInfo>> = emptyMap(),
     val chapters: List<Chapter> = emptyList(),
+    /** Trailers and extras kept with the title on the server, and trailers it knows of online. */
+    val localTrailerCount: Int? = null,
+    val specialFeatureCount: Int? = null,
+    val remoteTrailers: List<MediaUrl> = emptyList(),
+    /** What kind of extra this is ("Trailer", "BehindTheScenes", "DeletedScene" and so on). */
+    val extraType: String? = null,
+    /** How much louder or quieter (dB) to play a song so that every song is about as loud. */
+    val normalizationGain: Float? = null,
+    /** This item's place in the playlist it was listed from (the same song can be in one twice). */
+    val playlistItemId: String? = null,
 ) {
     val start: Instant? by lazy { startDate?.let(::parseInstant) }
     val end: Instant? by lazy { endDate?.let(::parseInstant) }
@@ -143,6 +153,9 @@ data class Person(
     val type: String? = null,
     val primaryImageTag: String? = null,
 )
+
+@Serializable
+data class MediaUrl(val url: String? = null, val name: String? = null)
 
 @Serializable
 data class NameId(val name: String? = null, val id: String? = null)
@@ -224,6 +237,8 @@ data class PlaybackInfo(
 @Serializable
 data class MediaSource(
     val id: String,
+    /** What this version of the film is called ("Director's Cut", "4K"), from its file's name. */
+    val name: String? = null,
     val container: String? = null,
     val supportsDirectPlay: Boolean = false,
     val supportsDirectStream: Boolean = false,

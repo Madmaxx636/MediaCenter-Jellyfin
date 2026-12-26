@@ -158,6 +158,33 @@ class JellyfinRepository(
         return result["Id"]?.toString()?.trim('"') ?: ""
     }
 
+    override suspend fun playlistItems(playlistId: String): List<BaseItem> =
+        api.get<ItemsResult>(session, "/Playlists/$playlistId/Items", user + mapOf("fields" to ListFields)).items
+
+    override suspend fun addToPlaylist(playlistId: String, ids: List<String>) {
+        // The ids go in the address, so a long list is sent in pieces (in order).
+        ids.chunked(100).forEach { api.post<Unit>(session, "/Playlists/$playlistId/Items", user + mapOf("ids" to it.joinToString(","))) }
+    }
+
+    override suspend fun removeFromPlaylist(playlistId: String, playlistItemId: String) =
+        api.delete(session, "/Playlists/$playlistId/Items", mapOf("entryIds" to playlistItemId))
+
+    override suspend fun moveInPlaylist(playlistId: String, playlistItemId: String, index: Int) {
+        api.post<Unit>(session, "/Playlists/$playlistId/Items/$playlistItemId/Move/$index")
+    }
+
+    override suspend fun instantMix(id: String): List<BaseItem> =
+        api.get<ItemsResult>(session, "/Items/$id/InstantMix", user + mapOf("limit" to 100, "fields" to ListFields)).items
+
+    override suspend fun extras(id: String): List<BaseItem> = kotlinx.coroutines.coroutineScope {
+        val trailers = async { runCatching { api.get<List<BaseItem>>(session, "/Items/$id/LocalTrailers", user) }.getOrDefault(emptyList()) }
+        val features = async { runCatching { api.get<List<BaseItem>>(session, "/Items/$id/SpecialFeatures", user) }.getOrDefault(emptyList()) }
+        (trailers.await() + features.await()).distinctBy { it.id }
+    }
+
+    override suspend fun themeSongs(id: String): List<BaseItem> =
+        api.get<ItemsResult>(session, "/Items/$id/ThemeSongs", user + mapOf("inheritFromParent" to true)).items
+
     override suspend fun setPlayed(id: String, played: Boolean) {
         if (played) api.post<JsonObject>(session, "/UserPlayedItems/$id", user) else api.delete(session, "/UserPlayedItems/$id", user)
     }
@@ -277,7 +304,7 @@ class JellyfinRepository(
 
     override suspend fun speedTest(bytes: Int): Long = api.bitrateTest(session, bytes)
 
-    override suspend fun resolveStream(item: BaseItem, mode: StreamMode): Stream {
+    override suspend fun resolveStream(item: BaseItem, mode: StreamMode, mediaSourceId: String?): Stream {
         val allowDirect = settings.directPlay.value
         val transcodeOnly = mode != StreamMode.Direct || !allowDirect
         val live = item.isChannel
@@ -307,6 +334,7 @@ class JellyfinRepository(
             session, "/Items/${item.id}/PlaybackInfo", user,
             buildJsonObject {
                 put("UserId", session.userId)
+                mediaSourceId?.let { put("MediaSourceId", it) }
                 put("MaxStreamingBitrate", bitrate)
                 put("EnableDirectPlay", !transcodeOnly)
                 put("EnableDirectStream", !transcodeOnly)
@@ -318,7 +346,7 @@ class JellyfinRepository(
                 put("DeviceProfile", deviceProfile(settings, bitrate, maxHeight))
             }
         )
-        val source = info.mediaSources.firstOrNull() ?: error(info.errorCode ?: "No playable media")
+        val source = info.mediaSources.let { list -> list.firstOrNull { it.id == mediaSourceId } ?: list.firstOrNull() } ?: error(info.errorCode ?: "No playable media")
         // What the file holds, so a conversion's reasons can be understood from the log.
         dev.mediacenter.jf.AppLog.i(
             "Player",

@@ -74,6 +74,21 @@ interface MediaRepository {
     suspend fun officialRatings(parentId: String, itemType: String): List<String> = emptyList()
     /** Saves [ids] as a new playlist ([mediaType] "Audio" or "Video"); returns its id. */
     suspend fun createPlaylist(name: String, ids: List<String>, mediaType: String = "Audio"): String
+    /** The playlists that can hold [mediaType] ("Audio" or "Video"), by name. */
+    suspend fun playlists(mediaType: String): List<BaseItem> =
+        items(ItemQuery(includeItemTypes = listOf("Playlist"))).filter { it.mediaType == null || it.mediaType == "Unknown" || it.mediaType == mediaType }
+    /** What's in a playlist, in its order, each with its place in it ([BaseItem.playlistItemId]). */
+    suspend fun playlistItems(playlistId: String): List<BaseItem> = items(ItemQuery(playlistId, recursive = false, sortBy = null))
+    suspend fun addToPlaylist(playlistId: String, ids: List<String>)
+    suspend fun removeFromPlaylist(playlistId: String, playlistItemId: String)
+    /** Moves an entry of a playlist to [index] in it. */
+    suspend fun moveInPlaylist(playlistId: String, playlistItemId: String, index: Int)
+    /** Songs like a song, album, artist, genre or playlist, chosen by the server. */
+    suspend fun instantMix(id: String): List<BaseItem>
+    /** A title's own trailers, then its other extras (behind the scenes, deleted scenes and so on). */
+    suspend fun extras(id: String): List<BaseItem> = emptyList()
+    /** The music kept as a show's or film's theme. */
+    suspend fun themeSongs(id: String): List<BaseItem> = emptyList()
     suspend fun similar(id: String): List<BaseItem>
     /** Titles, episodes, music and people whose names match [term]. */
     suspend fun search(term: String): List<BaseItem>
@@ -121,7 +136,8 @@ interface MediaRepository {
 
     fun imageUrl(itemId: String, kind: ImageKind, tag: String?, maxHeight: Int): String?
 
-    suspend fun resolveStream(item: BaseItem, mode: StreamMode = StreamMode.Direct): Stream
+    /** How to play [item]; [mediaSourceId] picks one of its versions (null for the server's first). */
+    suspend fun resolveStream(item: BaseItem, mode: StreamMode = StreamMode.Direct, mediaSourceId: String? = null): Stream
     suspend fun reportStart(report: PlaybackReport)
     suspend fun reportProgress(report: PlaybackReport)
     suspend fun reportStop(report: PlaybackReport)

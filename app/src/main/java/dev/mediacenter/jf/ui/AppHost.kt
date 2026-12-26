@@ -73,6 +73,7 @@ fun AppHost() {
         // Over every screen, signed in or not: the hold-OK menu and the short confirmations.
         dev.mediacenter.jf.ui.screens.ToastHost()
         dev.mediacenter.jf.ui.screens.ItemMenuHost()
+        dev.mediacenter.jf.ui.screens.TextPromptHost()
         // The screensaver, over everything, after the idle time set in settings (not while a video plays).
         LaunchedEffect(Unit) {
             while (true) {

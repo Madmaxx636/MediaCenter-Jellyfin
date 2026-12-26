@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
         if (event.action == KeyEvent.ACTION_DOWN && pm.nowPlaying.value != null) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> pm.togglePlayPause()
-                KeyEvent.KEYCODE_MEDIA_PLAY -> pm.player.play()
+                KeyEvent.KEYCODE_MEDIA_PLAY -> pm.resume()
                 KeyEvent.KEYCODE_MEDIA_PAUSE -> pm.player.pause()
                 KeyEvent.KEYCODE_MEDIA_STOP -> pm.stop()
                 KeyEvent.KEYCODE_MEDIA_NEXT -> pm.next()
@@ -176,6 +176,7 @@ class MainActivity : ComponentActivity() {
         if (!isChangingConfigurations) {
             holdJob?.cancel()
             state.playback.pauseIfActive()
+            state.themeMusic.stop()
             // Once the server has heard where playback stopped.
             state.refreshHomeRow(afterMs = 2_000)
         }

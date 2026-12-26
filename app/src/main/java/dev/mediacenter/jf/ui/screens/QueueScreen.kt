@@ -83,6 +83,14 @@ fun QueueScreen(@Suppress("UNUSED_PARAMETER") dest: QueueDest) {
                         detail = when (current.repeat) { Repeat.Off -> "off"; Repeat.All -> "all"; Repeat.One -> "this song" },
                     )
                     ActionButton("save as playlist", { saving = !saving }, glyph = Glyph.Playlist)
+                    ActionButton("add to playlist…", {
+                        val repo = app.repository ?: return@ActionButton
+                        val all = current.queue
+                        scope.launch {
+                            runCatching { app.choosePlaylist(repo, all.firstOrNull()?.album ?: "queue", all.all { it.isAudio }) { all } }
+                                .onFailure { status = "Couldn't get your playlists: ${it.message}" }
+                        }
+                    }, glyph = Glyph.Plus)
                     ActionButton("now playing", { app.navigator.showPlayer() }, glyph = Glyph.NowPlaying)
                     if (saving) {
                         WmcTextField(
@@ -154,7 +162,7 @@ fun QueueScreen(@Suppress("UNUSED_PARAMETER") dest: QueueDest) {
 }
 
 @Composable
-private fun QueueButton(glyph: Glyph, flipped: Boolean = false, rotated: Boolean = false, onClick: () -> Unit) {
+internal fun QueueButton(glyph: Glyph, flipped: Boolean = false, rotated: Boolean = false, onClick: () -> Unit) {
     FocusBox(onClick = onClick, fill = true, scale = 1.1f, corner = 4.dp, modifier = Modifier.padding(start = 4.dp).size(36.dp), contentAlignment = Alignment.Center) {
         GlyphIcon(
             glyph,
