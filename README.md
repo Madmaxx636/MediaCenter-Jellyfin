@@ -51,6 +51,15 @@ It plays almost anything as-is, and is built to stay smooth on small TV boxes wi
 - **Live TV:** channel guide, Media Center's mini guide over the picture, now-playing banner,
   movie guide, recordings and scheduling.
 - **Music:** now playing with a visualizer and lyrics, a queue, radio and favorites.
+- **Audiobooks** with chapters, your place kept and a listening speed of their own.
+- **Playlists and mixes:** add to a playlist from anything's menu, edit one on its page, and instant
+  mix from a song, album or artist.
+- **Trailers, extras and versions** on a title's page, theme songs, and suggestions from what you
+  watched last.
+- **Watch together** with someone in another house (Jellyfin's SyncPlay).
+- **Control from other devices:** play to this TV, and control it, from the Jellyfin app or website.
+- **PIN for a user**, "are you still watching?", and reminders for programs in the guide.
+- **English, Spanish, French and German**, and TalkBack support.
 - **Pictures:** slide shows with pan and zoom, transitions, captions and music.
 - **Screensaver** with your server's artwork, full screen or as a drifting mosaic of covers, dressed
   for the seasons and holidays (snow and Christmas films in December, leaves and horror at

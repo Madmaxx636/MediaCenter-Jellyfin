@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.5.0
+
+**New**
+- **Trailers and extras:** a title's page has "play trailer", and an extras tab with its
+  behind-the-scenes clips, deleted scenes and interviews. Shows have them beside the episodes. Where
+  the server has no trailer file but knows of one on YouTube, that opens in the TV's YouTube app.
+- **Choose a version:** when the server has a title in more than one file (4K and 1080p, or two
+  cuts), pick which one plays. The choice is remembered for that title.
+- **Are you still watching?** After three episodes in a row with no button pressed, playback stops to
+  ask. With no answer in five minutes it ends there. Change the number, or turn it off, in settings ›
+  playback.
+- **Control from other devices:** this TV appears under "play on" in the Jellyfin app and website
+  while Media Center is open. Send it something to play, pause, seek, change the volume, soundtrack
+  or subtitles, move around the menus, or send it a message.
+- **Watch together:** Jellyfin's SyncPlay, under Tasks. Start a group or join one, and playing,
+  pausing and seeking happen for everyone at once, on any Jellyfin app that has SyncPlay.
+- **Even volume in music:** songs play about as loud as each other, using the levels Jellyfin 10.9
+  and later measures.
+- **Theme songs:** a show's or film's theme plays quietly on its page, where the server has one.
+- **Playlists:** add anything to an existing playlist from the hold-OK menu, and move or remove what's
+  in one from its page.
+- **Instant mix** from a song, album, artist, genre or playlist.
+- **Suggestions** on the Movies and TV Shows rows: what's like the titles you watched last, leaving
+  out what you've seen.
+- **Audiobooks:** a row of their own on the start menu, with titles, authors, chapters, your place
+  kept, and a listening speed that's remembered.
+- **PIN for a user:** four digits asked for before anyone can open Media Center as you on this TV.
+  Set it in settings › account.
+- **Program reminders:** choose "remind me" on a program in the guide, and a pop-up offers to switch
+  to it when it's about to start. Media Center has to be open.
+- **Spanish, French and German:** the app follows the TV's language, or pick one in settings › general.
+- **Screen readers:** TalkBack now reads the start menu, guide, settings and player buttons.
+
 ## 1.4.1
 
 **Fixed**
