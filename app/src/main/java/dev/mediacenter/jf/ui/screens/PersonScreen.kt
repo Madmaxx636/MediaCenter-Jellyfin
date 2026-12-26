@@ -86,7 +86,7 @@ fun PersonScreen(dest: PersonDest) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             WText(p.name ?: "", WmcType.Title)
                             val born = p.premiereDate?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                            if (born != null) WText("Born ${DateTimeFormatter.ofPattern("MMMM d, yyyy").format(born)}", WmcType.Label, color = Wmc.TextDim)
+                            if (born != null) WText("Born ${dev.mediacenter.jf.data.Lang.longDate().format(born)}", WmcType.Label, color = Wmc.TextDim)
                             WText(p.overview ?: "No biography available.", WmcType.Body.copy(color = Wmc.Text), Modifier.padding(top = 8.dp), maxLines = 5)
                         }
                     }

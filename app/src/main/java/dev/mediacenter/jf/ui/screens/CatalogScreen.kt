@@ -608,7 +608,7 @@ private fun DetailsPanel(
             }
             val line = listOfNotNull(
                 item.premiereDate?.take(10)?.let { d -> runCatching { java.time.LocalDate.parse(d) }.getOrNull() }
-                    ?.let { java.time.format.DateTimeFormatter.ofPattern("M/d/yyyy").format(it) },
+                    ?.let { dev.mediacenter.jf.data.Lang.shortDate().format(it) },
                 item.runtimeMinutes?.takeIf { it > 0 }?.let { "$it min" },
                 item.officialRating?.let { "Cert. $it" },
                 item.childCount?.takeIf { item.type == "Series" }?.let { if (it == 1) "1 season" else "$it seasons" },

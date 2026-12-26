@@ -26,6 +26,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.mediacenter.jf.LocalAppState
@@ -79,7 +80,7 @@ fun PinPad(prompt: PinPrompt, onAccepted: () -> Unit) {
         WText(prompt.title, WmcType.Title)
         prompt.text?.let { WText(it, WmcType.Label, color = Wmc.TextDim, maxLines = 3) }
         Row(
-            Modifier.padding(vertical = 8.dp).semantics { contentDescription = "${digits.length} of $PinLength digits entered" },
+            Modifier.padding(vertical = 8.dp).semantics { contentDescription = dev.mediacenter.jf.data.tr("${digits.length} of $PinLength digits entered"); liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
             horizontalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             repeat(PinLength) { i ->
@@ -99,7 +100,7 @@ fun PinPad(prompt: PinPrompt, onAccepted: () -> Unit) {
                         fill = true, scale = 1.06f, corner = 5.dp, contentAlignment = Alignment.Center,
                         modifier = Modifier.size(76.dp, 46.dp)
                             .then(if (key == 1) Modifier.focusRequester(first) else Modifier)
-                            .then(if (key < 0) Modifier.semantics { contentDescription = "delete" } else Modifier),
+                            .then(if (key < 0) Modifier.semantics { contentDescription = dev.mediacenter.jf.data.tr("delete") } else Modifier),
                     ) {
                         Box(Modifier.size(76.dp, 46.dp).border(1.dp, Wmc.GlassEdge, androidx.compose.foundation.shape.RoundedCornerShape(5.dp)), contentAlignment = Alignment.Center) {
                             if (key >= 0) WText("$key", WmcType.Heading) else GlyphIcon(Glyph.Back, size = 20.dp)

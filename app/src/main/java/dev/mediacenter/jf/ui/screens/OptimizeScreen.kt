@@ -30,6 +30,7 @@ import dev.mediacenter.jf.Hardware
 import dev.mediacenter.jf.LocalAppState
 import dev.mediacenter.jf.data.Setting
 import dev.mediacenter.jf.playback.AutoTune
+import dev.mediacenter.jf.data.tr
 import dev.mediacenter.jf.playback.DeviceCodecs
 import dev.mediacenter.jf.ui.OptimizeDest
 import dev.mediacenter.jf.ui.SettingsDest
@@ -83,23 +84,23 @@ fun OptimizeScreen(dest: OptimizeDest) {
         checks[0].result = buildString {
             append(AutoTune.heightLabel(AutoTune.autoMaxHeight()).let { if (it == "no limit") "unknown size" else "$it screen" })
             val hdr = codecs.screenHdr.map { if (it == "DOVI") "Dolby Vision" else it }
-            append(if (hdr.isEmpty()) ", no HDR" else ", " + hdr.joinToString(", "))
+            append(if (hdr.isEmpty()) tr(", no HDR") else ", " + hdr.joinToString(", "))
         }
         current = 1
         delay(400)
         val hw = codecs.hardwareVideo.keys.map(DeviceCodecs::nice)
         val sw = (codecs.softwareVideo.keys - codecs.hardwareVideo.keys).map(DeviceCodecs::nice)
         val own = (codecs.ffmpegVideo.keys - codecs.hardwareVideo.keys - codecs.softwareVideo.keys).map(DeviceCodecs::nice)
-        checks[1].result = (if (hw.isEmpty()) "software decoding" else hw.joinToString(", ") + " in hardware") +
-            (if (sw.isNotEmpty()) "; " + sw.joinToString(", ") + " in software" else "") +
-            if (own.isNotEmpty()) "; " + own.joinToString(", ") + " by the app's own decoder" else ""
+        checks[1].result = (if (hw.isEmpty()) "software decoding" else hw.joinToString(", ") + " " + tr("in hardware")) +
+            (if (sw.isNotEmpty()) "; " + sw.joinToString(", ") + " " + tr("in software") else "") +
+            if (own.isNotEmpty()) "; " + own.joinToString(", ") + " " + tr("by the app's own decoder") else ""
         current = 2
         delay(400)
         checks[2].result = buildString {
             append(scan.outputName)
-            if (scan.outputChannels > 0) append(", up to ${scan.outputChannels} channels")
-            if (codecs.passthroughAudio.isNotEmpty()) append("; passes " + codecs.passthroughAudio.map(DeviceCodecs::nice).joinToString(", ") + " through")
-            append(if (scan.surround) " — surround" else " — stereo")
+            if (scan.outputChannels > 0) append(tr(", up to ${scan.outputChannels} channels"))
+            if (codecs.passthroughAudio.isNotEmpty()) append(if (dev.mediacenter.jf.data.Lang.on) tr("; passes") + " " + codecs.passthroughAudio.map(DeviceCodecs::nice).joinToString(", ") else "; passes " + codecs.passthroughAudio.map(DeviceCodecs::nice).joinToString(", ") + " through")
+            append(tr(if (scan.surround) " — surround" else " — stereo"))
         }
         current = 3
         checks[3].result = if (repo.isDemo || serverKey == null) {

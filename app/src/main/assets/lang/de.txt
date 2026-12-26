@@ -1,0 +1,881 @@
+Zu viele Fehlversuche. Versuch es in {n} Sekunden noch einmal.
+Zu viele Fehlversuche. Versuch es in 30 Sekunden noch einmal.
+Das ist nicht die richtige PIN.
+noch nicht gemessen
+Bildschirm
+Stereo
+Surround
+Das ist nicht mehr auf dem Server
+Mit keinem Server verbunden
+Media Center schließen
+abspielen
+Media Center {0} ist verfügbar
+Du hast {0}. Die neue Version gibt es unter\n{1}
+wird geprüft…
+keine Verbindung
+Prüfung fehlgeschlagen: {0}
+aktuell
+wird installiert…
+auf dem nächsten Bildschirm bestätigen
+Aktualisierung fehlgeschlagen: {0}
+wird geladen {n} %
+die Version nennt keine Prüfsumme für {0}
+der Download ist beschädigt (Prüfsumme stimmt nicht)
+der Download ist keine App
+der Download ist eine andere App ({0})
+installieren
+öffne Media Center und wähle erneut installieren, um fertig zu werden
+Status {0}
+Aktualisierung abgebrochen
+Installation fehlgeschlagen: {0}
+automatisch
+Einstellungen
+an
+aus
+Englisch
+Spanisch
+Französisch
+Deutsch
+Italienisch
+Portugiesisch
+Japanisch
+Koreanisch
+Chinesisch
+Russisch
+Niederländisch
+Maximum
+keine Grenze
+Qualität für Filme und Serien
+Auflösung für Filme und Serien
+Qualität für Live-TV
+Auflösung für Live-TV
+direkte Wiedergabe
+Videodekodierung
+nur Hardware
+Software bevorzugen
+der eigene der App (FFmpeg)
+Ton in der App dekodieren
+Ton durchreichen (Passthrough)
+hochauflösender Ton
+verlustfreie Umwandlung
+Tonausgabe
+nächste Folge abspielen
+Macht mit der nächsten Folge weiter, wenn die aktuelle endet.
+Countdown zur nächsten Folge
+sofort
+5 Sekunden
+10 Sekunden
+15 Sekunden
+20 Sekunden
+30 Sekunden
+„Als Nächstes“ erscheint
+letzte 15 Sekunden
+letzte 30 Sekunden
+letzte 45 Sekunden
+letzte Minute
+letzte 90 Sekunden
+letzte 2 Minuten
+am Ende
+schaust du noch zu?
+nie fragen
+nach 2 Folgen
+nach 3 Folgen
+nach 4 Folgen
+nach 6 Folgen
+Vorschau beim Spulen (Trickplay)
+Überspringen-Taste zeigen
+an (automatisch überspringen)
+Vorspann
+Taste
+Abspann
+Rückblicke und Vorschauen
+Einschlaftimer
+15 Minuten
+30 Minuten
+45 Minuten
+1 Stunde
+1½ Stunden
+2 Stunden
+3 Stunden
+nach diesem Titel
+OK hält an und spielt weiter
+mit Links und Rechts springen
+Bedienung beim Start eines Videos
+Infos bei Pause
+Unten für Untertitel
+Untertitel beim Zurückspringen
+Zurückspringen um
+Sprungweite für Links und die Zurück-Taste.
+7 Sekunden
+Vorspringen um
+Sprungweite für Rechts und die Vorwärts-Taste.
+1 Minute
+Tonsprache
+Untertitel
+immer
+nur erzwungene
+Untertitelsprache
+Bevorzugte Sprache für Untertitel.
+Untertitelgröße
+klein
+mittel
+groß
+sehr groß
+Untertitelhintergrund
+Klänge
+Klänge der Oberfläche
+Klänge beim Navigieren, Auswählen und Starten.
+Video hinter den Menüs
+Startanimation
+Spielt beim Start die Startanimation mit Klang ab.
+Stil der Startanimation
+animierter Hintergrund
+Server wechseln unter Aufgaben
+Demo-Bibliothek
+Uhr
+Zeigt die Uhrzeit oben in der Mitte jedes Bildschirms.
+Schriftgröße
+Größe der Oberfläche
+Größe der Player-Bedienung
+Hintergrundbild
+Farbe des Hintergrundbilds
+blau
+Covergröße
+Senderbanner
+Standard
+Taste zeigen
+Bilder in zufälliger Reihenfolge
+Bilder aus Unterordnern zeigen
+Bildtitel zeigen
+Titelinfos zeigen
+am Anfang und Ende des Titels
+nie
+Übergangsart
+animiert
+keine
+jedes Bild zeigen für
+Wie lange jedes Bild in einer Diashow zu sehen ist.
+3 Sekunden
+Aufnahmebeginn
+pünktlich
+1 Minute früher
+2 Minuten früher
+5 Minuten früher
+10 Minuten früher
+Aufnahme beenden
+1 Minute später
+5 Minuten später
+10 Minuten später
+30 Minuten später
+1 Stunde später
+Serien: nur neue Folgen
+Bildrate anpassen
+gestaltete Untertitel
+Auswahl je Serie merken
+Nachtmodus
+Oben zeigt die Infoleiste
+Mini-Programm
+gleichmäßige Musiklautstärke
+Titelmelodien
+leise
+laut
+nach Updates suchen
+Bildschirmschoner
+nach 2 Minuten
+nach 5 Minuten
+nach 10 Minuten
+nach 20 Minuten
+nach 30 Minuten
+Stil des Bildschirmschoners
+Mosaik
+Bildschirmschoner zeigt
+Filme und Serien
+Filme
+Serien
+Musik
+Bilder
+Filme, Serien und Bilder
+alles
+Titel
+Anzeigedauer im Bildschirmschoner
+Wie lange jedes Bild im Bildschirmschoner zu sehen ist.
+Details im Bildschirmschoner
+Jahreszeiten und Feiertage
+nur Feiertage
+Weihnachten
+Halloween
+Valentinstag
+Neujahr
+Winter
+Frühling
+Sommer
+Herbst
+Weiterschauen auf dem Startbildschirm
+Visualisierung
+Musikvisualisierung
+Liedtexte
+Steuerung von anderen Geräten
+Sendungserinnerungen
+zum Beginn
+1 Minute vorher
+2 Minuten vorher
+5 Minuten vorher
+10 Minuten vorher
+Wiedergabe
+Player-Bedienung
+Überspringen
+Ton und Untertitel
+Codecs
+Live-TV
+Aufnahme
+Allgemein
+TV-Lautsprecher
+Hardware
+Software
+(kompatibler Ton)
+(einfacher Ton)
+Dieser Titel kann nicht abgespielt werden.
+Spur {n}
+Mono
+{n} Kanäle
+PCM Gleitkomma (hochauflösend)
+Dolby Digital (durchgereicht)
+Dolby Digital Plus (durchgereicht)
+Dolby Atmos in Dolby Digital Plus (durchgereicht)
+DTS (durchgereicht)
+DTS-HD (durchgereicht)
+Dolby TrueHD (durchgereicht)
+{0} ist dabei
+{0} ist gegangen
+Diese Gruppe gibt es nicht mehr
+Dein Konto darf das auf diesem Server nicht
+Nicht alle in der Gruppe können das ansehen
+für dich nicht verfügbar
+Was die Gruppe schaut, konnte nicht geöffnet werden: {0}
+Der Server konnte das für die Gruppe nicht tun
+Playlist konnte nicht geändert werden: {0}
+Playlist
+Albumdetails
+Album konnte nicht geladen werden
+Playlist abspielen
+Album abspielen
+zur Warteschlange
+{n} Titel zur Warteschlange hinzugefügt
+Zufall
+Sofortmix
+Mix konnte nicht erstellt werden: {0}
+fertig
+Playlist bearbeiten
+Warteschlange zeigen
+{n} Titel, {0}
+Hörbücher
+Titel
+Autor
+hinzugefügt am
+angefangen
+Kapitel {n}
+Coverleiste
+Cover im Vollbild
+Cover und Details
+Cover zentriert
+Coverreihe und Details
+Liste und Details
+nach Titel
+nach Bewertung
+nach Laufzeit
+nach Produktionsjahr
+nach Hinzufügedatum
+nach Altersfreigabe
+nach Gesehen-Status
+nach Bitrate
+nach letzter Wiedergabe
+alle Titel
+als Nächstes
+weiterschauen
+nicht gesehen
+gesehen
+Favoriten
+zuletzt hinzugefügt
+Genres ›
+Jahre ›
+Altersfreigaben ›
+Videotyp ›
+Sammlungen
+Ansicht
+sortieren
+Reihenfolge
+Liste
+aufsteigend
+absteigend
+Bibliothek konnte nicht geladen werden.
+Serien
+Filme
+Etwas ist schiefgelaufen
+Hier ist nichts
+Probier eine andere Listenauswahl.
+suchen
+Cover
+{n} Min.
+1 Staffel
+{n} Staffeln
+FSK/Freigabe {0}
+Regie: {0}
+Details
+Titel konnte nicht geladen werden
+Inhalt
+Besetzung und Stab
+Kapitel
+Extras
+Ähnliches
+Aktionen
+fortsetzen
+von Anfang an abspielen
+Trailer
+Trailer abspielen
+Version
+zur Serie
+von {0}
+Kritiken {0} %
+endet um {0}
+Medieninfos
+Keine Inhaltsangabe vorhanden.
+als nicht gesehen markieren
+als gesehen markieren
+aus Favoriten entfernen
+zu Favoriten hinzufügen
+Regie
+Regie
+Drehbuch
+Studio
+erschienen
+Video
+Datei
+auswählen für alle Details  ›
+{0}  (+{1} weitere)
+Drehbuch
+unbekannte Sprache
+{0} insgesamt
+keine Dateiinfos
+{0} Bit
+extern
+hinter den Kulissen
+entfallene Szene
+Interview
+Szene
+Ausschnitt
+Featurette
+Kurzfilm
+Extra
+Programm konnte nicht geladen werden.
+TV-Programm
+Das TV-Programm ist nicht verfügbar
+Keine Sender
+Keine Programminformationen
+Wird als Teil einer Serie aufgenommen
+Wird aufgenommen
+für Jellyfin
+ansehen
+Sender ansehen
+nicht aufnehmen
+„{0}“ wird nicht aufgenommen
+aufnehmen
+„{0}“ wird aufgenommen
+Serie nicht mehr aufnehmen
+Die Serie wird nicht mehr aufgenommen
+Serie aufnehmen
+Die Serie wird aufgenommen
+nicht erinnern
+erinnern
+mehr Infos
+Diashow ab hier
+öffnen
+Fotos
+als Nächstes abspielen
+Diashow starten
+zufällige Diashow
+zu Playlist hinzufügen…
+zum Album
+als nicht gespielt markieren
+als gespielt markieren
+„{0}“ markiert als {1}
+nicht gespielt
+gespielt
+nicht gesehen
+„{0}“ aus den Favoriten entfernt
+„{0}“ zu den Favoriten hinzugefügt
+Der Server hat nichts gefunden, das „{0}“ ähnelt
+neue Playlist
+Name der Playlist
+erstellen
+„{0}“ mit {1} erstellt
+Playlist konnte nicht erstellt werden: {0}
+Hier gibt es nichts hinzuzufügen
+{0} zu „{1}“ hinzugefügt
+zu Playlist hinzufügen
+Titel
+Folgen
+1 Titel
+Hier gibt es nichts abzuspielen
+{0} wird als Nächstes gespielt
+{0} zur Warteschlange hinzugefügt
+Hier gibt es keine Bilder
+der Server hat nicht geantwortet
+Das ging nicht: {0}
+abbrechen
+Hier ist noch nichts
+Quick Connect ist nicht verfügbar: {0}
+dein Server
+Server auswählen
+{0} und die Anmeldungen wurden von diesem Fernseher entfernt
+Server hinzufügen
+Demo ausprobieren
+willkommen
+einen Server hinzufügen
+Serveradresse
+weiter
+wer schaut zu?
+PIN
+angemeldet
+hallo, {0}
+Gib deine PIN ein.
+jemand anderes
+Quick Connect
+Server wechseln
+{n} gespeichert
+anderen hinzufügen oder auswählen
+wer schaut hier noch?
+gespeichert ✓
+weiter als {0}
+zu {0} wechseln
+anmelden
+Benutzername
+Passwort
+Quick Connect verwenden
+stattdessen mit Passwort anmelden
+in deinem Netzwerk gefunden
+Jellyfin-Server werden gesucht…
+Alle hier gefundenen Server sind schon gespeichert.
+Der Server startet noch. Versuch es gleich noch einmal.
+Benutzername oder Passwort stimmt nicht.
+Server nicht gefunden. Prüf die Adresse.
+Etwas ist schiefgelaufen. Versuch es gleich noch einmal.
+Ton
+Verbindung
+Verbindung zu {0}
+Speicher
+unbekannte Größe
+{0}-Bildschirm
+, kein HDR
+Software-Dekodierung
+in Hardware
+in Software
+mit dem Decoder der App
+, bis zu {0} Kanäle
+; reicht durch:
+— Surround
+— Stereo
+für die Demo nicht nötig
+nicht messbar; die Qualität ist nicht begrenzt
+etwa {0}
+{0} MB
+{0}; puffert bis zu {1} MB Video voraus
+optimieren
+dieser Fernseher ist bereit
+wird für diesen Fernseher optimiert
+für die Wiedergabe gewählt
+{0}  ·  deine Wahl, beibehalten
+Person
+Person konnte nicht geladen werden
+Geboren: {0}
+Keine Biografie vorhanden.
+Serien
+In deiner Bibliothek gibt es nichts mit {0}.
+Schnitt
+{n} von {n}
+{n} von {n} Ziffern eingegeben
+löschen
+Gib deine PIN ein, um weiterzumachen.
+jemand anderes schaut zu
+vom Server umgewandelt
+unverändert abgespielt
+{0} / {1}  ·  endet um {2}
+synchron
+‹ früher  ·  später ›
+Tempo
+normal
+nicht mit Ton, der an einen Receiver geht
+braucht Android 9
+gleicht Lautes und Leises aus
+zurücksetzen
+Ton und Untertitel wieder synchron, normales Tempo
+jetzt
+Keine Angaben
+läuft hier
+wird gesucht…
+Untertitel suchen
+Sprache
+‹ › zum Ändern
+wird geladen…
+auf dem Server gespeichert; wird noch hinzugefügt…
+Untertitel
+{n} Downloads
+passt zu dieser Datei
+für Hörgeschädigte
+maschinell übersetzt
+Der Server kann für dieses Video keine Untertitel suchen.
+Untertitelsuche fehlgeschlagen: {0}
+warten auf die anderen…
+{0} / {1}   ·   endet um {2}
+startet in {n}
+jetzt abspielen
+weiterschauen
+stopp
+aktuelle Wiedergabe
+Kapitel {n} von {n}
+wiederholen
+alle
+einen
+als Nächstes
+Keine verfügbar
+Untertitel online suchen…
+Titel kann nicht abgespielt werden
+ok
+Protokoll an den Server senden
+wird gesendet…
+Gesendet. Auf dem Server gespeichert als {0}
+live
+endet um {0}  ·  oben/unten wechselt den Sender
+Sendung konnte nicht geladen werden
+läuft gerade
+Serie abbrechen
+starten
+{n} Min. früher
+{n} Std. später
+{n} Min. später
+Film
+Nachrichten
+Sport
+Kinder
+Premiere
+Warteschlange
+Die Warteschlange ist leer
+Spiel ein Album ab oder füge Titel zur Warteschlange hinzu.
+Warteschlange bearbeiten
+diesen Titel
+als Playlist speichern
+Deine Playlists konnten nicht geladen werden: {0}
+Gespeichert als „{0}“
+Speichern fehlgeschlagen: {0}
+Titel
+Folge
+diese Sendung
+Du wirst nicht an „{0}“ erinnert
+beginnt in {n} Min.
+beginnt jetzt
+Sender nicht gefunden
+nicht jetzt
+Genre
+Jahr
+Albumkünstler
+Alben
+Künstler
+Genres
+Playlists
+Komponisten
+Jahre
+Ordner
+Aufnahmedatum
+Schlagwörter
+Bibliothek
+Sammlung
+Künstler
+Komponist
+Schlagwort
+Ordner
+jetzt: {0}
+Personen
+Bilder und Videos
+Suche fehlgeschlagen: Der Server hat nicht geantwortet.
+Titel, Serie, Song oder Person
+Gib mindestens zwei Buchstaben ein.
+Keine Treffer.
+Hier ist nichts – sieh in den anderen Reitern nach.
+Serie
+Album
+Hörbuch
+Media Center durchsuchen
+Staffel
+Serie konnte nicht geladen werden
+Keine Folgen
+Überspringen bei dieser Serie
+Trailer und Extras
+Server
+Konto
+Info
+Bildschirmschoner jetzt zeigen
+für diesen Fernseher optimieren
+geprüft {0}
+vom Server festgelegt
+Standard: {0}
+Video, das dieser Fernseher dekodiert
+{n} Formate
+HDR auf diesem Bildschirm
+nur SDR
+Dieser Fernseher hat einen Dolby-Vision-Decoder.
+Ton, den dieser Fernseher abspielt
+Eingebaut:
+Von der App dekodiert:
+An diesem Ausgang wird nichts an einen Receiver durchgereicht.
+Unverändert an deinen Receiver:
+APE, WavPack und DSD wandelt der Server um.
+Dieser Fernseher dekodiert {0}.
+Dieser Bildschirm meldet kein HDR10 oder HLG.
+Dieser Fernseher und der Bildschirm unterstützen es.
+Der Decoder der App ist auf diesem Fernseher nicht verfügbar.
+Nichts Angeschlossenes nimmt gerade Dolby oder DTS unverändert an.
+in Gebrauch
+alle Server
+Zurück zur Serverliste.
+Adresse
+Servername
+speichern
+zum Abmelden noch einmal OK drücken
+schaut gerade
+weitere Personen anmelden
+zu diesem Server wechseln
+Zur Liste „wer schaut zu?“ von {0}.
+diesen Server entfernen
+entfernen
+zum Entfernen noch einmal OK drücken
+Der Jellyfin-Server, mit dem dieses Gerät verbunden ist.
+angemeldet als
+Server verbinden
+Benutzer oder Server wechseln
+Verlass die Demo und verbinde dich mit einem Jellyfin-Server.
+Meldet dich von diesem Server ab. Die Einstellungen auf diesem Gerät bleiben.
+PIN wählen
+Vier Ziffern, nur für {0} an diesem Fernseher.
+noch einmal dieselbe
+Gib deine neue PIN noch einmal ein.
+PIN für {0} festgelegt
+deine jetzige PIN
+PIN festlegen
+PIN ändern
+PIN entfernen
+Jeder an diesem Fernseher kann Media Center wieder als {0} öffnen.
+PIN entfernt
+{0} installieren
+neue Version
+mit keinem Server verbunden
+gesendet als {0}
+fehlgeschlagen: {0}
+jetzt installieren
+später
+Server nicht erreichbar: {0}
+Extras
+Bilder und Videos
+Bildbibliothek
+Favoriten abspielen
+Videobibliothek
+Musik
+Musikbibliothek
+Radio
+Hörbücher
+weiterhören
+„{0}“ konnte nicht abgespielt werden: {1}
+Hörbuchbibliothek
+Aktuelle Wiedergabe
+Filme
+Filmbibliothek
+kürzlich hinzugefügt
+Vorschläge
+Lieblingsfilme
+Schauspieler
+Regisseure
+Produzenten
+Serien
+Serienbibliothek
+Lieblingsserien
+Live-TV
+Aufnahmen
+Aufnahmedatum
+geplant
+Aufgaben
+schließen
+Server verbinden
+Benutzer wechseln
+zusammen schauen
+weil du gesehen hast
+Gruppenliste konnte nicht geladen werden: {0}
+Gruppe starten
+Gruppenname
+Gruppe von {0}
+Gruppe verlassen
+wieder einsteigen
+zurück zum Video
+schauen zusammen
+Zurzeit keine Gruppen.
+{0} beitreten
+{n} Titel
+{n} Folgen
+{n} Titel
+1 Titel
+1 Folge
+{n} Std. {n} Min.
+Serien
+Du hast {0}. Jetzt installieren? Die Datei kommt von GitHub, danach bittet Android um Bestätigung.
+Höchste Bitrate für Filme und Serien. Was darüber liegt, wandelt der Server passend um. Automatisch richtet sich nach der gemessenen Verbindung (Einstellungen › Allgemein › für diesen Fernseher optimieren); Maximum erlaubt bis zu 120 Mbps.
+Höchste Auflösung für Filme und Serien. Dateien mit höherer Auflösung verkleinert der Server. Automatisch spielt Dateien in voller Größe, wenn dieser Fernseher sie dekodiert, und lässt nur dann auf Bildschirmgröße umwandeln, wenn ohnehin umgewandelt werden muss.
+Höchste Bitrate für Live-TV. Live-Bilder lassen sich kaum vorpuffern, daher lässt automatisch mehr Spielraum als bei Filmen.
+Höchste Auflösung für Live-TV. Sender mit höherer Auflösung verkleinert der Server. Automatisch arbeitet wie bei Filmen.
+Spielt Dateien im Originalformat ab, wenn dieses Gerät es unterstützt. Aus: Der Server wandelt immer in HLS um.
+Spielt HEVC unverändert, wenn dieser Fernseher es dekodiert. Schalte es aus, wenn HEVC ruckelt oder schwarz bleibt; dann wandelt der Server es in H.264 um.
+Automatisch nutzt die Hardware-Decoder des Fernsehers und nimmt Software-Decoder für Formate, die die Hardware nicht kann (in Größen, die der Prozessor schafft). Nur Hardware überlässt diese dem Server. Software bevorzugen probiert zuerst Software-Decoder, was einen fehlerhaften Hardware-Decoder umgehen kann. Der eigene der App (FFmpeg) dekodiert in der App selbst, was sonst nichts kann (AV1 auf älteren Boxen, MPEG-2); er ist der langsamste.
+Spielt VP9 unverändert, wenn dieser Fernseher es dekodiert. Aus: Der Server wandelt es um.
+Spielt AV1 unverändert, wenn dieser Fernseher es dekodiert. Aus: Der Server wandelt es um.
+Spielt HDR als HDR, wenn Fernseher und Bildschirm es unterstützen. Aus, oder auf einem Bildschirm ohne HDR, wandelt der Server es mit Tone-Mapping in SDR um.
+Spielt Dolby Vision, wenn Fernseher und Bildschirm es unterstützen. Sonst wird die HDR10-Basis gespielt, falls vorhanden, oder der Server wandelt um.
+Spielt DTS, DTS-HD, Dolby TrueHD, Dolby Digital und mehr mit dem Decoder der App, wenn der Fernseher es nicht kann, statt sie vom Server umwandeln zu lassen.
+Schickt Dolby- und DTS-Ton unverändert an einen passenden Receiver oder eine Soundbar. Aus: Er wird auf diesem Fernseher dekodiert.
+Behält 24-Bit-Ton mit hoher Abtastrate (FLAC, ALAC, WAV, TrueHD) in voller Auflösung bis zum Fernseher oder Receiver. Aus: Wiedergabe in 16 Bit. Bei Stereoausgabe wird der Ton in jedem Fall auf 16-Bit-Stereo gemischt.
+Muss der Server Ton umwandeln (Musik, die der Fernseher nicht kann, etwa APE, WavPack oder DSD), nimmt er FLAC, damit nichts verloren geht, sofern die Qualitätseinstellung es erlaubt (ab 8 Mbps). Aus, oder bei langsameren Verbindungen, wird komprimiert.
+Surround schickt Dolby und DTS unverändert an Receiver oder Soundbar. Stereo dekodiert sie auf diesem Fernseher und mischt sie auf zwei Kanäle. Tonspuren werden so oder so unverändert gespielt; dies bestimmt auch, wohin der Server Ton umwandelt, wenn er muss. Automatisch wählt Surround, wenn ein Receiver, eine Soundbar oder ein Mehrkanal-HDMI-Ausgang angeschlossen ist.
+Wartezeit bis zur nächsten Folge, zu sehen auf der Karte „als Nächstes“. OK startet sofort, Zurück bricht ab.
+Wann die Karte mit der nächsten Folge erscheint: in den letzten Momenten dieser Folge (sie läuft weiter, danach beginnt die nächste) oder erst nach dem Ende. OK auf der Karte startet die nächste sofort, Zurück blendet sie aus.
+Nach so vielen Folgen am Stück ohne Tastendruck hält die Wiedergabe an und fragt nach, damit eine Serie nicht im leeren Zimmer weiterläuft und du die Stelle verlierst. OK macht weiter; ohne Antwort endet sie nach fünf Minuten.
+Vorschaubilder beim Spulen. Braucht Trickplay-Bilder auf dem Server (Dashboard › Bibliotheken › Trickplay).
+Was beim Vorspann geschieht. Braucht Mediensegmente (Jellyfin 10.10+, z. B. das Plugin Intro Skipper). Einzelne Serien und Filme können davon abweichen.
+Was beim Abspann geschieht. Ist „nächste Folge abspielen“ an, öffnet das Überspringen „als Nächstes“.
+Was bei markierten Werbepausen in Aufnahmen geschieht (z. B. durch Comskip).
+Was bei einem Rückblick („bisher“) oder einer Vorschau („nächstes Mal“) geschieht.
+Beendet die Wiedergabe nach dieser Zeit ohne Tastendruck. „Nach diesem Titel“ stoppt am Ende des laufenden Titels.
+Bei ausgeblendeter Bedienung hält OK sofort an und spielt weiter. OK gedrückt halten oder Oben zeigt die Bedienung.
+Bei ausgeblendeter Bedienung springt Links zurück und Rechts vor, um die Weiten unten, ohne die Bedienung zu öffnen. Gedrückt halten geht schneller; das Bild springt beim Loslassen.
+Zeigt die Bedienung beim Start eines Videos für ein paar Sekunden. Aus: Es beginnt ohne sie, und OK, Links und Rechts gehen ab der ersten Sekunde.
+Beim Anhalten mit OK erscheinen Titel, Fortschritt, Uhrzeit und Ende, wie bei Media Center.
+Bei ausgeblendeter Bedienung öffnet Unten gleich die Untertitelauswahl statt der Bedienung.
+Sind Untertitel aus und du springst mit Links zurück, erscheinen sie für die wiederholten Sekunden, falls du einen Satz verpasst hast; danach gehen sie wieder aus.
+Bevorzugte Tonsprache. Automatisch nimmt die Standardspur der Datei.
+Automatisch: nur Standard- und erzwungene Spuren. Immer: jede Spur in der Untertitelsprache. Nur erzwungene: fremdsprachige Dialoge. Aus: keine.
+Größe der Textuntertitel im Vergleich zur normalen. Bild-Untertitel (PGS, VobSub) behalten ihre eigene.
+Legt Untertitel auf einen halbdurchsichtigen schwarzen Streifen, damit sie in hellen Szenen lesbar bleiben.
+Das Video läuft abgedunkelt im Vollbild hinter den Menüs weiter, wenn du den Player verlässt.
+Das Aussehen der Startanimation: Lichtbänder, ein Lichterwirbel, der zur Kugel verschmilzt, Glasscherben, die sich fügen, ein Polarlicht oder Media Centers eigener Zoom aus dem Blau.
+Lichtbänder ziehen von links herein und schweben hinter dem Startmenü, als Fortsetzung der Startanimation.
+Fügt im Startmenü unter Aufgaben eine Taste zum Serverwechsel hinzu, neben Benutzer wechseln.
+Bietet auf dem Anmeldebildschirm „Demo ausprobieren“ an. Schaltet sich nach der ersten Anmeldung an einem Server ab.
+Ändert die Größe aller Texte, unabhängig von der Oberfläche. Bei den größten Stufen können lange Titel gekürzt werden.
+Ändert die Größe aller Menüs und Texte. 100 % ist für einen Full-HD-Fernseher vom Sofa aus gedacht.
+Größe der Bedienung über dem Video: Titel, Fortschrittsbalken und Tasten.
+Das Muster hinter den Menüs. (Ein Hintergrundbild, das das Media-Center-Plugin des Servers festlegt, tritt an seine Stelle.)
+Die Farbe des Hintergrunds, die auch Menüs, Flächen und die Markierung übernehmen. (Eine vom Media-Center-Plugin des Servers gesetzte Akzentfarbe färbt weiterhin die Markierung.)
+Wie groß Cover und Bilder in Bibliotheken, Listen und Suche sind. Über 100 % passen nicht alle Reihen auf den Bildschirm; sie rollen dann mit, damit deine sichtbar bleibt.
+Zeigt nach dem Umschalten 3,5 Sekunden lang Sendernummer, Name und laufende Sendung.
+Mischt die Bilder einer Diashow, statt sie nach Namen zu zeigen.
+Nimmt Bilder aus Ordnern hinzu, die in dem liegen, in dem du die Diashow startest.
+Zeigt während einer Diashow Namen und Position jedes Bildes.
+Wenn während einer Diashow Musik läuft: zeigt Titel und Künstler am Anfang und Ende jedes Titels, die ganze Zeit oder nie.
+Wie ein Bild ins nächste übergeht: langsames Schwenken und Zoomen mit Überblendung (animiert), einfache Überblendung oder harter Schnitt.
+Wann neue Aufnahmen beginnen. Ein paar Minuten früher erwischt auch Sendungen, die vor der Zeit anfangen.
+Wann neue Aufnahmen enden. Später aufhören erwischt Sendungen, die überziehen (vor allem Sport).
+Nimmt bei Serien nur Folgen auf, die noch nicht liefen, und lässt Wiederholungen aus.
+Schaltet den Fernseher während der Wiedergabe auf die Bildrate des Films (23,976, 24, 25, 50 Hz…), damit Kameraschwenks nicht ruckeln, und danach zurück. Der Bildschirm kann dabei kurz dunkel werden. Nur wenn der Fernseher die Rate bei gleicher Auflösung bietet.
+Zeigt ASS/SSA-Untertitel (häufig bei Anime) mit eigenen Schriften, Farben und Positionen. Aus: als einfacher Text.
+Wählst du während einer Folge Tonspur oder Untertitel, beginnen die übrigen Folgen der Serie genauso.
+Gleicht Lautes und Leises aus: Explosionen werden leiser, Dialoge lauter. Braucht Android 9 oder neuer und gilt nicht für Ton, der an einen Receiver durchgereicht wird. Auch im Wiedergabebereich des Players.
+Bei ausgeblendeter Bedienung zeigt Oben eine schmale Leiste mit Uhrzeit, Ende sowie Bild- und Tonformat. Noch einmal Oben öffnet die volle Bedienung.
+Beim Live-Fernsehen öffnet OK Media Centers Mini-Programm: was auf jedem Sender jetzt und danach läuft, ohne das Bild zu verlassen.
+Spielt alle Titel etwa gleich laut, indem laute leiser und leise lauter werden, nach den Messungen des Servers (Jellyfin 10.9 und neuer; dessen Aufgabe zur Tonnormalisierung misst). Filme und Serien bleiben unverändert.
+Spielt die Titelmelodie einer Serie oder eines Films, solange du auf der Seite bist, wenn der Server sie hat (eine theme.mp3 neben der Serie), und blendet sie beim Verlassen aus. Nicht, wenn schon etwas läuft.
+Sieht ab und zu auf GitHub nach einer neuen Version von Media Center und bietet sie im Startmenü an. Jederzeit prüfen kannst du unter Einstellungen › Info.
+Nach einer Weile ohne Tastendruck füllen Bilder von deinem Server den Bildschirm, eines nach dem anderen. Musik spielt weiter, ein angehaltenes Video bleibt an seiner Stelle; nicht, während ein Video läuft. Jede Taste bringt dich zurück. Solange er läuft, hält die App den Bildschirmschoner des Fernsehers fern (der die Musik beenden würde). Media Center kann auch der Bildschirmschoner des Fernsehers sein, wenn dieser es erlaubt.
+Bilder füllt den Bildschirm mit einem Bild nach dem anderen, langsam zoomend, mit dem Logo des Titels. Mosaik ist eine Wand aus Covern, die langsam vorbeizieht und ab und zu eines wechselt, ganz im Sinne von Media Center.
+Was der Bildschirmschoner zeigt: Bilder deiner Filme und Serien (mit Logos), Künstler und Alben deiner Musik, deine Fotos oder alles.
+Jahr, Bewertung und Genres unter jedem Titel im Bildschirmschoner.
+Automatisch schmückt den Bildschirmschoner je nach Jahreszeit: Schnee und Weihnachtsfilme im Dezember, fallendes Laub und Horror zu Halloween, Herzen und Romantik um den Valentinstag, Konfetti an Neujahr und dazwischen ein Hauch der Jahreszeit (nach der Halbkugel deines Landes). Nur Feiertage lässt die Jahreszeiten weg; oder wähle eine, die bleibt.
+Angefangene Filme und Folgen und die nächste Folge deiner Serien in der Reihe „Weiterschauen“ auf dem Startbildschirm des Fernsehers (Android 8 und neuer), für die angemeldete Person. Dort auswählen spielt weiter.
+Licht, das sich hinter der aktuellen Wiedergabe mit der Musik bewegt, wie Media Centers Visualisierungen.
+Zeigt den Liedtext, wenn der Server ihn hat, und läuft mit, wo er Zeitangaben hat.
+Zeigt diesen Fernseher in der Jellyfin-App auf Handys und Computern (unter „Abspielen auf“), solange Media Center offen ist, damit sie ihm etwas zum Abspielen schicken, ihn steuern und ihm Nachrichten senden können.
+Wann eine im TV-Programm gesetzte Erinnerung erscheint, über allem, was du gerade schaust. Media Center muss dafür offen sein.
+Dieser Trailer ist auf YouTube, und hier gibt es keine App, die ihn abspielt
+Richte in den Live-TV-Einstellungen von Jellyfin einen Tuner und Programmdaten ein.
+Bitte melde dich neu an: Deine gespeicherte Anmeldung bei {0} ist abgelaufen.
+Quick Connect ist auf diesem Server ausgeschaltet. Es lässt sich im Dashboard des Servers unter Allgemein einschalten.
+Dieser Code ist abgelaufen. Geh zurück und wähle Quick Connect noch einmal für einen neuen.
+Deine gespeicherten Server und alle im Netzwerk gefundenen Jellyfin-Server. Umbenennen oder entfernen kannst du sie unter Einstellungen › Server.
+Wähle einen im Netzwerk gefundenen Server oder gib seine Adresse ein, etwa 192.168.1.20 oder jellyfin.local:8096.
+Melde alle an, die diesen Fernseher auf {0} nutzen; beim nächsten Mal genügt ein Tastendruck, ohne Passwort.
+Melde dich bei {0} an. Du bleibst auf diesem Gerät angemeldet und brauchst beim nächsten Mal kein Passwort.
+Öffne Jellyfin auf Handy oder Computer, geh zu deinem Profil, wähle Quick Connect und gib diesen Code ein:
+Noch keine gefunden. Die Suche läuft weiter; du kannst auch einen Server über seine Adresse hinzufügen.
+Unter dieser Adresse gibt es keinen Jellyfin-Server. Prüf sie und versuch es noch einmal.
+Der Server konnte das gerade nicht (Antwort {0}). Versuch es gleich noch einmal.
+Keine sichere Verbindung möglich: Dieser Fernseher vertraut dem Zertifikat des Servers nicht. Versuch es im Heimnetz mit der http://-Adresse.
+Der Server hat nicht geantwortet. Läuft er, und ist er im selben Netzwerk?
+Die Wiedergabe ist auf diesen Fernseher eingestellt. Einstellungen auf automatisch folgen diesen Ergebnissen; was du selbst gewählt hast, bleibt.
+Bildschirm, Decoder, Ton und Verbindung dieses Fernsehers werden geprüft und die Wiedergabe darauf eingestellt.
+Nichts auf {0} gefunden. (Der Server braucht ein Untertitel-Plugin wie OpenSubtitles, unter Dashboard › Plugins.)
+Heruntergeladen. Der Server hat es dem Video noch nicht hinzugefügt; beim nächsten Abspielen ist es da.
+Dein Jellyfin-Benutzer darf keine Untertitel verwalten. Ein Administrator kann es unter Dashboard › Benutzer › (du) › Untertitelverwaltung erlauben.
+Das Protokoll konnte nicht gesendet werden: {0}. Prüf, ob Jellyfin das Hochladen von Client-Protokollen erlaubt (Dashboard › Allgemein).
+Media Center erinnert dich, kurz bevor „{0}“ beginnt, wenn es offen ist
+Startet den Bildschirmschoner sofort, damit du siehst, wie er aussieht. Jede Taste bringt dich zurück.
+Prüft Bildschirm, Videodecoder, Ton und Verbindung zum Server und stellt die Wiedergabe darauf ein. Wiederhole es, wenn die Box an einen anderen Fernseher kommt oder ein Receiver dazukommt. Nur Einstellungen auf automatisch ändern sich.
+. Andere Formate und alles Größere wandelt der Server um.
+Dieser Bildschirm meldet kein HDR, daher wandelt der Server HDR-Video mit Tone-Mapping in SDR um.
+HDR-Video in diesen Formaten wird als HDR gespielt; andere wandelt der Server um.
+APE, WavPack und DSD wandelt der Server ohne Verlust in FLAC um.
+Dieser Fernseher hat keinen {0}-Decoder, daher wandelt der Server es in jedem Fall um.
+Dieser Fernseher oder Bildschirm unterstützt es nicht; die HDR10-Basis wird gespielt, falls vorhanden.
+{0}. Umbenennen, Adresse ändern, Personen an- oder abmelden oder entfernen.
+Finde einen Jellyfin-Server im Netzwerk oder gib seine Adresse ein und melde dann alle an, die diesen Fernseher nutzen. Du bleibst hier angemeldet.
+Hier als {0} angezeigt; der Server selbst nennt sich {1}. Lösche den Namen, um den des Servers zu verwenden.
+Wie dieser Server auf diesem Fernseher heißen soll. Bis du es änderst: {0}.
+Wo dieser Server zu erreichen ist. Ändere es, wenn er umgezogen ist; alle bleiben angemeldet.
+Das ist ein anderer Server ({0}). Füge ihn stattdessen als neuen Server hinzu.
+Meldet {0} an diesem Fernseher ab; beim nächsten Mal braucht es Passwort oder Quick Connect.
+Das ist, wer gerade zuschaut; du kommst also zurück zu „wer schaut zu?“.
+Melde alle anderen an, die diesen Fernseher auf {0} nutzen, damit ein Tastendruck genügt. Du bleibst angemeldet.
+Vergisst {0} und alle dort Angemeldeten, nur auf diesem Fernseher. Auf dem Server ändert sich nichts.
+Es ist der Server in Gebrauch; du kommst also zurück zur Serverliste.
+Der Jellyfin-Benutzer, dessen Bibliotheken, Gesehen-Status und Favoriten gezeigt werden.
+Das ist eine andere als die erste. Versuch es noch einmal, oder fang mit Zurück von vorn an.
+Fragt nach vier Ziffern, bevor jemand Media Center als {0} auf diesem Fernseher öffnen kann: bei der Wahl von {1}, beim Start der App und nach fünf Minuten Abwesenheit. Vergessen? Melde {2} unter Einstellungen › Server ab und mit dem Passwort wieder an.
+Media Center für Jellyfin, ein Client für Android TV. Freie Software unter der GNU GPL, Version 3. Quelltext, Versionen und Fehlermeldungen: github.com/madmaxx636/MediaCenter-Jellyfin
+Lädt die neue Version von github.com/madmaxx636/MediaCenter-Jellyfin, prüft sie und installiert sie über diese (Einstellungen und Server bleiben). Android bittet um Bestätigung; beim ersten Mal fragt es eventuell, ob Media Center Apps installieren darf.
+Lädt das aktuelle App-Protokoll (Wiedergabe, Formate, Fehler und gespeicherte Abstürze) in den Protokollordner deines Jellyfin-Servers, damit sich Probleme finden lassen. Zugangsschlüssel werden entfernt. Der Server muss das Hochladen von Client-Protokollen erlauben.
+Ein Jellyfin-Client im Stil von Windows Media Center; nicht mit Microsoft oder dem Jellyfin-Projekt verbunden. Jellyfin-Logo © Jellyfin-Mitwirkende, CC BY-SA 4.0. Erstellt mit AndroidX Media3, Jetpack Compose, Ktor und Coil (Apache 2.0), Jellyfins FFmpeg-Decoder und NextLib (GPL 3.0) sowie libass-android (MIT). Der Bildschirmschoner folgt dem von Wholphin. Die Klänge der Oberfläche sind eigene.
+Dein Konto darf auf diesem Server nicht zusammen schauen. Wer ihn betreibt, kann das im Dashboard unter Benutzer einschalten.
+Spiel irgendetwas ab, und es startet für alle in der Gruppe gleichzeitig. Pausen und Sprünge gelten auch für alle.
+Schau dasselbe zur selben Zeit wie jemand in einem anderen Haus, in jeder Jellyfin-App mit SyncPlay. Starte hier eine Gruppe oder tritt einer bei.
+automatisch ({0})
+Sprache der App
+Die Sprache der Menüs und Meldungen von Media Center. Automatisch folgt dem Fernseher. Titel und Beschreibungen kommen von deinem Server, in der Sprache, die er hat.
+zurückspringen
+vorspringen
+zurück
+Pause
+stumm schalten
+Ton wieder einschalten
+Sender zurück
+Sender vor
+diese Aufnahme beenden
+nach oben
+nach unten
+Sender {0}
+{0}, {n} von {n}
+zurück
+Logo
+Menü
+in {0}
+Andere Formate und alles Größere wandelt der Server um.
+Von einem anderen Gerät zur Warteschlange hinzugefügt
+Das kann auf diesem Fernseher nicht abgespielt werden
+Das Gesendete konnte nicht abgespielt werden: {0}
+Vorspann überspringen
+Abspann überspringen
+Rückblick überspringen
+Vorschau überspringen
+Werbung überspringen
+überspringen

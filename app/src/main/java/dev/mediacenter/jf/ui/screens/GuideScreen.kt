@@ -1,5 +1,9 @@
 package dev.mediacenter.jf.ui.screens
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import dev.mediacenter.jf.data.tr
 import dev.mediacenter.jf.ui.components.aeroGlass
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -183,6 +187,17 @@ fun GuideScreen(dest: GuideDest) {
                     Modifier
                         .fillMaxSize()
                         .focusRequester(focus)
+                        .semantics {
+                            val span = focusedSpan
+                            val channel = list.getOrNull(dest.channel)
+                            contentDescription = listOfNotNull(
+                                span?.program?.name ?: tr("No program information"),
+                                span?.let { "${timeText(it.start, context)} – ${timeText(it.end, context)}" },
+                                channel?.let { listOfNotNull(it.channelNumber, it.name).joinToString(" ") },
+                                span?.program?.let { p -> if (p.timerId != null) tr("This will record") else null },
+                            ).joinToString(". ")
+                            liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
+                        }
                         .focusable()
                         .onPreviewKeyEvent { e ->
                             if (isOkKey(e)) {
@@ -269,7 +284,7 @@ private fun timeText(t: Instant, context: android.content.Context) =
 
 @Composable
 private fun TimeHeader(windowStart: Instant, slotW: Dp, context: android.content.Context) {
-    val day = remember(windowStart) { DateTimeFormatter.ofPattern("EEE, MMM d").withZone(ZoneId.systemDefault()).format(windowStart) }
+    val day = remember(windowStart) { dev.mediacenter.jf.data.Lang.dayAndDate().withZone(ZoneId.systemDefault()).format(windowStart) }
     Row(Modifier.height(30.dp), verticalAlignment = Alignment.CenterVertically) {
         WText(day, WmcType.Label, Modifier.width(ChannelColW + RowGap).padding(start = 12.dp))
         for (i in 0 until VisibleSlots) {

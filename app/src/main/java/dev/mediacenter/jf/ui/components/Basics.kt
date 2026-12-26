@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.focus.FocusRequester
 import dev.mediacenter.jf.ui.theme.Wmc
 import dev.mediacenter.jf.ui.theme.WmcType
+import androidx.compose.runtime.remember
 import kotlinx.coroutines.delay
 import java.util.Date
 import kotlin.math.PI
@@ -48,8 +49,10 @@ fun WText(
     maxLines: Int = 1,
     align: TextAlign = TextAlign.Unspecified,
 ) {
+    // The app's own phrases in the language in use; anything else as it is.
+    val shown = if (!dev.mediacenter.jf.data.Lang.on) text else remember(text, dev.mediacenter.jf.data.Lang.code) { dev.mediacenter.jf.data.Lang.translate(text, shown = true) }
     BasicText(
-        text = text,
+        text = shown,
         modifier = modifier,
         style = style.merge(TextStyle(color = color, textAlign = align)),
         maxLines = maxLines,

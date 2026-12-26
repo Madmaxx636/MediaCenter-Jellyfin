@@ -1,5 +1,9 @@
 package dev.mediacenter.jf.ui.screens
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import dev.mediacenter.jf.data.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -428,7 +432,7 @@ private fun TransportStrip(
         if (np.isLive) {
             val program = rememberCurrentProgram(np.item)
             var recording by remember(program?.id) { mutableStateOf(program?.timerId != null) }
-            StripButton(Glyph.Record, tint = if (recording) Color(0xFFFF5A3C) else Color(0xFFE0453A)) {
+            StripButton(Glyph.Record, if (recording) "stop recording this" else "record", tint = if (recording) Color(0xFFFF5A3C) else Color(0xFFE0453A)) {
                 val p = program ?: return@StripButton
                 scope.launch {
                     val repo = app.repository ?: return@launch
@@ -436,31 +440,31 @@ private fun TransportStrip(
                         .onSuccess { recording = !recording }
                 }
             }
-            StripButton(Glyph.Info) { program?.let { app.navigator.push(dev.mediacenter.jf.ui.ProgramDest(it.id)) } }
-            StripButton(Glyph.ListLines) { app.navigator.push(dev.mediacenter.jf.ui.GuideDest()) }
-            StripButton(Glyph.Minus) { pm.channel(-1) }
-            StripButton(Glyph.Plus) { pm.channel(1) }
+            StripButton(Glyph.Info, "more info") { program?.let { app.navigator.push(dev.mediacenter.jf.ui.ProgramDest(it.id)) } }
+            StripButton(Glyph.ListLines, "guide") { app.navigator.push(dev.mediacenter.jf.ui.GuideDest()) }
+            StripButton(Glyph.Minus, "channel down") { pm.channel(-1) }
+            StripButton(Glyph.Plus, "channel up") { pm.channel(1) }
             StripDivider()
         }
-        StripButton(Glyph.Stop) { pm.stop() }
+        StripButton(Glyph.Stop, "stop") { pm.stop() }
         StripDivider()
-        StripButton(Glyph.Rewind) { pm.replay() }
-        StripButton(Glyph.SkipBack) { if (np.isLive) pm.channel(-1) else pm.previous() }
+        StripButton(Glyph.Rewind, "replay") { pm.replay() }
+        StripButton(Glyph.SkipBack, if (np.isLive) "channel down" else "previous") { if (np.isLive) pm.channel(-1) else pm.previous() }
         PlayOrb(playing, Modifier.focusRequester(playButton)) { pm.togglePlayPause() }
-        StripButton(Glyph.SkipNext) { if (np.isLive) pm.channel(1) else pm.next() }
-        StripButton(Glyph.FastForward) { pm.skip() }
+        StripButton(Glyph.SkipNext, if (np.isLive) "channel up" else "next") { if (np.isLive) pm.channel(1) else pm.next() }
+        StripButton(Glyph.FastForward, "skip ahead") { pm.skip() }
         StripDivider()
         // Mute the app's own audio: TV boxes usually have fixed-volume HDMI, so system volume keys do nothing.
         val muted by pm.muted.collectAsState()
-        StripButton(Glyph.Audio, tint = if (muted) Color(0xFFFF8A6A) else Color(0xFFD6E4F2)) {
+        StripButton(Glyph.Audio, if (muted) "turn the sound back on" else "mute", tint = if (muted) Color(0xFFFF8A6A) else Color(0xFFD6E4F2)) {
             pm.setMuted(!muted)
         }
         if (onTracks != null) {
             StripDivider()
-            StripButton(Glyph.Subtitles, focus = openers?.subtitles) { onTracks(C.TRACK_TYPE_TEXT) }
-            StripButton(Glyph.Collections, focus = openers?.audio) { onTracks(C.TRACK_TYPE_AUDIO) }
+            StripButton(Glyph.Subtitles, "subtitles", focus = openers?.subtitles) { onTracks(C.TRACK_TYPE_TEXT) }
+            StripButton(Glyph.Collections, "audio language", focus = openers?.audio) { onTracks(C.TRACK_TYPE_AUDIO) }
         }
-        if (onPanel != null) StripButton(Glyph.Settings, focus = openers?.panel) { onPanel() }
+        if (onPanel != null) StripButton(Glyph.Settings, "playback", focus = openers?.panel) { onPanel() }
     }
 }
 
@@ -470,12 +474,13 @@ private fun StripDivider() =
 
 /** A small flat transport icon that lights up with a cyan halo when focused. */
 @Composable
-private fun StripButton(glyph: Glyph, tint: Color = Color(0xFFD6E4F2), focus: FocusRequester? = null, onClick: () -> Unit) {
+private fun StripButton(glyph: Glyph, name: String, tint: Color = Color(0xFFD6E4F2), focus: FocusRequester? = null, onClick: () -> Unit) {
     val sounds = LocalAppState.current.sounds
     var focused by remember { mutableStateOf(false) }
     Box(
         Modifier
             .size(38.dp)
+            .semantics { contentDescription = tr(name); role = androidx.compose.ui.semantics.Role.Button }
             .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
             .onFocusChanged { if (it.isFocused != focused) { focused = it.isFocused; if (focused) sounds.focus() } }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { sounds.select(); onClick() }
@@ -508,6 +513,7 @@ private fun PlayOrb(playing: Boolean, modifier: Modifier = Modifier, onClick: ()
         modifier
             .padding(horizontal = 6.dp)
             .size(50.dp)
+            .semantics { contentDescription = tr(if (playing) "pause" else "play"); role = androidx.compose.ui.semantics.Role.Button }
             .onFocusChanged { if (it.isFocused != focused) { focused = it.isFocused; if (focused) sounds.focus() } }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { sounds.select(); onClick() }
             .drawBehind {

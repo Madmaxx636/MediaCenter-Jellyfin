@@ -270,7 +270,7 @@ private fun DetailsPivot(app: AppState, repo: MediaRepository, item: BaseItem, e
             WText(
                 listOfNotNull(
                     item.premiereDate?.take(10)?.let { d -> runCatching { java.time.LocalDate.parse(d) }.getOrNull() }
-                        ?.let { DateTimeFormatter.ofPattern("M/d/yyyy").format(it) },
+                        ?.let { dev.mediacenter.jf.data.Lang.shortDate().format(it) },
                     item.runtimeMinutes?.takeIf { it > 0 }?.let { "$it min" },
                     item.genres.take(3).joinToString(", ").ifEmpty { null },
                     ends,
@@ -386,7 +386,7 @@ private fun Facts(item: BaseItem, modifier: Modifier) {
     val names = { type: String -> item.people.filter { it.type == type }.mapNotNull { it.name }.distinct() }
     val released = item.premiereDate?.let { d ->
         item.start ?: runCatching { java.time.Instant.parse(d) }.getOrNull()
-    }?.let { DateTimeFormatter.ofPattern("MMMM d, yyyy").withZone(ZoneId.systemDefault()).format(it) }
+    }?.let { dev.mediacenter.jf.data.Lang.longDate().withZone(ZoneId.systemDefault()).format(it) }
 
     val facts = listOfNotNull(
         names("Director").takeIf { it.isNotEmpty() }?.let { "director" to it.take(3).joinToString(", ") },

@@ -1,0 +1,881 @@
+Demasiados intentos fallidos. Vuelve a probar en {n} segundos.
+Demasiados intentos fallidos. Vuelve a probar en 30 segundos.
+Ese no es el PIN correcto.
+sin medir todavía
+pantalla
+estéreo
+envolvente
+Eso ya no está en el servidor
+Sin conexión a un servidor
+cerrar Media Center
+reproducir
+Media Center {0} está disponible
+Tienes la {0}. Descarga la nueva versión de\n{1}
+comprobando…
+sin conexión
+no se pudo comprobar: {0}
+actualizado
+instalando…
+confirma en la pantalla siguiente
+no se pudo actualizar: {0}
+descargando {n} %
+la versión no incluye una suma de verificación para {0}
+la descarga llegó dañada (la suma de verificación no coincide)
+la descarga no es una aplicación
+la descarga es otra aplicación ({0})
+instalar
+abre Media Center y elige instalar otra vez para terminar
+estado {0}
+actualización cancelada
+no se pudo instalar: {0}
+automático
+ajustes
+sí
+no
+Inglés
+Español
+Francés
+Alemán
+Italiano
+Portugués
+Japonés
+Coreano
+Chino
+Ruso
+Neerlandés
+máximo
+sin límite
+calidad de películas y series
+resolución de películas y series
+calidad de la TV en directo
+resolución de la TV en directo
+reproducción directa
+decodificación de vídeo
+solo hardware
+preferir software
+el de la aplicación (FFmpeg)
+decodificar el audio en la aplicación
+audio sin decodificar (passthrough)
+audio de alta resolución
+conversiones sin pérdida
+salida de audio
+reproducir el siguiente episodio
+Continúa con el siguiente episodio cuando termina el actual.
+cuenta atrás del siguiente episodio
+al momento
+5 segundos
+10 segundos
+15 segundos
+20 segundos
+30 segundos
+cuándo aparece «a continuación»
+últimos 15 segundos
+últimos 30 segundos
+últimos 45 segundos
+último minuto
+últimos 90 segundos
+últimos 2 minutos
+al final
+¿sigues ahí?
+no preguntar nunca
+después de 2 episodios
+después de 3 episodios
+después de 4 episodios
+después de 6 episodios
+vistas previas al buscar (trickplay)
+mostrar botón de saltar
+sí (saltar automáticamente)
+introducción
+botón
+créditos
+resúmenes y avances
+temporizador de apagado
+15 minutos
+30 minutos
+45 minutos
+1 hora
+1½ horas
+2 horas
+3 horas
+después de este título
+OK pausa y reproduce
+saltar con izquierda y derecha
+controles al empezar un vídeo
+información en pausa
+abajo para subtítulos
+subtítulos al repetir
+la repetición retrocede
+Distancia de salto para Izquierda y el botón de repetir.
+7 segundos
+el salto avanza
+Distancia de salto para Derecha y el botón de avance.
+1 minuto
+idioma del audio
+subtítulos
+siempre
+solo forzados
+idioma de los subtítulos
+Idioma preferido para los subtítulos.
+tamaño de los subtítulos
+pequeño
+mediano
+grande
+muy grande
+fondo de los subtítulos
+sonidos
+sonidos de la interfaz
+Sonidos al navegar, al elegir y al iniciar.
+vídeo detrás de los menús
+animación de inicio
+Muestra la animación de inicio con su sonido al abrir la aplicación.
+estilo de la animación de inicio
+fondo animado
+cambiar de servidor en Tareas
+biblioteca de demostración
+reloj
+Muestra la hora arriba, en el centro de todas las pantallas.
+tamaño de la letra
+tamaño de la interfaz
+tamaño de los controles del reproductor
+fondo de pantalla
+color del fondo de pantalla
+azul
+tamaño de las carátulas
+rótulo del canal
+predeterminado
+mostrar botón
+mostrar las imágenes en orden aleatorio
+mostrar las imágenes de las subcarpetas
+mostrar título
+mostrar información de la canción
+al principio y al final de la canción
+nunca
+tipo de transición
+animada
+ninguno
+mostrar cada imagen durante
+Cuánto tiempo permanece cada imagen en una presentación.
+3 segundos
+empezar a grabar
+a la hora
+1 minuto antes
+2 minutos antes
+5 minutos antes
+10 minutos antes
+dejar de grabar
+1 minuto después
+5 minutos después
+10 minutos después
+30 minutos después
+1 hora después
+series: solo episodios nuevos
+igualar la frecuencia de imagen
+subtítulos con estilo
+recordar lo elegido en cada serie
+modo noche
+arriba muestra la barra de información
+miniguía
+volumen uniforme en la música
+sintonías
+bajo
+alto
+buscar actualizaciones
+salvapantallas
+después de 2 minutos
+después de 5 minutos
+después de 10 minutos
+después de 20 minutos
+después de 30 minutos
+estilo del salvapantallas
+mosaico
+el salvapantallas muestra
+películas y series
+películas
+series
+música
+imágenes
+películas, series e imágenes
+todo
+títulos
+tiempo por imagen del salvapantallas
+Cuánto tiempo permanece cada imagen en el salvapantallas.
+detalles en el salvapantallas
+estaciones y fiestas
+solo fiestas
+navidad
+halloween
+san valentín
+año nuevo
+invierno
+primavera
+verano
+otoño
+seguir viendo en la pantalla de inicio
+visualizador
+visualizador de música
+letras
+control desde otros dispositivos
+recordatorios de programas
+cuando empieza
+1 minuto antes
+2 minutos antes
+5 minutos antes
+10 minutos antes
+reproducción
+controles del reproductor
+saltos
+audio y subtítulos
+códecs
+tv en directo
+grabación
+general
+Altavoces del televisor
+hardware
+software
+(sonido compatible)
+(sonido simple)
+Este título no se puede reproducir.
+pista {n}
+mono
+{n} canales
+PCM en coma flotante (alta resolución)
+Dolby Digital (sin decodificar)
+Dolby Digital Plus (sin decodificar)
+Dolby Atmos en Dolby Digital Plus (sin decodificar)
+DTS (sin decodificar)
+DTS-HD (sin decodificar)
+Dolby TrueHD (sin decodificar)
+{0} se ha unido
+{0} se ha ido
+Ese grupo ya ha terminado
+Tu cuenta no tiene permiso para hacer eso en este servidor
+No todos los del grupo pueden ver eso
+no disponible para ti
+No se pudo abrir lo que ve el grupo: {0}
+El servidor no pudo hacer eso para el grupo
+No se pudo cambiar la lista: {0}
+lista
+detalles del álbum
+No se pudo cargar este álbum
+reproducir lista
+reproducir álbum
+añadir a la cola
+{n} canciones añadidas a la cola
+aleatorio
+mezcla instantánea
+No se pudo hacer la mezcla: {0}
+listo
+editar lista
+ver la cola
+{n} pistas, {0}
+audiolibros
+título
+autor
+fecha de adición
+en curso
+capítulo {n}
+tira de carátulas
+carátulas a pantalla completa
+carátulas y detalles
+carátulas centradas
+fila de carátulas y detalles
+lista y detalles
+por título
+por valoración
+por duración
+por año de producción
+por fecha de adición
+por clasificación por edades
+por estado de visto
+por tasa de bits
+por última reproducción
+todos los títulos
+a continuación
+seguir viendo
+no vistos
+vistos
+favoritos
+últimos añadidos
+géneros ›
+años ›
+clasificación por edades ›
+tipo de vídeo ›
+colecciones
+vista
+ordenar
+orden
+lista
+ascendente
+descendente
+No se pudo cargar esta biblioteca.
+series
+películas
+Algo ha ido mal
+Aquí no hay nada
+Prueba otra opción de lista.
+buscar
+carátula
+{n} min
+1 temporada
+{n} temporadas
+Clasif. {0}
+Dirigida por {0}
+detalles
+No se pudo cargar este título
+sinopsis
+reparto y equipo
+capítulos
+extras
+títulos parecidos
+acciones
+continuar
+reproducir desde el principio
+tráiler
+ver el tráiler
+versión
+ir a la serie
+de {0}
+crítica {0} %
+termina a las {0}
+datos del archivo
+No hay sinopsis.
+marcar como no visto
+marcar como visto
+quitar de favoritos
+añadir a favoritos
+Dirección
+dirección
+guion
+estudio
+estreno
+vídeo
+archivo
+elige para ver todos los detalles  ›
+{0}  (+{1} más)
+guion
+idioma desconocido
+{0} en total
+sin datos del archivo
+{0} bits
+externo
+cómo se hizo
+escena eliminada
+entrevista
+escena
+muestra
+reportaje
+corto
+extra
+No se pudo cargar la guía.
+guía
+La guía no está disponible
+No hay canales
+Sin información del programa
+Se grabará como parte de una serie
+Se grabará
+para Jellyfin
+ver
+ver el canal
+no grabar
+«{0}» no se grabará
+grabar
+«{0}» se grabará
+dejar de grabar la serie
+La serie ya no se graba
+grabar la serie
+La serie se grabará
+no recordármelo
+recordármelo
+más información
+presentación desde aquí
+abrir
+fotos
+reproducir a continuación
+ver presentación
+presentación aleatoria
+añadir a una lista…
+ir al álbum
+marcar como no reproducido
+marcar como reproducido
+«{0}» marcado como {1}
+no reproducido
+reproducido
+no visto
+«{0}» quitado de favoritos
+«{0}» añadido a favoritos
+El servidor no encontró nada parecido a «{0}»
+nueva lista
+nombre de la lista
+crear
+«{0}» creada con {1}
+No se pudo crear la lista: {0}
+Aquí no hay nada que añadir
+{0} añadido a «{1}»
+añadir a una lista
+canciones
+episodios
+1 título
+Aquí no hay nada que reproducir
+{0} se reproducirá a continuación
+{0} añadido a la cola
+Aquí no hay imágenes
+el servidor no respondió
+No se pudo hacer: {0}
+cancelar
+Aquí no hay nada todavía
+La conexión rápida no está disponible: {0}
+tu servidor
+elige un servidor
+{0} y sus sesiones se han quitado de este televisor
+añadir servidor
+probar la demostración
+bienvenida
+añade un servidor
+dirección del servidor
+siguiente
+¿quién está viendo?
+PIN
+sesión iniciada
+hola, {0}
+Introduce tu PIN.
+otra persona
+conexión rápida
+cambiar de servidor
+{n} guardados
+añade o elige otro
+¿quién más ve la tele aquí?
+guardado ✓
+continuar como {0}
+cambiar a {0}
+iniciar sesión
+nombre de usuario
+contraseña
+usar conexión rápida
+iniciar sesión con contraseña
+encontrados en tu red
+buscando servidores Jellyfin…
+Todos los servidores encontrados aquí ya están guardados.
+El servidor todavía está arrancando. Vuelve a probar en un momento.
+Ese nombre de usuario o contraseña no es correcto.
+No se encontró ese servidor. Revisa la dirección.
+Algo ha ido mal. Vuelve a probar en un momento.
+sonido
+conexión
+conexión con {0}
+memoria
+tamaño desconocido
+pantalla {0}
+, sin HDR
+decodificación por software
+por hardware
+por software
+con el decodificador de la aplicación
+, hasta {0} canales
+; envía sin decodificar
+— envolvente
+— estéreo
+no hace falta en la demostración
+no se pudo medir; la calidad no está limitada
+unos {0}
+{0} MB
+{0}; guarda hasta {1} MB de vídeo por adelantado
+optimizar
+este televisor está listo
+optimizando para este televisor
+elegido para la reproducción
+{0}  ·  tu elección, se mantiene
+persona
+No se pudo cargar esta persona
+Nacimiento: {0}
+No hay biografía.
+series
+No hay nada en tu biblioteca con {0}.
+corte
+{n} de {n}
+{n} de {n} cifras introducidas
+borrar
+Introduce tu PIN para continuar.
+está viendo otra persona
+convertido por el servidor
+se reproduce tal cual
+{0} / {1}  ·  termina a las {2}
+sincronizado
+‹ antes  ·  después ›
+velocidad
+normal
+no con sonido enviado a un receptor
+necesita Android 9
+iguala lo alto y lo bajo
+restablecer
+sonido y subtítulos sincronizados, velocidad normal
+ahora
+Sin programación
+viendo
+buscando…
+buscar subtítulos
+idioma
+‹ › para cambiar
+descargando…
+guardado en el servidor; esperando a que se añada…
+subtítulo
+{n} descargas
+coincide con este archivo
+para personas con dificultades auditivas
+traducción automática
+El servidor no puede buscar subtítulos para este vídeo.
+No se pudieron buscar subtítulos: {0}
+esperando a los demás…
+{0} / {1}   ·   termina a las {2}
+empieza en {n}
+reproducir ya
+seguir viendo
+detener
+reproduciendo
+capítulo {n} de {n}
+repetir
+todo
+una
+a continuación
+No hay ninguno
+buscar subtítulos en internet…
+No se puede reproducir este título
+aceptar
+enviar registro al servidor
+enviando…
+Enviado. Guardado en el servidor como {0}
+en directo
+termina a las {0}  ·  arriba/abajo cambia de canal
+No se pudo cargar este programa
+en antena
+cancelar la serie
+empezar
+{n} min antes
+{n} h después
+{n} min después
+película
+noticias
+deportes
+infantil
+estreno
+cola
+La cola está vacía
+Reproduce un álbum o añade canciones a la cola.
+editar la cola
+esta canción
+guardar como lista
+No se pudieron obtener tus listas: {0}
+Guardada como «{0}»
+No se pudo guardar: {0}
+canción
+episodio
+este programa
+No se te recordará «{0}»
+empieza en {n} min
+empieza ahora
+No se encontró ese canal
+ahora no
+género
+año
+artistas de álbum
+álbumes
+artistas
+géneros
+listas
+compositores
+años
+carpetas
+fecha de la foto
+etiquetas
+biblioteca
+colección
+artista
+compositor
+etiqueta
+carpeta
+ahora: {0}
+personas
+imágenes y vídeos
+No se pudo buscar: el servidor no respondió.
+título, serie, canción o persona
+Escribe al menos dos letras.
+Sin resultados.
+Aquí no hay nada: mira las otras pestañas.
+serie
+álbum
+audiolibro
+Buscar en Media Center
+temporada
+No se pudo cargar esta serie
+No hay episodios
+saltos en esta serie
+tráileres y extras
+servidores
+cuenta
+acerca de
+mostrar ahora el salvapantallas
+optimizar para este televisor
+comprobado {0}
+fijado por tu servidor
+predeterminado: {0}
+vídeo que decodifica este televisor
+{n} formatos
+HDR en esta pantalla
+solo SDR
+Este televisor tiene un decodificador Dolby Vision.
+audio que reproduce este televisor
+Integrado:
+Decodificado por la aplicación:
+Por esta salida no se envía nada sin decodificar a un receptor.
+Se envía intacto a tu receptor:
+El servidor convierte APE, WavPack y DSD.
+Este televisor decodifica {0}.
+Esta pantalla no indica HDR10 ni HLG.
+Este televisor y la pantalla lo admiten.
+El decodificador de la aplicación no está disponible en este televisor.
+Nada de lo conectado acepta ahora Dolby o DTS tal cual.
+en uso
+todos los servidores
+Vuelve a la lista de servidores.
+dirección
+nombre del servidor
+guardar
+pulsa OK otra vez para cerrar sesión
+viendo ahora
+iniciar sesión con más personas
+cambiar a este servidor
+Va a la lista «¿quién está viendo?» de {0}.
+quitar este servidor
+quitar
+pulsa OK otra vez para quitar
+El servidor Jellyfin al que está conectado este dispositivo.
+sesión iniciada como
+conectar un servidor
+cambiar de usuario o servidor
+Sal de la biblioteca de demostración y conéctate a un servidor Jellyfin.
+Cierra la sesión en este servidor. Los ajustes de este dispositivo se conservan.
+elige un PIN
+Cuatro cifras, solo para {0} en este televisor.
+otra vez el mismo
+Introduce otra vez tu nuevo PIN.
+PIN establecido para {0}
+tu PIN actual
+establecer un PIN
+cambiar el PIN
+quitar el PIN
+Cualquiera que use este televisor podrá volver a abrir Media Center como {0}.
+PIN quitado
+instalar {0}
+versión nueva
+sin conexión a un servidor
+enviado como {0}
+falló: {0}
+instalar ahora
+más tarde
+No se pudo conectar con el servidor: {0}
+Extras
+Imágenes y vídeos
+biblioteca de imágenes
+reproducir favoritos
+biblioteca de vídeos
+Música
+biblioteca de música
+radio
+Audiolibros
+seguir escuchando
+No se pudo reproducir «{0}»: {1}
+biblioteca de audiolibros
+Reproduciendo
+Películas
+biblioteca de películas
+añadidos recientemente
+sugerencias
+películas favoritas
+actores
+directores
+productores
+Series
+biblioteca de series
+series favoritas
+TV en directo
+tv grabada
+fecha de grabación
+programadas
+Tareas
+cerrar
+conectar servidor
+cambiar de usuario
+ver juntos
+porque viste
+No se pudo obtener la lista de grupos: {0}
+crear un grupo
+nombre del grupo
+grupo de {0}
+salir del grupo
+volver a lo que se está viendo
+volver al vídeo
+viendo juntos
+Ahora no hay grupos.
+unirse a {0}
+{n} canciones
+{n} episodios
+{n} títulos
+1 canción
+1 episodio
+{n} h {n} min
+Series
+Tienes la {0}. ¿Instalarla ahora? Se descarga de GitHub y después Android te pide que confirmes.
+Tasa de bits máxima para películas y series. El servidor convierte lo que la supere. Automático se ajusta a la conexión medida con el servidor (ajustes › general › optimizar para este televisor); máximo permite hasta 120 Mbps.
+Resolución máxima para películas y series. El servidor reduce los archivos con más resolución. Automático reproduce los archivos a tamaño completo cuando este televisor los decodifica, y solo pide convertir al tamaño de la pantalla cuando hay que convertir de todos modos.
+Tasa de bits máxima para la TV en directo. En directo no se puede cargar mucho por adelantado, así que automático deja más margen que con las películas.
+Resolución máxima para la TV en directo. El servidor reduce los canales con más resolución. Automático funciona como en las películas.
+Reproduce los archivos en su formato original cuando este dispositivo lo admite. Desactivado, el servidor los convierte siempre a HLS.
+Reproduce HEVC tal cual cuando este televisor lo decodifica. Desactívalo si HEVC va a saltos o se ve en negro; entonces el servidor lo convierte a H.264.
+Automático usa los decodificadores de hardware del televisor y recurre a los de software para lo que el hardware no puede (a tamaños que el procesador aguante). Solo hardware deja eso al servidor. Preferir software prueba primero los de software, lo que puede evitar un decodificador de hardware defectuoso. El de la aplicación (FFmpeg) decodifica en la propia aplicación los formatos que nada más admite (AV1 en equipos antiguos, MPEG-2); es el más lento.
+Reproduce VP9 tal cual cuando este televisor lo decodifica. Desactivado, lo convierte el servidor.
+Reproduce AV1 tal cual cuando este televisor lo decodifica. Desactivado, lo convierte el servidor.
+Reproduce HDR como HDR cuando el televisor y la pantalla lo admiten. Desactivado, o en una pantalla sin HDR, el servidor lo convierte a SDR con mapeo de tonos.
+Reproduce Dolby Vision cuando el televisor y la pantalla lo admiten. Si no, se usa su base HDR10 cuando la hay, o lo convierte el servidor.
+Reproduce DTS, DTS-HD, Dolby TrueHD, Dolby Digital y otros con el decodificador de la aplicación cuando el televisor no puede, en vez de pedir al servidor que los convierta.
+Envía el audio Dolby y DTS intacto a un receptor o barra de sonido que lo admita. Desactivado, se decodifica en este televisor.
+Mantiene el audio de 24 bits y alta frecuencia de muestreo (FLAC, ALAC, WAV, TrueHD) a plena resolución hasta el televisor o receptor. Desactivado, suena en 16 bits. Con salida estéreo siempre se mezcla a estéreo de 16 bits.
+Cuando el servidor tiene que convertir audio (música que el televisor no puede reproducir, como APE, WavPack o DSD), lo convierte a FLAC para no perder calidad, si el ajuste de calidad lo permite (8 Mbps o más). Desactivado, o con conexiones más lentas, se comprime.
+Envolvente envía Dolby y DTS tal cual a un receptor o barra de sonido. Estéreo los decodifica en este televisor y los mezcla en dos canales. Las pistas se reproducen como son en ambos casos; esto también decide a qué convierte el audio el servidor cuando hace falta. Automático elige envolvente si hay un receptor, barra de sonido o salida HDMI multicanal.
+Espera antes del siguiente episodio, que se ve en la tarjeta «a continuación». OK lo reproduce al momento; Atrás cancela.
+Cuándo aparece la tarjeta con el siguiente episodio: en los últimos momentos de este (que sigue, y al acabar empieza el siguiente) o solo cuando ha terminado. OK en la tarjeta lo reproduce al momento; Atrás la oculta.
+Tras este número de episodios seguidos sin pulsar ningún botón, se detiene y pregunta antes de poner otro, para que una serie no siga sola en una sala vacía y pierdas el punto. OK continúa; sin respuesta en cinco minutos, se detiene.
+Miniaturas mientras buscas en el vídeo. Requiere imágenes trickplay en el servidor (Panel › Bibliotecas › Trickplay).
+Qué hacer en una introducción. Requiere segmentos multimedia (Jellyfin 10.10 o posterior, p. ej. el complemento Intro Skipper). Cada serie o película puede tener su propio ajuste.
+Qué hacer en los créditos finales. Con «reproducir el siguiente episodio» activado, saltarlos abre «a continuación».
+Qué hacer en las pausas publicitarias marcadas en las grabaciones (p. ej. con Comskip).
+Qué hacer en un resumen («anteriormente») o un avance («en el próximo episodio»).
+Detiene la reproducción tras este tiempo sin usar el mando. «Después de este título» para cuando termina el actual.
+Con los controles ocultos, OK pausa y reproduce directamente. Mantén OK, o pulsa Arriba, para ver los controles.
+Con los controles ocultos, Izquierda repite y Derecha salta las distancias de abajo, sin abrir los controles. Mantén pulsado para ir más rápido; la imagen salta al soltar.
+Muestra los controles unos segundos al empezar un vídeo. Desactivado, empieza limpio, y OK, Izquierda y Derecha funcionan desde el primer segundo.
+Al pausar con OK, muestra el título, cuánto llevas, la hora y cuándo termina, como hacía Media Center.
+Con los controles ocultos, Abajo abre directamente la elección de subtítulos en lugar de los controles.
+Con los subtítulos apagados, si repites con Izquierda se muestran durante los segundos repetidos, por si te perdiste una frase; luego se vuelven a ocultar.
+Idioma preferido para el audio. Automático usa la pista predeterminada del archivo.
+Automático: solo las pistas predeterminadas y forzadas. Siempre: cualquier pista en el idioma de los subtítulos. Solo forzados: las de diálogos en otro idioma. No: ninguna.
+Tamaño del texto de los subtítulos respecto al normal. Los subtítulos en imagen (PGS, VobSub) mantienen el suyo.
+Dibuja los subtítulos sobre una banda negra translúcida para leerlos bien en escenas claras.
+El vídeo sigue a pantalla completa, atenuado, detrás de los menús al salir del reproductor.
+El aspecto de la animación de inicio: cintas de luz, un remolino de luces que se funde en el orbe, fragmentos de cristal que se unen, una aurora, o el zoom desde el azul del propio Media Center.
+Cintas de luz entran por la izquierda y flotan detrás del menú de inicio, continuando la animación de inicio.
+Añade un botón de cambiar de servidor a Tareas en el menú de inicio, junto a cambiar de usuario.
+Ofrece «probar la demostración» en la pantalla de inicio de sesión. Se desactiva sola tras iniciar sesión en un servidor.
+Cambia el tamaño de todo el texto, aparte del de la interfaz. Con los tamaños más grandes, los títulos largos pueden acortarse.
+Cambia el tamaño de todos los menús y textos. El 100 % está pensado para un televisor Full HD visto desde el sofá.
+Tamaño de los controles sobre el vídeo: título, barra de progreso y botones.
+El dibujo detrás de los menús. (Si el complemento Media Center del servidor pone una imagen de fondo, esa ocupa su lugar.)
+El color del fondo, que toman también los menús, los paneles y el resaltado. (Un color fijado por el complemento Media Center del servidor sigue mandando en el resaltado.)
+Tamaño de las carátulas e imágenes en bibliotecas, listas y búsqueda. Por encima del 100 % no caben todas las filas, así que se desplazan para mantener a la vista la que eliges.
+Muestra el número, el nombre y el programa del canal durante 3,5 segundos al sintonizarlo.
+Mezcla las imágenes de una presentación en vez de mostrarlas por nombre.
+Incluye las imágenes de las carpetas que hay dentro de aquella donde empieza la presentación.
+Muestra el nombre y la posición de cada imagen durante una presentación.
+Si suena música durante una presentación: muestra el título y el artista al principio y al final de cada canción, todo el tiempo o nunca.
+Cómo se pasa de una imagen a la siguiente: un paneo y zoom lento con fundido (animada), solo fundido o corte directo.
+Cuándo empiezan las grabaciones nuevas. Empezar unos minutos antes salva los programas que se adelantan.
+Cuándo terminan las grabaciones nuevas. Parar más tarde salva los programas (sobre todo deportes) que se alargan.
+Al grabar una serie, graba solo los episodios que no se han emitido antes, sin repeticiones.
+Pone el televisor a la frecuencia de la película (23,976, 24, 25, 50 Hz…) mientras se reproduce, para que los movimientos de cámara no den tirones, y luego la devuelve. La pantalla puede quedarse negra un momento. Solo si el televisor ofrece esa frecuencia a la misma resolución.
+Muestra los subtítulos ASS/SSA (habituales en el anime) con sus propias letras, colores y posiciones. Desactivado, los muestra como texto normal.
+Si eliges un audio o unos subtítulos durante un episodio, el resto de los episodios de la serie empiezan igual.
+Iguala lo alto y lo bajo: bajan las explosiones y suben los diálogos. Necesita Android 9 o posterior y no afecta al sonido enviado intacto a un receptor. También está en el panel de reproducción.
+Con los controles ocultos, Arriba muestra una barra fina con la hora, cuándo termina y el formato de imagen y sonido. Otra vez Arriba abre los controles completos.
+Al ver TV en directo, OK abre la miniguía de Media Center: lo que hay ahora y después en cada canal, sin dejar la imagen.
+Reproduce todas las canciones más o menos igual de alto, bajando las fuertes y subiendo las suaves según lo medido por el servidor (Jellyfin 10.9 o posterior; lo mide su tarea de normalización de audio). Películas y series no cambian.
+Reproduce la sintonía de una serie o película mientras estás en su página, si el servidor la tiene (un theme.mp3 junto a la serie), y se apaga poco a poco al salir. No suena si ya hay algo reproduciéndose.
+Busca de vez en cuando una versión nueva de Media Center en GitHub y ofrece instalarla en el menú de inicio. También puedes comprobarlo cuando quieras en ajustes › acerca de.
+Tras un rato sin pulsar botones, las imágenes de tu servidor llenan la pantalla, una tras otra. La música sigue sonando y un vídeo en pausa se queda donde estaba; no aparece mientras se reproduce un vídeo. Cualquier botón te devuelve. Mientras está activo, la aplicación evita el salvapantallas del televisor (que pararía la música). Media Center también puede ser el salvapantallas del televisor, si este lo permite.
+Imágenes llena la pantalla con una tras otra, con un zoom lento y el logotipo del título. Mosaico es una pared de carátulas que se desliza despacio y cambia alguna de vez en cuando, al estilo de Media Center.
+Lo que muestra el salvapantallas: las imágenes de tus películas y series (con sus logotipos), los artistas y álbumes de tu música, tus fotos o todo.
+El año, la valoración y los géneros bajo cada título del salvapantallas.
+Automático viste el salvapantallas según la época: nieve y películas navideñas en diciembre, hojas y terror en Halloween, corazones y romance por San Valentín, confeti en Año Nuevo y un toque de la estación entre medias (según el hemisferio del país del televisor). Solo fiestas deja fuera las estaciones; o elige una y se queda.
+Películas y episodios a medias, y el siguiente episodio de tus series, en la fila «Seguir viendo» de la pantalla de inicio del televisor (Android 8 o posterior), para quien tenga la sesión iniciada. Al elegir uno, continúa.
+Luz que se mueve con la música detrás de «reproduciendo», como las visualizaciones de Media Center.
+Muestra la letra de la canción cuando el servidor la tiene, y la sigue si tiene tiempos.
+Muestra este televisor en la aplicación Jellyfin de móviles y ordenadores (en «reproducir en») mientras Media Center está abierto, para enviarle cosas que reproducir, controlarlo y mandarle mensajes.
+Cuándo aparece un recordatorio puesto en la guía, por encima de lo que estés viendo. Media Center tiene que estar abierto para que aparezca.
+Este tráiler está en YouTube y aquí no hay ninguna aplicación que lo reproduzca
+Configura un sintonizador y los datos de la guía en los ajustes de TV en directo de Jellyfin.
+Inicia sesión otra vez: la sesión guardada en {0} ha caducado.
+La conexión rápida está desactivada en este servidor. Se puede activar en el panel del servidor, en General.
+Este código ha caducado. Vuelve atrás y elige otra vez la conexión rápida para obtener uno nuevo.
+Tus servidores guardados y los servidores Jellyfin encontrados en tu red. Cámbiales el nombre o quítalos en ajustes › servidores.
+Elige un servidor encontrado en tu red o escribe su dirección, como 192.168.1.20 o jellyfin.local:8096.
+Inicia la sesión de todos los que usan este televisor en {0}, y la próxima vez les bastará un botón, sin contraseña.
+Inicia sesión en {0}. La sesión se queda en este dispositivo, así que la próxima vez no necesitarás la contraseña.
+En tu móvil u ordenador, abre Jellyfin, ve a tu perfil, elige Conexión rápida e introduce este código:
+Todavía ninguno. Sigo buscando; también puedes añadir un servidor por su dirección.
+No hay ningún servidor Jellyfin en esa dirección. Revísala y prueba otra vez.
+El servidor no pudo hacerlo ahora mismo (respondió {0}). Vuelve a probar en un momento.
+No se pudo establecer una conexión segura: este televisor no confía en el certificado del servidor. Prueba su dirección http:// en tu red.
+El servidor no respondió. ¿Está encendido y en la misma red?
+La reproducción está ajustada a este televisor. Los ajustes en automático siguen estos resultados; lo que hayas elegido tú se queda como está.
+Comprobando la pantalla, los decodificadores, el sonido y la conexión de este televisor, y ajustando la reproducción.
+No se encontró nada en {0}. (El servidor necesita un complemento de subtítulos, como OpenSubtitles, en Panel › Complementos.)
+Descargado. El servidor aún no lo ha añadido al vídeo; estará la próxima vez que lo reproduzcas.
+Tu usuario de Jellyfin no tiene permiso para gestionar subtítulos. Un administrador puede dárselo en Panel › Usuarios › (tú) › Permitir gestión de subtítulos.
+No se pudo enviar el registro: {0}. Comprueba que Jellyfin permite recibir registros de clientes (Panel › General).
+Media Center te avisará cuando «{0}» esté a punto de empezar, si está abierto
+Inicia el salvapantallas al momento, para ver cómo queda. Cualquier botón te devuelve.
+Comprueba la pantalla, los decodificadores de vídeo, el sonido y la conexión con el servidor, y ajusta la reproducción. Repítelo si llevas el equipo a otro televisor o conectas un receptor. Solo cambian los ajustes en automático.
+. El servidor convierte otros formatos y los tamaños mayores.
+Esta pantalla no indica HDR, así que el servidor convierte el vídeo HDR a SDR con mapeo de tonos.
+El vídeo HDR en estos formatos se ve en HDR; el servidor convierte los demás.
+El servidor convierte APE, WavPack y DSD a FLAC, sin perder nada.
+Este televisor no tiene decodificador {0}, así que el servidor lo convierte de todos modos.
+Este televisor o la pantalla no lo admite, así que se usa la base HDR10 cuando la hay.
+{0}. Cámbiale el nombre o la dirección, inicia o cierra sesiones, o quítalo.
+Busca un servidor Jellyfin en tu red o escribe su dirección, y luego inicia la sesión de todos los que usan este televisor. Tu sesión sigue abierta aquí.
+Aquí se muestra como {0}; el servidor se llama a sí mismo {1}. Borra el nombre para usar el del servidor.
+Cómo llamar a este servidor en este televisor. Es {0} hasta que lo cambies.
+Dónde encontrar este servidor. Cámbialo si el servidor se ha movido; las sesiones se mantienen.
+Ese es otro servidor ({0}). Añádelo como servidor nuevo.
+Cierra la sesión de {0} en este televisor; la próxima vez necesitará su contraseña o la conexión rápida.
+Es quien está viendo ahora, así que volverás a «¿quién está viendo?».
+Inicia la sesión de los demás que usan este televisor en {0}, para que les baste un botón. Tu sesión sigue abierta.
+Olvida {0} y todas sus sesiones, solo en este televisor. En el servidor no cambia nada.
+Es el servidor en uso, así que volverás a la lista de servidores.
+El usuario de Jellyfin cuyas bibliotecas, vistos y favoritos se muestran.
+No coincide con el primero. Prueba otra vez o pulsa Atrás para empezar de nuevo.
+Pide cuatro cifras antes de que nadie abra Media Center como {0} en este televisor: al elegir a {1}, al arrancar la aplicación y tras cinco minutos fuera de ella. ¿Se te ha olvidado? Cierra la sesión de {2} en ajustes › servidores y vuelve a iniciarla con la contraseña.
+Media Center para Jellyfin, un cliente para Android TV. Software libre bajo la GNU GPL, versión 3. Código, versiones e incidencias: github.com/madmaxx636/MediaCenter-Jellyfin
+Descarga la versión nueva de github.com/madmaxx636/MediaCenter-Jellyfin, la comprueba y la instala sobre esta (tus ajustes y servidores se quedan). Android te pide que confirmes; la primera vez puede pedirte que permitas a Media Center instalar aplicaciones.
+Envía el registro reciente (reproducción, formatos, errores y cualquier fallo guardado) a la carpeta de registros de tu servidor Jellyfin, para poder diagnosticar problemas. Se quitan los tokens de acceso. El servidor tiene que permitir recibir registros de clientes.
+Un cliente de Jellyfin al estilo de Windows Media Center; sin relación con Microsoft ni con el proyecto Jellyfin. Logotipo de Jellyfin © colaboradores de Jellyfin, CC BY-SA 4.0. Hecho con AndroidX Media3, Jetpack Compose, Ktor y Coil (Apache 2.0), el decodificador FFmpeg de Jellyfin y NextLib (GPL 3.0) y libass-android (MIT). El salvapantallas sigue el de Wholphin. Los sonidos de la interfaz son propios.
+Tu cuenta no tiene permiso para ver juntos en este servidor. Su responsable puede activarlo en el panel, en Usuarios.
+Reproduce lo que quieras y empezará a la vez para todo el grupo. Las pausas y los saltos también se comparten.
+Ve lo mismo a la vez que alguien en otra casa, en cualquier aplicación de Jellyfin con SyncPlay. Crea un grupo aquí o únete a uno que ya exista.
+automático ({0})
+idioma de la aplicación
+El idioma de los menús y mensajes de Media Center. Automático sigue al televisor. Los títulos y descripciones vienen de tu servidor, en el idioma que tenga.
+repetir
+avanzar
+anterior
+pausa
+silenciar
+activar el sonido
+canal anterior
+canal siguiente
+dejar de grabar esto
+subir
+bajar
+canal {0}
+{0}, {n} de {n}
+atrás
+logotipo
+menú
+en {0}
+El servidor convierte otros formatos y los tamaños mayores.
+Añadido a la cola desde otro dispositivo
+Eso no se puede reproducir en este televisor
+No se pudo reproducir lo enviado: {0}
+saltar introducción
+saltar créditos
+saltar resumen
+saltar avance
+saltar anuncios
+saltar

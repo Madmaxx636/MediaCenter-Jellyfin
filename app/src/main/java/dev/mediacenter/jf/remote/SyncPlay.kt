@@ -206,8 +206,8 @@ class SyncPlay(private val app: AppState) : GroupControl {
         val name = (data as? JsonPrimitive)?.content
         when (message.text("Type")) {
             "GroupJoined" -> (data as? JsonObject)?.let(::entered)
-            "UserJoined" -> { members { it + (name ?: return) }; app.toast = "$name has joined" }
-            "UserLeft" -> { members { it - (name ?: return) }; app.toast = "$name has left" }
+            "UserJoined" -> { members(); app.toast = "$name has joined" }
+            "UserLeft" -> { members(); app.toast = "$name has left" }
             "GroupLeft", "NotInGroup" -> left()
             "GroupDoesNotExist" -> { left(); app.toast = "That group has ended" }
             "CreateGroupDenied", "JoinGroupDenied" -> { startWithMine = false; app.toast = "Your account isn't allowed to do that on this server" }
@@ -221,7 +221,14 @@ class SyncPlay(private val app: AppState) : GroupControl {
         }
     }
 
-    private inline fun members(change: (List<String>) -> List<String>) { group = group?.let { it.copy(participants = change(it.participants).distinct()) } }
+    /** Who's in the group, from the server: the same person can be in it on two devices, so names can't just be added and taken away. */
+    private fun members() {
+        val id = group?.groupId ?: return
+        scope.launch {
+            val now = runCatching { groups() }.getOrNull()?.firstOrNull { it.groupId == id } ?: return@launch
+            if (group?.groupId == id) group = group?.copy(participants = now.participants)
+        }
+    }
 
     private fun queueChanged(data: JsonObject) {
         if (group == null) return

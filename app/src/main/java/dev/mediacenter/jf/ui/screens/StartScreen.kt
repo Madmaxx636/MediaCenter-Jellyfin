@@ -1,5 +1,11 @@
 package dev.mediacenter.jf.ui.screens
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
+import dev.mediacenter.jf.data.tr
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -499,6 +505,17 @@ private fun StartMenu(app: AppState, dest: StartDest, categories: List<Category>
                 }
             }
             .focusRequester(focus)
+            // The menu is one thing to Android, moved around in here, so a screen reader is told where it is.
+            .semantics {
+                val items = categories[cat].items
+                val at = itemIndex(cat)
+                contentDescription = listOfNotNull(
+                    items.getOrNull(at)?.let { tr("${tr(it.label)}, ${at + 1} of ${items.size}") }, tr(categories[cat].title),
+                ).joinToString(". ")
+                liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
+                onClick { items.getOrNull(at)?.action?.invoke(); true }
+                items.getOrNull(at)?.hold?.let { hold -> onLongClick { hold(); true } }
+            }
             .focusable()
             .onPreviewKeyEvent { e ->
                 val items = categories[cat].items
@@ -558,7 +575,7 @@ private fun StartMenu(app: AppState, dest: StartDest, categories: List<Category>
                     },
             ) {
                 WText(
-                    category.title,
+                    tr(category.title),
                     WmcType.Hero.copy(fontSize = androidx.compose.ui.unit.TextUnit(40f, androidx.compose.ui.unit.TextUnitType.Sp)),
                     Modifier.height(TitleH),
                     color = if (distance == 0) Wmc.Text else Wmc.TextDim,

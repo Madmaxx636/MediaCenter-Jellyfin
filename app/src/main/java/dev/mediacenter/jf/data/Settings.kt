@@ -537,7 +537,12 @@ class Settings(context: Context) {
         "lyrics", "lyrics",
         "Shows a song's lyrics on now playing when the server has them, following along where they're timed.", true,
     )
-    val interfaceSettings get() = listOf(textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverStyle, screensaverShows, screensaverSeconds, screensaverInfo, screensaverSeason, homeScreenRow, visualizer, lyrics, themeSongs, showDemo, remoteControl, updateCheck)
+    val language = Setting(
+        prefs, "language", "app language",
+        "The language of Media Center's own menus and messages. Automatic follows the TV. Titles and descriptions come from your server, in whatever language it has them.",
+        listOf(Choice("auto", "automatic"), Choice("en", "English"), Choice("es", "Español"), Choice("fr", "Français"), Choice("de", "Deutsch")), "auto",
+    )
+    val interfaceSettings get() = listOf(language, textSize, uiScale, playerScale, artworkSize, wallpaper, wallpaperColour, sounds, backgroundVideo, intro, introStyle, animatedBackground, showClock, screensaver, screensaverStyle, screensaverShows, screensaverSeconds, screensaverInfo, screensaverSeason, homeScreenRow, visualizer, lyrics, themeSongs, showDemo, remoteControl, updateCheck)
     val remoteControl = onOff(
         "remote_control", "control from other devices",
         "Lists this TV in the Jellyfin app on phones and computers (under \"play on\") while Media Center is open, so they can send it things to play, control it and send it messages.",

@@ -1,5 +1,7 @@
 package dev.mediacenter.jf.ui.screens
 
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -431,7 +433,8 @@ fun ToastHost(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().padding(bottom = 40.dp), contentAlignment = Alignment.BottomCenter) {
         WText(
             text, WmcType.Label,
-            Modifier.background(Wmc.themed(Color(0xE6020C24)), RoundedCornerShape(6.dp)).aeroGlass(corner = 6.dp).padding(horizontal = 22.dp, vertical = 10.dp),
+            Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }
+                .background(Wmc.themed(Color(0xE6020C24)), RoundedCornerShape(6.dp)).aeroGlass(corner = 6.dp).padding(horizontal = 22.dp, vertical = 10.dp),
             color = Wmc.Text, maxLines = 2,
         )
     }

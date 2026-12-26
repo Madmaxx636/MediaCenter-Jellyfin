@@ -1,5 +1,7 @@
 package dev.mediacenter.jf.ui.screens
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -163,7 +165,8 @@ fun QueueScreen(@Suppress("UNUSED_PARAMETER") dest: QueueDest) {
 
 @Composable
 internal fun QueueButton(glyph: Glyph, flipped: Boolean = false, rotated: Boolean = false, onClick: () -> Unit) {
-    FocusBox(onClick = onClick, fill = true, scale = 1.1f, corner = 4.dp, modifier = Modifier.padding(start = 4.dp).size(36.dp), contentAlignment = Alignment.Center) {
+    val name = dev.mediacenter.jf.data.tr(if (rotated) "remove" else if (flipped) "move down" else "move up")
+    FocusBox(onClick = onClick, fill = true, scale = 1.1f, corner = 4.dp, modifier = Modifier.padding(start = 4.dp).size(36.dp).semantics { contentDescription = name }, contentAlignment = Alignment.Center) {
         GlyphIcon(
             glyph,
             Modifier.then(

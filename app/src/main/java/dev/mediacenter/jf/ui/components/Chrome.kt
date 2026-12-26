@@ -54,12 +54,12 @@ fun LogoOrb(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 4
     // The server's own logo, where its Media Center plugin has one.
     val serverLogo = dev.mediacenter.jf.LocalAppState.current.serverControl.logo
     if (serverLogo != null) {
-        androidx.compose.foundation.Image(serverLogo, contentDescription = "Logo", modifier = modifier.size(size))
+        androidx.compose.foundation.Image(serverLogo, contentDescription = null, modifier = modifier.size(size))
         return
     }
     androidx.compose.foundation.Image(
         androidx.compose.ui.res.painterResource(dev.mediacenter.jf.R.drawable.jellyfin_orb),
-        contentDescription = "Jellyfin",
+        contentDescription = null,
         modifier = modifier.size(size),
     )
 }

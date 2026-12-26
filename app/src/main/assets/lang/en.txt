@@ -1,0 +1,881 @@
+Too many wrong tries. Try again in {n} seconds.
+Too many wrong tries. Try again in 30 seconds.
+That isn't the right PIN.
+not measured yet
+screen
+stereo
+surround
+That's no longer on the server
+Not connected to a server
+close Media Center
+play
+Media Center {0} is available
+You have {0}. Get the new version from\n{1}
+checking…
+no connection
+couldn't check: {0}
+up to date
+installing…
+confirm on the next screen
+couldn't update: {0}
+downloading {n}%
+the release doesn't list a checksum for {0}
+the download was damaged (checksum mismatch)
+the download isn't an app
+the download is a different app ({0})
+install
+open Media Center and choose install again to finish
+status {0}
+update cancelled
+couldn't install: {0}
+automatic
+settings
+on
+off
+English
+Spanish
+French
+German
+Italian
+Portuguese
+Japanese
+Korean
+Chinese
+Russian
+Dutch
+maximum
+no limit
+movies + tv quality
+movies + tv resolution
+live tv quality
+live tv resolution
+direct play
+video decoding
+hardware only
+prefer software
+the app's own (FFmpeg)
+decode audio in the app
+audio passthrough
+high-resolution audio
+lossless conversions
+audio output
+play next episode
+Continue to the next episode when the current one ends.
+next episode countdown
+immediately
+5 seconds
+10 seconds
+15 seconds
+20 seconds
+30 seconds
+up next appears
+last 15 seconds
+last 30 seconds
+last 45 seconds
+last minute
+last 90 seconds
+last 2 minutes
+at the end
+are you still watching?
+never ask
+after 2 episodes
+after 3 episodes
+after 4 episodes
+after 6 episodes
+trickplay previews
+show skip button
+on (skip automatically)
+intro
+button
+credits
+recaps + previews
+sleep timer
+15 minutes
+30 minutes
+45 minutes
+1 hour
+1½ hours
+2 hours
+3 hours
+after this item
+OK pauses and plays
+left and right skip
+controls when a video starts
+info when paused
+down for subtitles
+subtitles on replay
+replay jumps back
+Seek distance for Left and the Replay button.
+7 seconds
+skip jumps ahead
+Seek distance for Right and the Skip button.
+1 minute
+audio language
+subtitles
+always
+forced only
+subtitle language
+Preferred subtitle track language.
+subtitle size
+small
+medium
+large
+extra large
+subtitle background
+sounds
+interface sounds
+Navigation, selection and startup sounds.
+video behind menus
+startup animation
+Play the startup animation and sound at launch.
+startup animation style
+animated background
+switch server in tasks
+demo library
+clock
+Show the time at the top centre of every screen.
+font size
+interface size
+player controls size
+wallpaper
+wallpaper colour
+blue
+artwork size
+channel banner
+default
+show button
+show pictures in random order
+show pictures in subfolders
+show caption
+show song information
+at beginning and end of song
+never
+transition type
+animated
+none
+show each picture for
+How long each picture stays on screen in a slide show.
+3 seconds
+start recording
+on time
+1 minute early
+2 minutes early
+5 minutes early
+10 minutes early
+stop recording
+1 minute late
+5 minutes late
+10 minutes late
+30 minutes late
+1 hour late
+series: new episodes only
+match frame rate
+styled subtitles
+remember choices per show
+night mode
+up shows the info bar
+mini guide
+even volume in music
+theme songs
+quiet
+loud
+check for updates
+screensaver
+after 2 minutes
+after 5 minutes
+after 10 minutes
+after 20 minutes
+after 30 minutes
+screensaver style
+mosaic
+screensaver shows
+films + shows
+films
+shows
+music
+pictures
+films, shows + pictures
+everything
+titles
+screensaver picture time
+How long each picture stays on the screensaver.
+screensaver details
+seasons + holidays
+holidays only
+christmas
+halloween
+valentine's day
+new year
+winter
+spring
+summer
+autumn
+continue watching on the home screen
+visualizer
+music visualizer
+lyrics
+control from other devices
+program reminders
+as it starts
+1 minute before
+2 minutes before
+5 minutes before
+10 minutes before
+playback
+player controls
+skipping
+audio + subtitles
+codecs
+live tv
+recording
+general
+TV speakers
+hardware
+software
+(compatible sound)
+(plain sound)
+This item can't be played.
+track {n}
+mono
+{n} ch
+PCM float (high resolution)
+Dolby Digital (passthrough)
+Dolby Digital Plus (passthrough)
+Dolby Atmos in Dolby Digital Plus (passthrough)
+DTS (passthrough)
+DTS-HD (passthrough)
+Dolby TrueHD (passthrough)
+{0} has joined
+{0} has left
+That group has ended
+Your account isn't allowed to do that on this server
+Not everyone in the group can watch that
+not available to you
+Couldn't open what the group is watching: {0}
+The server couldn't do that for the group
+Couldn't change the playlist: {0}
+playlist
+album details
+Couldn't load this album
+play playlist
+play album
+add to queue
+Added {n} songs to the queue
+shuffle
+instant mix
+Couldn't make a mix: {0}
+done
+edit playlist
+view queue
+{n} tracks, {0}
+audiobooks
+title
+author
+date added
+in progress
+chapter {n}
+cover strip
+covers full screen
+covers and details
+covers centered
+cover row and details
+list and details
+by title
+by star rating
+by runtime
+by production year
+by added date
+by parental rating
+by watched status
+by bitrate
+by last played
+all titles
+next up
+continue watching
+not watched
+watched
+favorites
+last added
+genres ›
+years ›
+parental ratings ›
+video type ›
+collections
+view
+sort
+order
+list
+ascending
+descending
+Couldn't load this library.
+tv series
+movies
+Something went wrong
+There's nothing here
+Try a different list option.
+search
+cover
+{n} min
+1 season
+{n} seasons
+Cert. {0}
+Directed by {0}
+details
+Couldn't load this item
+synopsis
+cast + crew
+chapters
+extras
+more like this
+actions
+resume
+play from beginning
+trailer
+play trailer
+version
+go to series
+by {0}
+critics {0}%
+ends at {0}
+media info
+No synopsis available.
+mark as unwatched
+mark as watched
+remove from favorites
+add to favorites
+Director
+director
+writers
+studio
+released
+video
+file
+select for full details  ›
+{0}  (+{1} more)
+writer
+unknown language
+{0} overall
+no file details
+{0}-bit
+external
+behind the scenes
+deleted scene
+interview
+scene
+sample
+featurette
+short
+extra
+Couldn't load the guide.
+guide
+The guide isn't available
+No channels
+No program information
+This will record as part of a series request
+This will record
+for Jellyfin
+watch
+watch channel
+don't record
+“{0}” won't be recorded
+record
+“{0}” will be recorded
+stop recording series
+Stopped recording the series
+record series
+The series will be recorded
+don't remind me
+remind me
+more info
+play slide show from here
+open
+photos
+play next
+play slide show
+shuffle slide show
+add to playlist…
+go to album
+mark as not played
+mark as played
+“{0}” marked as {1}
+not played
+played
+unwatched
+“{0}” removed from favorites
+“{0}” added to favorites
+The server couldn't find anything like “{0}”
+new playlist
+playlist name
+create
+Created “{0}” with {1}
+Couldn't create the playlist: {0}
+There's nothing here to add
+Added {0} to “{1}”
+add to playlist
+songs
+episodes
+1 title
+There's nothing here to play
+{0} will play next
+Added {0} to the queue
+There are no pictures here
+the server didn't answer
+Couldn't do that: {0}
+cancel
+There's nothing here yet
+Quick Connect isn't available: {0}
+your server
+choose a server
+Removed {0} and its sign-ins from this TV
+add server
+try the demo
+welcome
+add a server
+server address
+next
+who's watching?
+PIN
+signed in
+hello, {0}
+Enter your PIN.
+someone else
+quick connect
+switch server
+{n} saved
+add or choose another
+who else watches here?
+saved ✓
+continue as {0}
+switch to {0}
+sign in
+user name
+password
+use quick connect
+sign in with a password instead
+found on your network
+looking for Jellyfin servers…
+Every server found here is already saved.
+The server is still starting up. Try again in a moment.
+That user name or password isn't right.
+Couldn't find that server. Check the address.
+Something went wrong. Try again in a moment.
+sound
+connection
+connection to {0}
+memory
+unknown size
+{0} screen
+, no HDR
+software decoding
+in hardware
+in software
+by the app's own decoder
+, up to {0} channels
+; passes
+— surround
+— stereo
+not needed for the demo
+couldn't measure; quality isn't limited
+about {0}
+{0} MB
+{0}; buffers up to {1} MB of video ahead
+optimize
+this TV is ready
+optimizing for this TV
+chosen for playback
+{0}  ·  your choice, kept
+person
+Couldn't load this person
+Born {0}
+No biography available.
+tv shows
+Nothing in your library features {0}.
+cut
+{n} of {n}
+{n} of {n} digits entered
+delete
+Enter your PIN to carry on.
+someone else is watching
+converted by the server
+playing as it is
+{0} / {1}  ·  ends at {2}
+in sync
+‹ earlier  ·  later ›
+speed
+normal
+not with sound passed to a receiver
+needs Android 9
+evens out loud and quiet
+reset
+sound and subtitles back in sync, normal speed
+now
+No listing
+watching
+searching…
+find subtitles
+language
+‹ › to change
+downloading…
+saved on the server; waiting for it to be added…
+subtitle
+{n} downloads
+matches this file
+for the hard of hearing
+machine translated
+The server can't look for subtitles for this video.
+Couldn't search for subtitles: {0}
+waiting for the others…
+{0} / {1}   ·   ends at {2}
+starts in {n}
+play now
+keep watching
+stop
+now playing
+chapter {n} of {n}
+repeat
+all
+one
+up next
+None available
+find subtitles online…
+Can't play this item
+ok
+send log to server
+sending…
+Sent. Saved on the server as {0}
+live
+ends at {0}  ·  up/down change channel
+Couldn't load this program
+on now
+cancel series
+start
+{n} min early
+{n} hr late
+{n} min late
+movie
+news
+sports
+kids
+premiere
+queue
+The queue is empty
+Play an album or add songs to the queue.
+edit queue
+this song
+save as playlist
+Couldn't get your playlists: {0}
+Saved as “{0}”
+Couldn't save: {0}
+song
+episode
+this program
+You won't be reminded of “{0}”
+starting in {n} min
+starting now
+That channel couldn't be found
+not now
+genre
+year
+album artists
+albums
+artists
+genres
+playlists
+composers
+years
+folders
+date taken
+tags
+library
+collection
+artist
+composer
+tag
+folder
+now: {0}
+people
+pictures + videos
+Couldn't search: the server didn't answer.
+title, show, song or person
+Type at least two letters.
+No matches.
+Nothing here — see the other tabs.
+tv show
+album
+audiobook
+Search Media Center
+season
+Couldn't load this series
+No episodes
+skipping for this show
+trailers + extras
+servers
+account
+about
+show the screensaver now
+optimize for this TV
+checked {0}
+set by your server
+default: {0}
+video this TV decodes
+{n} formats
+HDR on this screen
+SDR only
+This TV has a Dolby Vision decoder.
+audio this TV plays
+Built in:
+Decoded by the app:
+Nothing is passed through to a receiver on this output.
+Sent untouched to your receiver:
+APE, WavPack and DSD are converted by the server.
+This TV decodes {0}.
+This screen doesn't report HDR10 or HLG.
+This TV and screen support it.
+The app's decoder isn't available on this TV.
+Nothing connected here takes Dolby or DTS as-is right now.
+in use
+all servers
+Back to the list of servers.
+address
+server name
+save
+press OK again to sign out
+watching now
+sign in more people
+switch to this server
+Go to {0}'s "who's watching" list.
+remove this server
+remove
+press OK again to remove
+The Jellyfin server this device is connected to.
+signed in as
+connect a server
+switch user or server
+Leave the demo library and connect to a Jellyfin server.
+Sign out of this server. Settings on this device are kept.
+choose a PIN
+Four digits, just for {0} on this TV.
+the same again
+Enter your new PIN once more.
+PIN set for {0}
+your PIN now
+set a PIN
+change PIN
+remove PIN
+Anyone using this TV can open Media Center as {0} again.
+PIN removed
+install {0}
+new version
+not connected to a server
+sent as {0}
+failed: {0}
+install now
+later
+Couldn't reach the server: {0}
+Extras
+Pictures + Videos
+picture library
+play favorites
+video library
+Music
+music library
+radio
+Audiobooks
+continue listening
+Couldn't play “{0}”: {1}
+audiobook library
+Now Playing
+Movies
+movie library
+recently added
+suggestions
+favorite movies
+actors
+directors
+producers
+TV Shows
+tv library
+favorite shows
+Live TV
+recorded tv
+date recorded
+scheduled
+Tasks
+close
+connect server
+switch users
+watch together
+because you watched
+Couldn't get the list of groups: {0}
+start a group
+group name
+{0}'s group
+leave the group
+rejoin what's playing
+back to the video
+watching together
+No groups right now.
+join {0}
+{n} songs
+{n} episodes
+{n} titles
+1 song
+1 episode
+{n} hr {n} min
+Series
+You have {0}. Install it now? It downloads from GitHub, then Android asks you to confirm.
+Maximum bitrate for movies and TV shows. Streams above this are transcoded by the server to fit. Automatic fits the measured connection to the server (settings › general › optimize for this TV); maximum allows up to 120 Mbps.
+Maximum output resolution for movies and TV shows. Higher-resolution files are downscaled by the server's transcoder. Automatic plays files at full size when this TV decodes them, and has the server convert to the screen's size only when it must convert anyway.
+Maximum bitrate for live TV streams. Live streams can't buffer far ahead, so automatic leaves more headroom than for movies.
+Maximum output resolution for live TV. Higher-resolution channels are downscaled by the server. Automatic works as for movies.
+Play files in their original container and codecs when this device supports them. Off forces server-side transcoding to HLS.
+Play HEVC as-is when this TV decodes it. Turn off if HEVC stutters or shows a black screen; the server then converts it to H.264.
+Automatic uses the TV's hardware decoders, with its software decoders filling in for formats the hardware can't play (at sizes the processor keeps up with). Hardware only leaves those to the server. Prefer software tries software decoders first, which can get round a faulty hardware decoder. The app's own (FFmpeg) decodes in the app itself, for formats and boxes nothing else handles (AV1 on older boxes, MPEG-2); it's the slowest.
+Play VP9 as-is when this TV decodes it. Off makes the server convert it.
+Play AV1 as-is when this TV decodes it. Off makes the server convert it.
+Play HDR as HDR when the TV and screen support it. Off, or on a screen without HDR, the server converts it to SDR with tone mapping.
+Play Dolby Vision when the TV and screen support it. Otherwise its HDR10 base is played where there is one, or the server converts it.
+Play DTS, DTS-HD, Dolby TrueHD, Dolby Digital and more with the app's own decoder when the TV can't, instead of having the server convert them.
+Send Dolby and DTS audio untouched to a receiver or soundbar that supports it. Off decodes it on this TV instead.
+Keeps 24-bit and high sample-rate audio (FLAC, ALAC, WAV, TrueHD) at full resolution all the way to the TV or receiver. Off plays it as 16-bit. With stereo output, sound is mixed down to 16-bit stereo either way.
+When the server has to convert audio (music the TV can't play, like APE, WavPack or DSD), convert it to FLAC so no quality is lost, as long as the quality setting allows (8 Mbps or more). Off, or on slower connections, it's compressed instead.
+Surround sends Dolby and DTS on to a receiver or soundbar as they are. Stereo decodes them on this TV and mixes them down to two channels. Soundtracks play as they are either way; this also sets what the server converts audio to, when it must. Automatic picks surround when a receiver, soundbar or multichannel HDMI output is connected.
+Delay before the next episode starts, shown on the Up Next card. OK plays immediately; Back cancels.
+When the Up Next card comes up, with the next episode: in the last moments of this one (it keeps playing, then the next starts when it ends), or only once it has ended. OK on the card plays the next one straight away; Back hides it.
+After this many episodes in a row with no button pressed, playback stops to ask before starting another, so a show doesn't play on to an empty room and lose your place. OK carries on; with no answer in five minutes, it stops.
+Thumbnail previews while scrubbing. Requires trickplay images on the server (Dashboard › Libraries › Trickplay).
+What to do at an intro. Requires media segments (Jellyfin 10.10+, e.g. the Intro Skipper plugin). Individual shows and movies can override this.
+What to do at the end credits. With Play next episode on, skipping credits opens Up Next.
+What to do at ad breaks marked in recordings (e.g. by Comskip).
+What to do at a recap (“previously on”) or a preview (“next time on”).
+Stops playback after this long without remote input. “After this item” stops when the current title ends.
+With the controls hidden, OK pauses and plays straight away. Hold OK, or press Up, for the controls.
+With the controls hidden, Left replays and Right skips by the distances below, without opening the controls. Hold either to scan faster; the picture jumps when you let go.
+Show the controls for a few seconds as a video starts. Off, it starts clean, and OK, Left and Right work from the first second.
+When you pause with OK, show the title, how far in you are, the time and when it'll end, as Media Center did.
+With the controls hidden, Down opens the subtitle choices directly, instead of the controls.
+When subtitles are off and you replay with Left, show them for the replayed seconds, for when you missed a line; they go off again after.
+Preferred soundtrack language. Automatic uses the file's default audio track.
+Automatic: default and forced tracks only. Always: any track in the subtitle language. Forced only: foreign-dialogue tracks. Off: none.
+Text subtitle scale relative to the standard size. Image subtitles (PGS, VobSub) keep their authored size.
+Draw text subtitles on a translucent black band for legibility over bright scenes.
+Keep video playing full-screen, dimmed, behind the menus when you leave the player.
+The look of the startup animation: ribbons of light, a swirl of lights fusing into the orb, glass shards assembling, an aurora, or Media Center's own zoom out of the blue.
+Ribbons of light sweep in from the left and drift behind the start menu, carrying on from the startup animation.
+Adds a switch server button to Tasks on the start menu, next to switch users.
+Offer “try the demo” on the sign-in screen. Turns off automatically after the first sign-in to a server.
+Scales all text, independent of interface size. Layouts reflow; at the largest sizes long titles may be shortened with an ellipsis.
+Scales all menus and text. 100% is designed for a Full HD TV at couch distance.
+Scale of the playback overlay: title, progress bar and transport controls.
+The pattern behind the menus. (A backdrop picture set on the server by its Media Center plugin takes its place.)
+The wallpaper's colour, which menus, panels and the focus highlight take on too. (An accent colour set on the server by its Media Center plugin still colours the focus highlight.)
+How big covers and pictures are in the libraries, lists and search. Above 100% the rows don't all fit on screen, so they slide up and down to keep the one you're on in view.
+Show channel number, name and current program for 3.5 seconds after tuning.
+Shuffle the pictures in a slide show instead of showing them by name.
+Include pictures in folders inside the one you start the slide show from.
+Show each picture's name and position while a slide show plays.
+When music is playing during a slide show: show the song title and artist at the start and end of each song, the whole time, or never.
+How one picture changes to the next: a slow pan and zoom with a cross-fade (animated), a plain cross-fade, or an instant cut.
+When new recordings start. Starting a few minutes early catches shows that begin before their listed time.
+When new recordings stop. Stopping late catches shows (especially sports) that run over.
+When you record a series, record only episodes that haven't aired before, skipping reruns.
+Switches the TV to the film's own frame rate (23.976, 24, 25, 50 Hz…) while it plays, so camera pans don't judder, and back afterwards. The screen may go dark for a moment as the TV switches. Only where the TV offers that rate at the same resolution.
+Shows ASS/SSA subtitles (common with anime) with their own fonts, colours and positions. Off shows them as plain text.
+When you pick a soundtrack or subtitles during an episode, the rest of the show's episodes start with the same.
+Evens out loud and quiet: explosions come down, dialogue comes up. Needs Android 9 or later, and doesn't apply to sound passed through to a receiver. Also in the player's playback panel.
+With the controls hidden, up shows a slim bar with the time, when it ends, and the picture and sound format. Up again brings the full controls.
+While watching live TV, OK brings up Media Center's mini guide: what's on now and next on each channel, without leaving the picture.
+Plays every song about as loud as the next, turning loud ones down and quiet ones up by what the server measured (Jellyfin 10.9 and later; its audio normalization task does the measuring). Films and shows aren't changed.
+Plays a show's or film's theme music while you're on its page, where the server has it (a theme.mp3 beside the show), fading out as you leave. Not while something else is playing.
+Looks for a new version of Media Center on GitHub now and then, and offers to install it on the start menu. You can also check any time in settings › about.
+After a while with no buttons pressed, your server's artwork fills the screen, one picture after another. Music keeps playing, and a paused video stays just where it was; not while a video plays. Any button brings you back. While it's on, the app keeps the TV's own screensaver away (that one would stop the music). Media Center can also be the TV's own screensaver, where the TV allows it.
+Artwork fills the screen with one picture after another, slowly zooming, with the title's logo. Mosaic is a wall of covers drifting slowly across the screen, a cover changing now and then, in the spirit of Media Center's own.
+What the screensaver shows: your films' and shows' artwork (with their logos), your music's artists and albums, your pictures, or everything.
+The year, rating and genres under each title on the screensaver.
+Automatic dresses the screensaver for the time of year: snow and Christmas films in December, falling leaves and horror for Halloween, hearts and romance around Valentine's Day, confetti at New Year, and a light touch of the season in between (seasons follow the hemisphere of your TV's country). Holidays only leaves out the seasons; or pick one to keep.
+Films and episodes you're part way through, and the next episode of shows you're watching, in the TV's own "Continue watching" row on its home screen (Android 8 and later), for whoever is signed in. Choosing one there carries on playing it.
+Light that moves with the music behind now playing, as Media Center's visualizations did.
+Shows a song's lyrics on now playing when the server has them, following along where they're timed.
+Lists this TV in the Jellyfin app on phones and computers (under "play on") while Media Center is open, so they can send it things to play, control it and send it messages.
+When a reminder set in the guide comes up, over whatever you're watching. Media Center has to be open for it to appear.
+This trailer is on YouTube, and there's no app here to play it
+Set up a tuner and guide data in Jellyfin's Live TV settings.
+Please sign in again: your saved sign-in for {0} has expired.
+Quick Connect is turned off on this server. It can be turned on in the server's dashboard, under General.
+This code has expired. Go back and choose Quick Connect again for a new one.
+Your saved servers, and any Jellyfin servers found on your network. Rename or remove them in settings › servers.
+Pick a server found on your network, or type its address, like 192.168.1.20 or jellyfin.local:8096.
+Sign in everyone who uses this TV on {0}, and next time they're one press away, with no password.
+Sign in to {0}. You'll stay signed in on this device, so you won't need your password next time.
+On your phone or computer, open Jellyfin, go to your profile and choose Quick Connect, then enter this code:
+None found yet. Still looking; you can also add a server by its address.
+There's no Jellyfin server at that address. Check it and try again.
+The server couldn't do that just now (it answered {0}). Try again in a moment.
+Couldn't make a secure connection: this TV doesn't trust the server's certificate. Try its http:// address on your home network.
+The server didn't answer. Is it running and on the same network?
+Playback is set to suit this TV. Settings left on automatic follow these results; anything you've set yourself stays as it is.
+Checking this TV's screen, decoders, sound and connection, and setting playback to match.
+Nothing found in {0}. (The server needs a subtitle plugin, such as OpenSubtitles, under Dashboard › Plugins.)
+Downloaded. The server hasn't added it to the video yet; it'll be there next time you play this.
+Your Jellyfin user isn't allowed to manage subtitles. An administrator can allow it under Dashboard › Users › (you) › Allow subtitle management.
+Couldn't send the log: {0}. Check that client log upload is allowed in Jellyfin (Dashboard › General).
+Media Center will remind you when “{0}” is about to start, if it's open
+Starts the screensaver straight away, to see how it looks. Any button brings you back.
+Checks this TV's screen, video decoders, sound and connection to the server, and sets playback to match. Run it again after moving the box to another TV or connecting a receiver. Only settings left on automatic change.
+. Other formats, and anything larger, are converted by the server.
+This screen doesn't report HDR, so the server converts HDR video to SDR with tone mapping.
+HDR video in these formats plays as HDR; other kinds are converted by the server.
+APE, WavPack and DSD are converted to FLAC by the server, with nothing lost.
+This TV has no {0} decoder, so the server converts it either way.
+This TV or screen doesn't support it, so the HDR10 base is played where there is one.
+{0}. Rename it, change its address, sign people in or out, or remove it.
+Find a Jellyfin server on your network or type its address, then sign in everyone who uses this TV. You stay signed in here.
+Shown as {0} here; the server calls itself {1}. Clear the name to use the server's own.
+What to call this server on this TV. It's {0} until you change it.
+Where to reach this server. Change it if the server moved; everyone stays signed in.
+That's a different server ({0}). Add it as a new server instead.
+Signs {0} out on this TV; next time they'll need their password or Quick Connect.
+That's who's watching now, so you'll go back to "who's watching".
+Sign in everyone else who uses this TV on {0}, so they're one press away. You stay signed in.
+Forgets {0} and everyone signed in on it, on this TV only. Nothing changes on the server.
+It's the server in use, so you'll go back to the server list.
+The Jellyfin user whose libraries, watched state and favorites are shown.
+That's different from the first one. Try again, or press Back to start over.
+Asks for four digits before anyone can open Media Center as {0} on this TV: when {1} is chosen, when the app starts, and after it's been away for five minutes. Forgotten it? Sign {2} out in settings › servers, then in again with the password.
+Media Center for Jellyfin, an Android TV client. Free software under the GNU GPL, version 3. Source, releases and issues: github.com/madmaxx636/MediaCenter-Jellyfin
+Downloads the new version from github.com/madmaxx636/MediaCenter-Jellyfin, checks it, and installs it over this one (your settings and servers stay). Android asks you to confirm; the first time, it may ask you to allow Media Center to install apps.
+Uploads the recent app log (playback, stream formats, errors and any saved crash) to your Jellyfin server's log folder, so problems can be diagnosed. Access tokens are removed. Requires client log upload to be allowed on the server.
+A Windows Media Center–style client for Jellyfin; not affiliated with Microsoft or the Jellyfin project. Jellyfin logo © Jellyfin contributors, CC BY-SA 4.0. Built with AndroidX Media3, Jetpack Compose, Ktor and Coil (Apache 2.0), Jellyfin's FFmpeg decoder and NextLib (GPL 3.0) and libass-android (MIT). The screensaver follows Wholphin's. The interface sounds are the app's own.
+Your account isn't allowed to watch together on this server. Its owner can turn that on in the dashboard, under Users.
+Play anything, and it starts for everyone in the group at once. Pausing and skipping are shared too.
+Watch the same thing at the same time as someone in another house, on any Jellyfin app that has SyncPlay. Start a group here, or join one that's already going.
+automatic ({0})
+app language
+The language of Media Center's own menus and messages. Automatic follows the TV. Titles and descriptions come from your server, in whatever language it has them.
+replay
+skip ahead
+previous
+pause
+mute
+turn the sound back on
+channel down
+channel up
+stop recording this
+move up
+move down
+channel {0}
+{0}, {n} of {n}
+back
+logo
+menu
+in {0}
+Other formats, and anything larger, are converted by the server.
+Added to the queue from another device
+That can't be played on this TV
+Couldn't play what was sent here: {0}
+skip intro
+skip credits
+skip recap
+skip preview
+skip advert
+skip

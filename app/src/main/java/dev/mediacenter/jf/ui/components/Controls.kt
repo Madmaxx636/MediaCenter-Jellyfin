@@ -1,5 +1,10 @@
 package dev.mediacenter.jf.ui.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected as selectedState
+import androidx.compose.ui.semantics.semantics
+import dev.mediacenter.jf.data.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.graphicsLayer
@@ -80,11 +85,11 @@ fun PivotBar(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modif
                 onFocus = { if (i != selected) onSelect(i) },
                 fill = true,
                 scale = 1f,
-                modifier = if (i == selected) Modifier.focusRequester(selectedRequester) else Modifier,
+                modifier = (if (i == selected) Modifier.focusRequester(selectedRequester) else Modifier).semantics { selectedState = i == selected; role = androidx.compose.ui.semantics.Role.Tab },
             ) { focused ->
                 val color by animateColorAsState(if (focused || i == selected) Wmc.Text else Wmc.TextDim, label = "pivot")
                 // The large style (details pages) shows the selected pivot as a big heading, as My Movies did.
-                val text = if (i == selected && !big) "\u2039 $label \u203a" else label
+                val text = if (i == selected && !big) "\u2039 ${tr(label)} \u203a" else tr(label)
                 WText(
                     text,
                     when {
@@ -156,7 +161,7 @@ fun ActionButton(
     FocusBox(onClick = onClick, onFocus = onFocus, onLongClick = onLongClick, fill = true, scale = 1.03f, modifier = modifier.fillMaxWidth().height(height)) { focused ->
         Row(Modifier.padding(horizontal = 14.dp).height(height), verticalAlignment = Alignment.CenterVertically) {
             if (glyph != null) GlyphIcon(glyph, Modifier.padding(end = 12.dp), size = 20.dp, color = if (focused) Wmc.Text else Wmc.TextDim)
-            WText(label, WmcType.Label, Modifier.weight(1f), color = if (focused) Wmc.Text else Wmc.TextDim)
+            WText(tr(label), WmcType.Label, Modifier.weight(1f), color = if (focused) Wmc.Text else Wmc.TextDim)
             if (detail != null) WText(detail, WmcType.Caption, color = if (focused) Wmc.Text else Wmc.TextFaint)
         }
     }
@@ -310,11 +315,15 @@ fun SettingRow(
             onClick = { if (options != null) open = !open else onClick() },
             onFocus = onFocus,
             decorate = false,
-            modifier = Modifier.fillMaxWidth().focusRequester(header),
+            // The description is only on screen beside the row, so a screen reader is given it with the row.
+            modifier = Modifier.fillMaxWidth().focusRequester(header).semantics(mergeDescendants = true) {
+                contentDescription = listOfNotNull(tr(title), toggle?.let { tr(if (it) "on" else "off") } ?: value?.let(::tr), description?.let(::tr)).joinToString(". ")
+                if (toggle != null) role = androidx.compose.ui.semantics.Role.Switch
+            },
         ) { headerFocused ->
             Row(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (glyph != null) GlyphIcon(glyph, Modifier.padding(end = 12.dp), size = 20.dp, color = if (expanded) Wmc.Text else Wmc.TextDim)
-                WText(title, WmcType.Label, Modifier.weight(1f), color = if (expanded) Wmc.Text else Wmc.TextDim)
+                WText(tr(title), WmcType.Label, Modifier.weight(1f), color = if (expanded) Wmc.Text else Wmc.TextDim)
                 if (toggle != null) {
                     WText(
                         if (toggle) "on" else "off",
@@ -326,7 +335,7 @@ fun SettingRow(
                 } else if (value != null) {
                     val arrow = if (options == null) "" else if (open) "  \u25b4" else "  \u25be"
                     WText(
-                        value + arrow,
+                        tr(value) + arrow,
                         WmcType.Label.copy(fontSize = WmcType.Label.fontSize * 0.9f),
                         color = if (expanded) Wmc.Text else Wmc.TextFaint,
                     )

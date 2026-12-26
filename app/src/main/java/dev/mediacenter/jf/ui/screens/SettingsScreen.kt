@@ -177,7 +177,7 @@ private fun CodecsSection(app: AppState) {
     val mode = s.videoDecoding.value
     SettingRow(
         "video this TV decodes", "${caps.video(mode).size} formats",
-        caps.videoLines(mode).joinToString(" · ") + ". Other formats, and anything larger, are converted by the server.",
+        caps.videoLines(mode).joinToString(" · ") + ". " + dev.mediacenter.jf.data.tr("Other formats, and anything larger, are converted by the server."),
         {}, glyph = Glyph.Video,
     )
     SettingRowFor(s.videoDecoding)
@@ -194,11 +194,11 @@ private fun CodecsSection(app: AppState) {
     SettingRow(
         "audio this TV plays", "${(builtIn + inApp).distinct().size} formats",
         buildString {
-            append("Built in: ").append(builtIn.joinToString(", ")).append(". ")
-            if (inApp.isNotEmpty()) append("Decoded by the app: ").append(inApp.joinToString(", ")).append(". ")
+            append(dev.mediacenter.jf.data.tr("Built in:")).append(" ").append(builtIn.joinToString(", ")).append(". ")
+            if (inApp.isNotEmpty()) append(dev.mediacenter.jf.data.tr("Decoded by the app:")).append(" ").append(inApp.joinToString(", ")).append(". ")
             append(
                 if (caps.passthroughAudio.isEmpty()) "Nothing is passed through to a receiver on this output."
-                else "Sent untouched to your receiver: " + nice(caps.passthroughAudio).joinToString(", ") + "."
+                else dev.mediacenter.jf.data.tr("Sent untouched to your receiver:") + " " + nice(caps.passthroughAudio).joinToString(", ") + "."
             )
             append(
                 if (s.losslessConversions.value) " APE, WavPack and DSD are converted to FLAC by the server, with nothing lost."

@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +43,7 @@ fun TogetherScreen() {
     val app = LocalAppState.current
     val sync = app.syncPlay
     val mine = sync.group
+    val nowPlaying by app.playback.nowPlaying.collectAsState()
     var groups by remember { mutableStateOf<List<SyncGroup>?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     val first = remember { FocusRequester() }
@@ -76,7 +78,7 @@ fun TogetherScreen() {
                     } else {
                         ActionButton("leave the group", { sync.leave() }, Modifier.focusRequester(first), Glyph.Exit)
                         if (sync.steppedOut && sync.hasQueue) ActionButton("rejoin what's playing", { sync.stepIn() }, glyph = Glyph.Play)
-                        else if (app.playback.nowPlaying.value != null) ActionButton("back to the video", { app.navigator.showPlayer() }, glyph = Glyph.Play)
+                        else if (nowPlaying != null) ActionButton("back to the video", { app.navigator.showPlayer() }, glyph = Glyph.Play)
                     }
                 }
                 Column(Modifier.weight(1f).padding(start = 36.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

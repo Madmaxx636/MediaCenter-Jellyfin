@@ -273,6 +273,8 @@ class AppState(private val app: App) {
             if (dev.mediacenter.jf.playback.AutoTune.measuredBps(key) == null) return "not measured yet"
             return dev.mediacenter.jf.playback.AutoTune.bitrateLabel(dev.mediacenter.jf.playback.AutoTune.autoBitrate(key, live))
         }
+        dev.mediacenter.jf.data.Lang.use(app, settings.language.value)
+        scope.launch { androidx.compose.runtime.snapshotFlow { settings.language.value }.collect { dev.mediacenter.jf.data.Lang.use(app, it) } }
         settings.maxBitrate.autoDetail = { speed(false) }
         settings.liveBitrate.autoDetail = { speed(true) }
         settings.maxResolution.autoDetail = { dev.mediacenter.jf.playback.AutoTune.heightLabel(dev.mediacenter.jf.playback.AutoTune.autoMaxHeight()) + " screen" }
