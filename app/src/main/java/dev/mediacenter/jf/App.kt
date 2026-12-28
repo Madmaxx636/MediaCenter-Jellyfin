@@ -211,7 +211,13 @@ class AppState(private val app: App) {
     fun onBack() {
         val away = if (awaySince == 0L) 0L else android.os.SystemClock.elapsedRealtime() - awaySince
         awaySince = 0L
-        if (away > 5 * 60_000L && currentUser()?.pin != null) locked = true
+        if (away > 5 * 60_000L && currentUser()?.pin != null) {
+            // Nothing that was open stays usable over the PIN.
+            menu = null
+            prompt = null
+            pinPrompt = null
+            locked = true
+        }
     }
 
     /** The screensaver is showing (after a while idle, per settings › general). */

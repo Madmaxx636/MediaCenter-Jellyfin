@@ -108,6 +108,9 @@ class SyncPlay(private val app: AppState) : GroupControl {
     private fun entered(info: JsonObject) {
         val mine = startWithMine
         left()
+        // Joining someone else's: what was playing here makes way for the group's. (Left running, its buttons
+        // would go to the group instead of to it.)
+        if (!mine && pm.nowPlaying.value != null) pm.stop()
         group = SyncGroup(info.text("GroupId") ?: "", info.text("GroupName") ?: "", info.text("State") ?: "", info.strings("Participants"))
         pm.group = this
         pm.setSpeed(1f)

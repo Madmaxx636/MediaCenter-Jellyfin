@@ -346,6 +346,8 @@ class JellyfinRepository(
                 put("DeviceProfile", deviceProfile(settings, bitrate, maxHeight))
             }
         )
+        // The version chosen for it has gone from the server: whichever it has, then.
+        if (info.mediaSources.isEmpty() && mediaSourceId != null) return resolveStream(item, mode, null)
         val source = info.mediaSources.let { list -> list.firstOrNull { it.id == mediaSourceId } ?: list.firstOrNull() } ?: error(info.errorCode ?: "No playable media")
         // What the file holds, so a conversion's reasons can be understood from the log.
         dev.mediacenter.jf.AppLog.i(
