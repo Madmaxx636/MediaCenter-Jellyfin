@@ -43,6 +43,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.mediacenter.jf.LocalAppState
 import dev.mediacenter.jf.data.BaseItem
@@ -226,8 +229,12 @@ internal fun MiniGuide(np: NowPlaying, pm: PlaybackManager, modifier: Modifier, 
     val fmt = android.text.format.DateFormat.getTimeFormat(context)
     fun span(p: BaseItem?) = p?.start?.let { s -> p.end?.let { e -> "${fmt.format(Date.from(s))} – ${fmt.format(Date.from(e))}" } }
 
+    val spoken = listOfNotNull(
+        channel.channelNumber, channel.name, dev.mediacenter.jf.data.tr(if (slot == 0) "now" else "next"),
+        if (slot == 0) onNow?.name ?: dev.mediacenter.jf.data.tr("No listing") else next?.name, span(if (slot == 0) onNow else next),
+    ).joinToString(", ")
     Box(
-        modifier.fillMaxWidth().focusRequester(focus).focusable()
+        modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = spoken; liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.focusRequester(focus).focusable()
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 touched = System.nanoTime()

@@ -65,13 +65,18 @@ object Lang {
         }.sortedByDescending { it.sure.length })
     }
 
+    private val names = LruCache<String, Boolean>(500)
+
+    /** A title from the server written in small letters, which could pass for one of the app's phrases ("about time"): never translated. */
+    fun name(title: String): String { if (on) names.put(title, true); return title }
+
     /**
      * [text] in the language in use. With [shown] (whatever comes to be drawn, server titles included), a
      * lone capitalised word is left as it is: it's likelier a title than one of the app's phrases.
      */
     fun translate(text: String, shown: Boolean = false): String {
         val table = table ?: return text
-        if (text.isBlank()) return text
+        if (text.isBlank() || names.get(text) != null) return text
         val core = text.trim()
         if (shown && core[0].isUpperCase() && ' ' !in core) return text
         val key = if (shown) core else "\u0001$core"

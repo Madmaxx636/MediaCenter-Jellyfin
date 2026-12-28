@@ -292,7 +292,7 @@ internal fun Tile(repo: MediaRepository, item: BaseItem, shape: TileShape, focus
             ),
             contentAlignment = Alignment.Center,
         ) {
-            WText(item.name?.lowercase() ?: "", WmcType.Label, Modifier.padding(8.dp), maxLines = 2, align = TextAlign.Center)
+            WText(dev.mediacenter.jf.data.Lang.name(item.name?.lowercase() ?: ""), WmcType.Label, Modifier.padding(8.dp), maxLines = 2, align = TextAlign.Center)
         }
         TileShape.Wide -> Box(Modifier.fillMaxSize()) {
             val glyph = when {

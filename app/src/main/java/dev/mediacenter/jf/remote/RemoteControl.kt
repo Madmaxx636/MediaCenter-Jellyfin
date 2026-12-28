@@ -117,7 +117,7 @@ class RemoteControl(private val app: AppState) {
                         val queue = if (command == "PlayShuffle") items.shuffled() else items
                         // The place to start is a number in the list sent, which may have held things left out here.
                         val index = ids.getOrNull(body.int("StartIndex") ?: 0)?.let { id -> queue.indexOfFirst { it.id == id } }?.takeIf { it >= 0 && command == "PlayNow" } ?: 0
-                        body.text("MediaSourceId")?.let { source -> if (source != queue[index].id) app.settings.setVersion(queue[index].id, source) }
+                        body.text("MediaSourceId")?.let { source -> if (source != (app.settings.version(queue[index].id) ?: queue[index].id)) app.settings.setVersion(queue[index].id, source) }
                         pm.play(queue, index, startTicks = body.long("StartPositionTicks") ?: 0L)
                     }
                 }

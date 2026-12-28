@@ -31,7 +31,8 @@
 - **Program reminders:** choose "remind me" on a program in the guide, and a pop-up offers to switch
   to it when it's about to start. Media Center has to be open.
 - **Spanish, French and German:** the app follows the TV's language, or pick one in settings › general.
-- **Screen readers:** TalkBack now reads the start menu, guide, settings and player buttons.
+- **Screen readers:** TalkBack now reads the start menu, both guides, settings, pictures and player
+  buttons.
 
 ## 1.4.1
 

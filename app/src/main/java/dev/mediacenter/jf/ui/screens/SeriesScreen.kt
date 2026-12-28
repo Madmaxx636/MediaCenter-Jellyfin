@@ -86,7 +86,7 @@ fun SeriesScreen(dest: SeriesDest) {
     }
 
     Box(Modifier.fillMaxSize()) {
-    WText(series?.name?.lowercase() ?: "", WmcType.PageTitle, Modifier.align(Alignment.TopEnd).padding(top = 22.dp, end = ScreenPadH).fillMaxWidth(0.7f), align = androidx.compose.ui.text.style.TextAlign.End)
+    WText(dev.mediacenter.jf.data.Lang.name(series?.name?.lowercase() ?: ""), WmcType.PageTitle, Modifier.align(Alignment.TopEnd).padding(top = 22.dp, end = ScreenPadH).fillMaxWidth(0.7f), align = androidx.compose.ui.text.style.TextAlign.End)
     Column(Modifier.fillMaxSize()) {
         TopChrome()
         // Browsing the seasons: the remote stays on them while each season's episodes come in below.

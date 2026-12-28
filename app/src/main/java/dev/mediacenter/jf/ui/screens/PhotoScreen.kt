@@ -39,6 +39,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.mediacenter.jf.LocalAppState
 import dev.mediacenter.jf.data.ImageKind
@@ -83,10 +86,13 @@ fun PhotoScreen(dest: PhotoDest) {
         controlsVisible = false
     }
 
+    val shownNow = photos.getOrNull(dest.index)
+    val spoken = listOfNotNull(shownNow?.name, dev.mediacenter.jf.data.tr("${dest.index + 1} of ${photos.size}")).joinToString(", ")
     Box(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .semantics(mergeDescendants = true) { contentDescription = spoken; liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }
             .focusRequester(focus)
             .focusable()
             .onPreviewKeyEvent { e ->

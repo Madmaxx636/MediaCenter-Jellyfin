@@ -535,7 +535,7 @@ private fun MediaInfoPanel(item: BaseItem, onClose: () -> Unit) {
                 listOfNotNull(
                     listOfNotNull(s.codec?.uppercase(), s.profile).joinToString(" ").ifEmpty { null },
                     if (s.width != null && s.height != null) "${s.width}×${s.height}${if (s.isInterlaced) "i" else "p"}" else null,
-                    (s.averageFrameRate ?: s.realFrameRate)?.let { "%.3f".format(it).trimEnd('0').trimEnd('.') + " fps" },
+                    (s.averageFrameRate ?: s.realFrameRate)?.let { "%.3f".format(it).trimEnd('0').trimEnd('.', ',') + " fps" },
                     s.bitDepth?.let { "$it-bit" },
                     (s.videoRangeType ?: s.videoRange)?.takeIf { it != "SDR" && it != "Unknown" },
                     s.aspectRatio,
@@ -547,7 +547,7 @@ private fun MediaInfoPanel(item: BaseItem, onClose: () -> Unit) {
             add("audio" to a.map { s ->
                 listOfNotNull(
                     lang(s), s.codec?.uppercase(), s.channelLayout ?: s.channels?.let { "$it ch" },
-                    s.sampleRate?.let { "%.1f kHz".format(it / 1000.0).replace(".0 ", " ") }, rate(s.bitRate),
+                    s.sampleRate?.let { "%.1f kHz".format(it / 1000.0).replace(Regex("[.,]0 "), " ") }, rate(s.bitRate),
                     "default".takeIf { s.isDefault },
                 ).joinToString(sep)
             })

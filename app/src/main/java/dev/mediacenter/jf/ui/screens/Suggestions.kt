@@ -19,7 +19,7 @@ suspend fun watchedShows(repo: MediaRepository): List<BaseItem> =
 fun suggestionsFor(view: BaseItem, watched: List<BaseItem>) = LibraryDest(
     "because you watched", view,
     watched.map { title ->
-        Pivot((title.name ?: "").lowercase()) { repo ->
+        Pivot(dev.mediacenter.jf.data.Lang.name((title.name ?: "").lowercase())) { repo ->
             val like = repo.similar(title.id).filter { it.id != title.id }.distinctBy { it.id }
             // Everything like it seen already: better those than an empty page.
             like.filter { it.userData?.played != true }.ifEmpty { like }

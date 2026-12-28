@@ -65,11 +65,15 @@ fun ReminderHost() {
         }
     }
     val reminder = due ?: return
-    if (app.locked) return
+    // Someone else has signed in since it came up: it isn't theirs.
+    if (app.locked || app.repository == null || app.viewerKey() != reminder.serverId to reminder.userId) {
+        LaunchedEffect(reminder) { if (!app.locked) due = null }
+        return
+    }
     val watch = remember(reminder) { FocusRequester() }
     // It can come up just as someone presses OK for something else: the first moment's presses don't count.
     var armed by remember(reminder) { mutableStateOf(false) }
-    var minutes by remember(reminder) { mutableStateOf(0L) }
+    var minutes by remember(reminder) { androidx.compose.runtime.mutableLongStateOf(0L) }
     LaunchedEffect(reminder) {
         app.sounds.select()
         watch.focusWhenReady()
