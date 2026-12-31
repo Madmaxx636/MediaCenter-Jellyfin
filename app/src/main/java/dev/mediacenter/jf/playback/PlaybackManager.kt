@@ -526,7 +526,7 @@ class PlaybackManager(
         val extractors = androidx.media3.extractor.DefaultExtractorsFactory().let { base ->
             if (ass == null) base else base.withAssMkvSupport(io.github.peerless2012.ass.media.parser.AssSubtitleParserFactory(ass), ass)
         }
-        val sources = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(data, extractors).apply {
+        val sources = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(data, AviFirst(extractors)).apply {
             if (ass != null) setSubtitleParserFactory(io.github.peerless2012.ass.media.parser.AssSubtitleParserFactory(ass))
         }
         // The ASS layer follows the same subtitle sync as the rest.
@@ -604,6 +604,7 @@ class PlaybackManager(
                 }
                 if (formats.isNotEmpty()) dev.mediacenter.jf.AppLog.i("Player", "Selected tracks: ${formats.joinToString(" | ")}")
                 readBookChapters(tracks)
+                if (pictureMissing(tracks)) return
                 val text = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
                 if (text.isNotEmpty()) dev.mediacenter.jf.AppLog.i(
                     "Player",
@@ -680,6 +681,25 @@ class PlaybackManager(
         _nowPlaying.value = NowPlaying(queue, index)
         if (queue[index].isChannel) onChannelChanged?.invoke(queue[index])
         load(index, startTicks ?: if (resume) queue[index].resumeTicks else 0L)
+    }
+
+    /**
+     * A video the player found no picture in, or one nothing here can show: the server converts it instead.
+     * Without this it would carry on as sound over a black screen, with no error.
+     */
+    private fun pictureMissing(tracks: Tracks): Boolean {
+        val np = _nowPlaying.value ?: return false
+        if (tracks.groups.isEmpty() || loadJob?.isActive == true || !np.isVideo || np.isLive || np.stream?.videoLabel == null) return false
+        if (tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true)) return false
+        val found = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }.map { it.getTrackFormat(0).sampleMimeType }
+        dev.mediacenter.jf.AppLog.w("Player", if (found.isEmpty()) "No picture found in the file" else "Nothing here can show the picture ($found)")
+        return recover(np, ErrorSide.Picture)
+    }
+
+    /** Whether a video has "finished" long before its length: a file read wrongly or cut off, not one watched to the end. */
+    private fun endedEarly(np: NowPlaying): Boolean {
+        val length = (np.item.runTimeTicks ?: 0L) / BaseItem.TicksPerMs
+        return np.isVideo && !np.isLive && repository()?.isDemo == false && length > 60_000 && player.currentPosition < length / 2
     }
 
     /** An audiobook in MP3 often has its chapters inside the file, which the server doesn't list: read as it opens. */
@@ -1244,6 +1264,15 @@ class PlaybackManager(
         val np = _nowPlaying.value ?: return
         // Something else is already being opened: this is only the last of what played before it.
         if (loadJob?.isActive == true) return
+        if (endedEarly(np)) {
+            // Not on to the next one: that would run through a whole season in seconds.
+            dev.mediacenter.jf.AppLog.w("Player", "\"${np.item.name}\" ended at ${player.currentPosition} ms, long before its end")
+            if (recover(np, ErrorSide.Picture)) return
+            reportStopped()
+            player.stop()
+            _error.value = "This item can't be played."
+            return
+        }
         reportStopped()
         when {
             settings.sleepTimer.value == -1 -> stop()

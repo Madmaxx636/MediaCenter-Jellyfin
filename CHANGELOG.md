@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.7
+
+**Fixed**
+- **Some AVI files** (older DivX and Xvid films and shows) played sound without a picture, or ended within a second, so
+  the app ran through several episodes and asked whether anyone was still watching. The player had taken the file for
+  an MP3; it now reads them as video.
+- **A video with no picture**, or one that ends long before it should, is now converted by the server instead of
+  playing on as sound or skipping to the next one. If that doesn't work either, the app says so.
+
 ## 1.5.6
 
 **Fixed**
