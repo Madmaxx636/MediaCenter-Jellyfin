@@ -229,9 +229,12 @@ class PlaybackManager(
         p.release()
     }
 
-    fun pauseIfActive() {
-        if (hasPlayer) player.pause()
-    }
+    /** The app has left the screen: nothing starts playing until it's back, even if it was being opened at the time. */
+    var away = false
+        set(value) {
+            field = value
+            if (value && hasPlayer) player.pause()
+        }
 
     private val _nowPlaying = MutableStateFlow<NowPlaying?>(null)
     val nowPlaying = _nowPlaying.asStateFlow()
@@ -323,9 +326,9 @@ class PlaybackManager(
     private var songGain = 0f
     private var booster: android.media.audiofx.LoudnessEnhancer? = null
 
-    fun setMuted(on: Boolean) { _muted.value = on; applyVolume(); report { r, rep -> r.reportProgress(rep) } }
+    fun setMuted(on: Boolean) { _muted.value = on; applyVolume(); reportProgress() }
 
-    fun setVolume(level: Float) { _volume.value = level.coerceIn(0f, 1f); _muted.value = false; applyVolume(); report { r, rep -> r.reportProgress(rep) } }
+    fun setVolume(level: Float) { _volume.value = level.coerceIn(0f, 1f); _muted.value = false; applyVolume(); reportProgress() }
 
     /** A loud song is turned down in the player; a quiet one is turned up by Android's loudness effect, which guards against clipping. */
     private fun applyVolume() {
@@ -652,7 +655,13 @@ class PlaybackManager(
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                report { repo, r -> repo.reportProgress(r) }
+                val stream = _nowPlaying.value?.stream
+                if (isPlaying && stream != null && stream === stopReported && loadJob?.isActive != true) {
+                    // Played on after it had ended (wound back from the credits): to the server, it's started again.
+                    stopReported = null
+                    report { repo, r -> repo.reportStart(r) }
+                    startProgressLoop()
+                } else reportProgress()
                 livePlayingSince = if (isPlaying) SystemClock.elapsedRealtime() else 0L
             }
 
@@ -676,6 +685,8 @@ class PlaybackManager(
         group?.stopped()
         reportStopped()
         endStillWatching()
+        upNextJob?.cancel()
+        _upNext.value = null
         unattended = 0
         _error.value = null
         _nowPlaying.value = NowPlaying(queue, index)
@@ -693,13 +704,16 @@ class PlaybackManager(
         if (tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true)) return false
         val found = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }.map { it.getTrackFormat(0).sampleMimeType }
         dev.mediacenter.jf.AppLog.w("Player", if (found.isEmpty()) "No picture found in the file" else "Nothing here can show the picture ($found)")
-        return recover(np, ErrorSide.Picture)
+        return recover(np, ErrorSide.Picture, from = maxOf(startedAt, player.currentPosition))
     }
 
     /** Whether a video has "finished" long before its length: a file read wrongly or cut off, not one watched to the end. */
     private fun endedEarly(np: NowPlaying): Boolean {
         val length = (np.item.runTimeTicks ?: 0L) / BaseItem.TicksPerMs
-        return np.isVideo && !np.isLive && repository()?.isDemo == false && length > 60_000 && player.currentPosition < length / 2
+        val position = player.currentPosition
+        // One that has played for a while is simply shorter than the server thinks.
+        return np.isVideo && !np.isLive && repository()?.isDemo == false && length > 60_000 && position < length / 2 &&
+            position - startedAt < 60_000
     }
 
     /** An audiobook in MP3 often has its chapters inside the file, which the server doesn't list: read as it opens. */
@@ -731,9 +745,10 @@ class PlaybackManager(
     /** The next chapter when the video has them (as Media Center's skip did on a DVD), else the next in the queue. */
     fun next() {
         val np = _nowPlaying.value ?: return
+        if (np.isLive) return channel(1)
         val position = player.currentPosition
-        _chapters.value.firstOrNull { it.startMs > position + 1_000 }?.let { return seek(it.startMs) }
-        skipTo(np.index + 1)
+        if (standing(np) == np.index) _chapters.value.firstOrNull { it.startMs > position + 1_000 }?.let { return seek(it.startMs) }
+        skipTo(standing(np) + 1)
     }
 
     // --- Queue (Media Center's "Now Playing + Queue") ------------------------------
@@ -802,9 +817,16 @@ class PlaybackManager(
     fun channel(delta: Int) {
         val np = _nowPlaying.value ?: return
         if (!np.isLive || np.queue.size < 2) return
-        val target = ((np.index + delta) % np.queue.size + np.queue.size) % np.queue.size
-        skipTo(target)
-        onChannelChanged?.invoke(np.queue[target])
+        val target = ((standing(np) + delta) % np.queue.size + np.queue.size) % np.queue.size
+        tuneTo(target)
+    }
+
+    /** Tunes in to the channel at [index] in the list. */
+    fun tuneTo(index: Int) {
+        val np = _nowPlaying.value ?: return
+        if (!np.isLive || index !in np.queue.indices) return
+        skipTo(index)
+        onChannelChanged?.invoke(np.queue[index])
     }
 
     /** Lets the app remember the last channel watched. */
@@ -813,6 +835,8 @@ class PlaybackManager(
     fun previous() {
         val np = _nowPlaying.value ?: return
         if (np.isLive) return channel(-1)
+        // Still opening the one skipped to: straight back to the one before it.
+        if (standing(np) != np.index) return skipTo((standing(np) - 1).coerceAtLeast(0))
         // By chapter: back to this chapter's start, or, near its start, to the one before.
         val chapters = _chapters.value
         if (chapters.isNotEmpty()) {
@@ -968,6 +992,7 @@ class PlaybackManager(
             if (subtitleCount(now) > before) {
                 _nowPlaying.update { it?.copy(queue = it.queue.toMutableList().also { q -> q[it.index] = now }) }
                 pendingTextLanguage = language
+                picked.remove(C.TRACK_TYPE_TEXT)
                 // Where it is in the queue now, which may have changed while the server looked.
                 load(_nowPlaying.value?.index ?: return false, player.currentPosition * BaseItem.TicksPerMs, lastMode, fallback = true)
                 return true
@@ -989,7 +1014,7 @@ class PlaybackManager(
                 .setOverrideForType(TrackSelectionOverride(option.group.mediaTrackGroup, option.trackIndex))
         }
         player.trackSelectionParameters = builder.build()
-        if (remember) rememberForShow(type, option)
+        if (remember) { picked[type] = option; rememberForShow(type, option) }
     }
 
     /** Picks a soundtrack or subtitle by the server's number for it (-1: no subtitles), as other apps' remotes ask. */
@@ -1001,7 +1026,10 @@ class PlaybackManager(
             val source = runCatching { repository()?.item(np.item.id) }.getOrNull()?.let { full -> full.mediaSources.firstOrNull { it.id == np.stream?.mediaSourceId } ?: full.mediaSources.firstOrNull() } ?: return@launch
             // The player lists what's in the file in the server's order, then the separate subtitle files.
             val streams = source.mediaStreams.filter { it.type == if (type == C.TRACK_TYPE_AUDIO) "Audio" else "Subtitle" }.sortedBy { it.isExternal }
-            tracks(type).filter { it.group != null }.getOrNull(streams.indexOfFirst { it.index == index })?.let { selectTrack(type, it) }
+            // Counted with the ones this TV can't play, which the menu leaves out.
+            val all = player.currentTracks.groups.filter { it.type == type }.flatMap { g -> (0 until g.length).map { g to it } }
+            val (group, track) = all.getOrNull(streams.indexOfFirst { it.index == index }) ?: return@launch
+            if (group.isTrackSupported(track)) selectTrack(type, TrackOption("", group, track, false))
         }
     }
 
@@ -1098,9 +1126,9 @@ class PlaybackManager(
      * Errors that don't say where they came from are treated as possibly the sound's, short of
      * giving up surround for them. Returns false when there's nothing left to try.
      */
-    private fun recover(current: NowPlaying, side: ErrorSide): Boolean {
+    private fun recover(current: NowPlaying, side: ErrorSide, from: Long = player.currentPosition): Boolean {
         val stream = current.stream ?: return false
-        val position = player.currentPosition * BaseItem.TicksPerMs
+        val position = from * BaseItem.TicksPerMs
         val server = repository()?.isDemo == false
         val local = !stream.isTranscode
         val next = when {
@@ -1151,6 +1179,37 @@ class PlaybackManager(
         else -> "encoding $encoding"
     }
 
+    /** The place in the queue being opened while [loadJob] runs, and where in it playback was to start (ms). */
+    private var loadingIndex = 0
+    private var startedAt = 0L
+
+    /** Where skipping counts from: what's being opened, if something is, so quick presses add up. */
+    private fun standing(np: NowPlaying) = if (loadJob?.isActive == true && loadingIndex in np.queue.indices) loadingIndex else np.index
+
+    /** The soundtrack and subtitles the viewer has picked in what's playing, kept if it has to be opened again. */
+    private val picked = mutableMapOf<Int, TrackOption>()
+
+    /** The soundtrack language to ask for when the server converts (it sends only one): picked, kept for the show, or from settings. */
+    private fun wantedAudioLanguage(item: BaseItem): String? =
+        picked[C.TRACK_TYPE_AUDIO]?.let { it.group?.getTrackFormat(it.trackIndex)?.language }
+            ?: item.seriesId?.takeIf { item.type == "Episode" && settings.rememberTracks.value }?.let { showTracks(it)["audio"] }
+            ?: settings.audioLanguage.value.ifEmpty { null }
+
+    /** Puts back what was picked: the very track where it's the same file, else one in its language. */
+    private fun applyPicked() {
+        if (picked.isEmpty()) return
+        val b = player.trackSelectionParameters.buildUpon()
+        picked.forEach { (type, option) ->
+            val group = option.group
+            b.setTrackTypeDisabled(type, group == null)
+            if (group == null) return@forEach
+            b.setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex))
+            val language = group.getTrackFormat(option.trackIndex).language ?: return@forEach
+            if (type == C.TRACK_TYPE_AUDIO) b.setPreferredAudioLanguage(language) else b.setPreferredTextLanguage(language)
+        }
+        player.trackSelectionParameters = b.build()
+    }
+
     private fun load(index: Int, startTicks: Long, mode: StreamMode = StreamMode.Direct, fallback: Boolean = false) {
         val np = _nowPlaying.value ?: return
         val item = np.queue[index]
@@ -1163,8 +1222,13 @@ class PlaybackManager(
             stallRetried = false
             liveRetunes = 0
         }
+        // A conversion left for another: the server stops the old one now, not when it notices nobody's watching.
+        if (fallback && np.stream?.isTranscode == true) reportStopped()
+        if (!fallback) picked.clear()
         outputEncoding = C.ENCODING_INVALID
         lastMode = mode
+        loadingIndex = index
+        startedAt = startTicks / BaseItem.TicksPerMs
         _error.value = null
         loadJob?.cancel()
         loadJob = scope.launch {
@@ -1182,7 +1246,7 @@ class PlaybackManager(
                 val gain = if (item.type == "Audio" && settings.evenVolume.value && !repo.isDemo) {
                     async { item.normalizationGain ?: runCatching { repo.item(item.id) }.getOrNull()?.normalizationGain ?: 0f }
                 } else null
-                val stream = repo.resolveStream(item, mode, settings.version(item.id))
+                val stream = repo.resolveStream(item, mode, settings.version(item.id), wantedAudioLanguage(item))
                 val level = gain?.await() ?: 0f
                 // A soundtrack this TV couldn't play as it is before starts straight in the sound that worked.
                 val known = stream.audioKey?.let { soundFallbacks[it] }
@@ -1194,6 +1258,8 @@ class PlaybackManager(
                     dev.mediacenter.jf.AppLog.i("Player", "Using plain sound: high-resolution sound stood still on this output before")
                     plainAudio = true
                 }
+                // Paused when it had to be opened again (a dropped connection, another way of playing it): it stays paused.
+                val paused = fallback && activePlayer?.playWhenReady == false
                 ensurePlayerSetup()
                 dev.mediacenter.jf.AppLog.i(
                     "Player",
@@ -1224,32 +1290,41 @@ class PlaybackManager(
                             .build()
                     )
                     .build()
-                _nowPlaying.update { it?.copy(index = index, stream = stream) }
+                _nowPlaying.update {
+                    // Where it is in the queue now, which may have been changed while it was being opened.
+                    val at = if (it?.queue?.getOrNull(index)?.id == item.id) index else it?.queue?.indexOfFirst { q -> q.id == item.id } ?: -1
+                    if (at < 0) it?.copy(index = index.coerceAtMost(it.queue.lastIndex), stream = stream) else it?.copy(index = at, stream = stream)
+                }
                 // The TV switches to the film's frame rate before it starts (not for live TV: every channel change would blank it).
                 _frameRate.value = stream.frameRate.takeIf { settings.matchFrameRate.value && item.isVideo && !item.isChannel }
-                _subtitleDelay.value = 0L
+                // Opened again part way through: the speed and subtitle sync set for it stay.
+                if (!fallback) _subtitleDelay.value = 0L
                 // Everything starts at normal speed but audiobooks, which keep the listener's own.
-                val pace = if (item.type == "AudioBook") settings.bookSpeed else 1f
+                val pace = if (fallback) _speed.value else if (item.type == "AudioBook") settings.bookSpeed else 1f
                 // Always told to the player: it may have been built afresh, at normal speed, since the last book.
                 _speed.value = pace
                 player.setPlaybackSpeed(pace)
                 songGain = level
                 applyVolume()
                 applyTrackPreferences()
+                applyPicked()
                 // Live TV starts at the live edge; anything else where it left off.
                 if (item.isChannel) player.setMediaItem(mediaItem) else player.setMediaItem(mediaItem, startTicks / BaseItem.TicksPerMs)
                 // Together: ready, but still, until the group plays.
                 val together = togetherWith
                 if (together != null) { player.pause(); together.loading() }
                 player.prepare()
-                if (together == null) player.play()
+                if (together == null) { if (paused || away) player.pause() else player.play() }
                 report { r, rep -> r.reportStart(rep) }
                 startProgressLoop()
-                prepareExtras(repo, item, stream)
+                prepareExtras(repo, item, stream, again = fallback)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
                 dev.mediacenter.jf.AppLog.e("Player", "Couldn't start \"${item.name}\"", e)
+                // Live TV being tuned in again: the server can need a few tries to get its tuner back.
+                val live = _nowPlaying.value
+                if (item.isChannel && fallback && liveRetunes > 0 && live?.item?.id == item.id && retuneLive(live, "couldn't tune in: ${e.message}")) return@launch
                 // What was playing before mustn't carry on behind the message.
                 reportStopped()
                 if (hasPlayer) player.stop()
@@ -1267,7 +1342,8 @@ class PlaybackManager(
         if (endedEarly(np)) {
             // Not on to the next one: that would run through a whole season in seconds.
             dev.mediacenter.jf.AppLog.w("Player", "\"${np.item.name}\" ended at ${player.currentPosition} ms, long before its end")
-            if (recover(np, ErrorSide.Picture)) return
+            // From where it was meant to start: the place it "ended" at is only the length it was taken to have.
+            if (recover(np, ErrorSide.Picture, from = maxOf(startedAt, player.currentPosition))) return
             reportStopped()
             player.stop()
             _error.value = "This item can't be played."
@@ -1298,15 +1374,19 @@ class PlaybackManager(
 
     // --- Segments, up next, sleep timer, trickplay -------------------------------
 
-    private fun prepareExtras(repo: MediaRepository, item: BaseItem, stream: Stream) {
+    /** [again]: the same item, opened again part way through; what's been skipped or put away in it stays so. */
+    private fun prepareExtras(repo: MediaRepository, item: BaseItem, stream: Stream, again: Boolean) {
         segments = emptyList()
-        autoSkipped.clear()
-        dismissedSegments.clear()
+        if (!again) {
+            autoSkipped.clear()
+            dismissedSegments.clear()
+        }
         _segment.value = null
         _trickplay.value?.release()
         _trickplay.value = null
+        val hidden = again && upNextHidden
         cancelUpNext(stopIfEnded = false)
-        upNextHidden = false
+        upNextHidden = hidden
         _chapters.value = emptyList()
         if (item.isVideo && !item.isChannel) {
             scope.launch {
@@ -1341,6 +1421,7 @@ class PlaybackManager(
                 val frames = TrickplayFrames(info, scope, dir) { sheet -> repo.trickplaySheet(info, sheet) }
                 // The sheet around where playback starts, so the first scrub has its previews ready.
                 frames.prefetch(player.currentPosition)
+                _trickplay.value?.release()
                 _trickplay.value = frames
             }
         }
@@ -1349,10 +1430,12 @@ class PlaybackManager(
         monitorJob = scope.launch {
             while (isActive) {
                 delay(400)
+                checkSleep()
+                // Something else is being opened: what's still playing meanwhile has had its cards and skips.
+                if (loadJob?.isActive == true) continue
                 checkSoundStalled()
                 checkSegments()
                 checkUpNextEarly()
-                checkSleep()
                 checkLive()
             }
         }
@@ -1480,7 +1563,8 @@ class PlaybackManager(
         }
     }
 
-    private fun canUpNext(np: NowPlaying) = np.item.type == "Episode" && np.hasNext && settings.autoplayNext.value && group == null
+    private fun canUpNext(np: NowPlaying) = np.item.type == "Episode" && np.hasNext && settings.autoplayNext.value && group == null &&
+        settings.sleepTimer.value != -1 // "After this item": it stops there.
 
     private fun beginUpNext() {
         val np = _nowPlaying.value ?: return
@@ -1582,11 +1666,11 @@ class PlaybackManager(
                 delay(10_000)
                 val np = _nowPlaying.value
                 when {
-                    player.isPlaying -> report { r, rep -> r.reportProgress(rep) }
+                    player.isPlaying -> reportProgress()
                     // Paused or buffering: still tell the server the session's alive, or it may end a
                     // conversion or close a live channel that's only waiting for its next piece.
                     np?.stream?.isTranscode == true || np?.isLive == true -> {
-                        report { r, rep -> r.reportProgress(rep) }
+                        reportProgress()
                         np.stream?.playSessionId?.let { id -> repository()?.let { repo -> scope.launch { runCatching { repo.ping(id) } } } }
                     }
                 }
@@ -1603,6 +1687,12 @@ class PlaybackManager(
         if (stream != null && stream === stopReported) return
         stopReported = stream
         report { r, rep -> r.reportStop(rep) }
+    }
+
+    /** Not once it's been told of the stop: it would take the item for playing again, with nothing to end it. */
+    private fun reportProgress() {
+        val stream = _nowPlaying.value?.stream ?: return
+        if (stream !== stopReported) report { r, rep -> r.reportProgress(rep) }
     }
 
     private fun report(block: suspend (MediaRepository, PlaybackReport) -> Unit) {

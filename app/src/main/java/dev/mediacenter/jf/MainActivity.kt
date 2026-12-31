@@ -223,9 +223,11 @@ class MainActivity : ComponentActivity() {
                 displays.unregisterDisplayListener(listener)
             }
             // Carry on only with the same video, still held by the switch (not played or stopped meanwhile), and the app in front.
-            if (state.playback.nowPlaying.value?.item?.id == itemId && !player.playWhenReady &&
+            // (The player itself may have been built afresh, if the sound had to be set up another way.)
+            val now = state.playback.player
+            if (state.playback.nowPlaying.value?.item?.id == itemId && !now.playWhenReady &&
                 lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
-            ) player.playWhenReady = true
+            ) now.playWhenReady = true
         }
     }
 
@@ -233,6 +235,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         getSystemService(android.hardware.display.DisplayManager::class.java).registerDisplayListener(rateListener, null)
         rateListener.onDisplayChanged(0)
+        state.playback.away = false
         state.onBack()
         state.remote.foreground = true
         state.remote.pressKey = { code -> dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code)); dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code)) }
@@ -248,7 +251,7 @@ class MainActivity : ComponentActivity() {
         // (nor resume there when a refresh-rate switch that was under way finishes).
         if (!isChangingConfigurations) {
             holdJob?.cancel()
-            state.playback.pauseIfActive()
+            state.playback.away = true
             state.themeMusic.stop()
             // Once the server has heard where playback stopped.
             state.refreshHomeRow(afterMs = 2_000)

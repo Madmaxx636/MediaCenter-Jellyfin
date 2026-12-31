@@ -304,7 +304,7 @@ class JellyfinRepository(
 
     override suspend fun speedTest(bytes: Int): Long = api.bitrateTest(session, bytes)
 
-    override suspend fun resolveStream(item: BaseItem, mode: StreamMode, mediaSourceId: String?): Stream {
+    override suspend fun resolveStream(item: BaseItem, mode: StreamMode, mediaSourceId: String?, audioLanguage: String?): Stream {
         val allowDirect = settings.directPlay.value
         val transcodeOnly = mode != StreamMode.Direct || !allowDirect
         val live = item.isChannel
@@ -330,11 +330,12 @@ class JellyfinRepository(
                 (if (autoHeight) "full size, conversions at ${AutoTune.heightLabel(AutoTune.autoMaxHeight())}" else AutoTune.heightLabel(maxHeight)) +
                 ", audio ${if (stereoOutput(settings)) "stereo" else "surround"}",
         )
-        val info = api.post<PlaybackInfo>(
+        suspend fun ask(version: String?, soundtrack: Int?) = api.post<PlaybackInfo>(
             session, "/Items/${item.id}/PlaybackInfo", user,
             buildJsonObject {
                 put("UserId", session.userId)
-                mediaSourceId?.let { put("MediaSourceId", it) }
+                version?.let { put("MediaSourceId", it) }
+                soundtrack?.let { put("AudioStreamIndex", it) }
                 put("MaxStreamingBitrate", bitrate)
                 put("EnableDirectPlay", !transcodeOnly)
                 put("EnableDirectStream", !transcodeOnly)
@@ -346,9 +347,24 @@ class JellyfinRepository(
                 put("DeviceProfile", deviceProfile(settings, bitrate, maxHeight))
             }
         )
+        var info = ask(mediaSourceId, null)
         // The version chosen for it has gone from the server: whichever it has, then.
-        if (info.mediaSources.isEmpty() && mediaSourceId != null) return resolveStream(item, mode, null)
-        val source = info.mediaSources.let { list -> list.firstOrNull { it.id == mediaSourceId } ?: list.firstOrNull() } ?: error(info.errorCode ?: "No playable media")
+        if (info.mediaSources.isEmpty() && mediaSourceId != null) return resolveStream(item, mode, null, audioLanguage)
+        var source = info.mediaSources.let { list -> list.firstOrNull { it.id == mediaSourceId } ?: list.firstOrNull() } ?: error(info.errorCode ?: "No playable media")
+        // A conversion carries one soundtrack, the server's choice unless told: ask again for the one in the viewer's
+        // language. (Not live TV, where asking again would open the channel twice.)
+        var soundtrack: Int? = null
+        if (audioLanguage != null && !live && !item.isAudio && (transcodeOnly || !(source.supportsDirectPlay || source.supportsDirectStream))) {
+            fun language(s: MediaStream?) = s?.language?.let(androidx.media3.common.util.Util::normalizeLanguageCode)
+            val wanted = androidx.media3.common.util.Util.normalizeLanguageCode(audioLanguage)
+            val audio = source.mediaStreams.filter { it.type == "Audio" }
+            val chosen = audio.firstOrNull { it.index == source.defaultAudioStreamIndex } ?: audio.firstOrNull { it.isDefault } ?: audio.firstOrNull()
+            val better = audio.firstOrNull { language(it) == wanted && it.index != null }?.takeIf { language(chosen) != wanted }
+            if (better != null) {
+                val again = ask(source.id, better.index)
+                again.mediaSources.firstOrNull { it.id == source.id }?.let { info = again; source = it; soundtrack = better.index }
+            }
+        }
         // What the file holds, so a conversion's reasons can be understood from the log.
         dev.mediacenter.jf.AppLog.i(
             "Player",
@@ -366,7 +382,8 @@ class JellyfinRepository(
             base + source.transcodingUrl + (if (autoHeight && !item.isAudio) screenLimit(source.transcodingUrl) else "") +
                 sampleRateLimit(source, source.transcodingUrl)
         }
-        val mainAudio = source.mediaStreams.filter { it.type == "Audio" }.let { a -> a.firstOrNull { it.isDefault } ?: a.firstOrNull() }
+        val mainAudio = source.mediaStreams.filter { it.type == "Audio" }
+            .let { a -> a.firstOrNull { soundtrack != null && it.index == soundtrack } ?: a.firstOrNull { it.isDefault } ?: a.firstOrNull() }
         // Text subtitles the server hands over separately (so a conversion never burns them in).
         // Only for subtitle files beside the video: one inside the file would have to be extracted by the
         // server first (reading the whole film), and the player waits for a separate subtitle before starting.

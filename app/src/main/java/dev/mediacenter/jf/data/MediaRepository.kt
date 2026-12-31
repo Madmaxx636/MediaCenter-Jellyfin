@@ -140,7 +140,7 @@ interface MediaRepository {
     fun imageUrl(itemId: String, kind: ImageKind, tag: String?, maxHeight: Int): String?
 
     /** How to play [item]; [mediaSourceId] picks one of its versions (null for the server's first). */
-    suspend fun resolveStream(item: BaseItem, mode: StreamMode = StreamMode.Direct, mediaSourceId: String? = null): Stream
+    suspend fun resolveStream(item: BaseItem, mode: StreamMode = StreamMode.Direct, mediaSourceId: String? = null, audioLanguage: String? = null): Stream
     suspend fun reportStart(report: PlaybackReport)
     suspend fun reportProgress(report: PlaybackReport)
     suspend fun reportStop(report: PlaybackReport)

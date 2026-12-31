@@ -424,7 +424,7 @@ class DemoRepository(
 
     override fun imageUrl(itemId: String, kind: ImageKind, tag: String?, maxHeight: Int): String? = null
 
-    override suspend fun resolveStream(item: BaseItem, mode: StreamMode, mediaSourceId: String?): Stream {
+    override suspend fun resolveStream(item: BaseItem, mode: StreamMode, mediaSourceId: String?, audioLanguage: String?): Stream {
         val file = sampleVideo?.takeIf { it.exists() }
             ?: error("Demo mode has no media to play. Connect a Jellyfin server from Tasks → settings.")
         return Stream(

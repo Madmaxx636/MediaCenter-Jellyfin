@@ -8,6 +8,23 @@
   an MP3; it now reads them as video.
 - **A video with no picture**, or one that ends long before it should, is now converted by the server instead of
   playing on as sound or skipping to the next one. If that doesn't work either, the app says so.
+- **Sleep timer, "after this item"**: skipping the credits still went on to the next episode, and the "up next" card
+  came up for one that wasn't going to play. It now stops at the end of the episode, as it says.
+- **After a dropped connection**, or when a video has to be opened another way, it carries on as you had it: the same
+  soundtrack and subtitles, speed and subtitle sync, and still paused if it was paused.
+- **Conversions use your soundtrack language.** The server sends only one soundtrack when it converts, and it was
+  always the server's choice.
+- **Pressing next or channel up several times quickly** now moves that many places, not one. The remote's next button
+  also goes round from the last live channel to the first.
+- **Leaving the app while something is opening** no longer starts it playing behind the TV's home screen.
+- **Live TV** keeps trying when the server can't give the channel back straight away, instead of stopping at the first
+  refusal.
+- **The server no longer shows a video as playing** after it has been stopped, and an old conversion is ended as soon
+  as another takes its place.
+- **After an "up next" card or a message closes**, the remote goes straight back to the picture or the controls.
+- **Smaller ones**: the "up next" card and skip button don't flash up again while the next episode opens; night mode
+  is set up again when the number of sound channels changes; choosing a track from another device picks the right one
+  when the file has tracks this TV can't play; a scrub preview cut short while downloading is fetched again.
 
 ## 1.5.6
 

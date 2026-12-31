@@ -252,6 +252,8 @@ data class MediaSource(
     val size: Long? = null,
     val bitrate: Long? = null,
     val mediaStreams: List<MediaStream> = emptyList(),
+    /** The soundtrack the server would send if it had to convert this. */
+    val defaultAudioStreamIndex: Int? = null,
 )
 
 /** How a list of items should be fetched. Mirrors the query parameters of GET /Items. */

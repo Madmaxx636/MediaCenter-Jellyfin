@@ -214,6 +214,13 @@ fun PlayerScreen() {
             playButton.focusWhenReady()
         }
     }
+    // A card or message that had the remote has gone: it goes back to the picture (or the controls), not nowhere.
+    val card = upNext != null || stillWatching != null || error != null
+    var hadCard by remember { mutableStateOf(false) }
+    LaunchedEffect(card) {
+        if (!card && hadCard && trackMenu == null && !panel && !findSubtitles && !miniGuide) (if (osd) playButton else root).focusWhenReady()
+        hadCard = card
+    }
 
     // What Back closes first: the up-next card, a scrub, an error, a menu or panel, the info bar, the controls.
     val backHandled = stillWatching != null || error != null || trackMenu != null || upNext != null || scrubTarget != null || panel || findSubtitles || miniGuide || infoBar ||

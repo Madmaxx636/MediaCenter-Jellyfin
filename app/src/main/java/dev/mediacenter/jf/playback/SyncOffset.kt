@@ -22,11 +22,12 @@ internal class SyncOffset(renderer: Renderer, private val offsetMs: () -> Long) 
 internal class NightMode {
     private var effect: android.media.audiofx.DynamicsProcessing? = null
     private var appliedTo = 0
+    private var appliedChannels = 0
 
     /** Puts night mode on [session] (with [channels] channels) when [on], and takes it off otherwise. */
     fun apply(on: Boolean, session: Int, channels: Int) {
         if (!on || session == 0 || android.os.Build.VERSION.SDK_INT < 28) return release()
-        if (effect != null && appliedTo == session) return
+        if (effect != null && appliedTo == session && appliedChannels == channels) return
         release()
         effect = runCatching {
             val count = channels.coerceIn(1, 8)
@@ -44,6 +45,7 @@ internal class NightMode {
             }
         }.onFailure { dev.mediacenter.jf.AppLog.w("Player", "Night mode isn't available on this TV: ${it.message}") }.getOrNull()
         appliedTo = session
+        appliedChannels = channels
     }
 
     fun release() {

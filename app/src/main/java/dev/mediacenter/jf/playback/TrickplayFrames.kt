@@ -87,7 +87,10 @@ class TrickplayFrames(
                     if (file.length() > 0) return@async file
                     runCatching {
                         dir.mkdirs()
-                        file.writeBytes(fetch(sheet))
+                        // Under another name until it's whole: one cut short would be taken for the sheet from then on.
+                        val part = File(dir, "${file.name}.part")
+                        part.writeBytes(fetch(sheet))
+                        check(part.renameTo(file)) { "couldn't be saved" }
                         file
                     }.onFailure { AppLog.w("Player", "Trickplay sheet $sheet couldn't be fetched: ${it.message}") }.getOrNull()
                 }

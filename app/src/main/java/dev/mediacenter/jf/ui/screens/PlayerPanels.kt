@@ -252,7 +252,7 @@ internal fun MiniGuide(np: NowPlaying, pm: PlaybackManager, modifier: Modifier, 
                         if (slot == 1 && next != null) {
                             onClose(); app.navigator.push(ProgramDest(next.id))
                         } else {
-                            if (browse != np.index) pm.channel(browse - np.index)
+                            if (browse != np.index) pm.tuneTo(browse)
                             onClose()
                         }
                     }
