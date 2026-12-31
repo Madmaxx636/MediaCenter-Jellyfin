@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own backup keeps the settings, but not sign-ins (access tokens, PINs, this TV's ID, which two TVs
+     mustn't share), what's been loaded for someone, or what was measured on this very TV. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="session.xml" />
+        <exclude domain="sharedpref" path="sound.xml" />
+        <exclude domain="sharedpref" path="autotune.xml" />
+        <exclude domain="sharedpref" path="home_row.xml" />
+        <exclude domain="file" path="accounts" />
+        <exclude domain="file" path="last_crash.log" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="session.xml" />
+        <exclude domain="sharedpref" path="sound.xml" />
+        <exclude domain="sharedpref" path="autotune.xml" />
+        <exclude domain="sharedpref" path="home_row.xml" />
+        <exclude domain="file" path="accounts" />
+        <exclude domain="file" path="last_crash.log" />
+    </device-transfer>
+</data-extraction-rules>

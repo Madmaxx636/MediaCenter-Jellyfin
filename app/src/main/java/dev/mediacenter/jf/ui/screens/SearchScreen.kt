@@ -84,20 +84,27 @@ fun SearchScreen(dest: SearchDest) {
         }
     }
 
-    LaunchedEffect(Unit) { if (dest.results == null) field.focusWhenReady() }
+    // Coming back to the results: onto the one that was opened.
+    LaunchedEffect(Unit) { if (dest.results.isNullOrEmpty()) field.focusWhenReady() else focusResults = true }
     // Search a moment after typing stops, so each keystroke doesn't hit the server.
     LaunchedEffect(dest.query) {
         val q = dest.query.trim()
         if (q.length < 2) {
             dest.results = null
+            dest.searched = ""
+            searching = false
             return@LaunchedEffect
         }
+        if (q == dest.searched && dest.results != null) return@LaunchedEffect
         delay(350)
         searching = true
         failed = null
         val results = runCatching { repo.search(q) }
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; failed = "Couldn't search: the server didn't answer." }
             .getOrDefault(emptyList())
+        dest.focusIndex = 0
+        // A search that failed is made again next time.
+        dest.searched = if (failed == null) q else ""
         dest.results = results
         searching = false
         // If the current tab has nothing but another does (only episodes or songs matched, say), show that one.
@@ -128,7 +135,7 @@ fun SearchScreen(dest: SearchDest) {
                     if (all != null) {
                         PivotBar(
                             SearchPivots.map { p -> "${p.label} ${all.count(p.accepts).takeIf { it > 0 } ?: ""}".trim() },
-                            dest.pivot, onSelect = { dest.pivot = it },
+                            dest.pivot, onSelect = { dest.pivot = it; dest.focusIndex = 0 },
                         )
                     }
                 }
@@ -154,24 +161,30 @@ fun SearchScreen(dest: SearchDest) {
                         val tileH = layout.tile
                         val tileW = tileH * pivot.shape.aspect
                         val imageHeight = with(LocalDensity.current) { ((tileH.toPx() * 1.15f / 60).toInt() + 1) * 60 }
+                        // New results start from their own beginning.
+                        androidx.compose.runtime.key(dest.searched, dest.pivot) {
+                        val restoreIndex = remember { dest.focusIndex.coerceIn(0, shown.lastIndex) }
+                        val keys = remember(shown) { keysOf(shown) }
                         Box(Modifier.fillMaxSize().coverRowsSpace(layout)) {
                             LazyHorizontalGrid(
+                                state = androidx.compose.foundation.lazy.grid.rememberLazyGridState(restoreIndex),
                                 rows = GridCells.Fixed(rows),
                                 contentPadding = PaddingValues(start = 150.dp, end = ScreenPadH, top = layout.padding, bottom = layout.padding),
                                 horizontalArrangement = Arrangement.spacedBy(gap),
                                 verticalArrangement = Arrangement.spacedBy(gap),
                                 modifier = Modifier.placeCoverRows(layout) { shown.indexOf(focused) }.focusRestorer(grid),
                             ) {
-                                itemsIndexed(shown, key = { i, it -> "${it.id}#$i" }) { i, item ->
+                                itemsIndexed(shown, key = { i, _ -> keys[i] }) { i, item ->
                                     FocusBox(
                                         onClick = { app.open(item, shown, null) },
                                         onLongClick = { app.showItemMenu(item, shown) },
-                                        onFocus = { focused = item },
+                                        onFocus = { focused = item; dest.focusIndex = i },
                                         scale = 1.16f, corner = 1.dp, artwork = true,
-                                        modifier = Modifier.size(tileW, tileH).then(if (i == 0) Modifier.focusRequester(grid) else Modifier),
+                                        modifier = Modifier.size(tileW, tileH).then(if (i == restoreIndex) Modifier.focusRequester(grid) else Modifier),
                                     ) { f -> Tile(repo, item, pivot.shape, f, imageHeight) }
                                 }
                             }
+                        }
                         }
                     }
                 }

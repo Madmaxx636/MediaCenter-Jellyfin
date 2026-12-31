@@ -88,13 +88,13 @@ fun AppHost() {
                 }
             }.collect { dev.mediacenter.jf.FrameStats.showing = it }
         }
-        // The screensaver, over everything, after the idle time set in settings (not while a video plays).
+        // The screensaver, over everything, after the idle time set in settings (not while a video or a slide show plays).
         LaunchedEffect(Unit) {
             while (true) {
                 kotlinx.coroutines.delay(15_000)
                 val minutes = app.settings.screensaver.value
                 val np = app.playback.nowPlaying.value
-                val watching = np?.isVideo == true && app.playback.player.isPlaying
+                val watching = np?.isVideo == true && app.playback.player.isPlaying || app.slideShowOn
                 val idle = android.os.SystemClock.elapsedRealtime() - app.lastInputAt
                 if (minutes > 0 && !app.screensaver && app.repository != null && !watching && idle >= minutes * 60_000L) app.screensaver = true
                 val playing = np != null && app.playback.player.isPlaying

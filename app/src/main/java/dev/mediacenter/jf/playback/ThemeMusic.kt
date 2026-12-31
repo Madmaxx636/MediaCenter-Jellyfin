@@ -32,10 +32,13 @@ class ThemeMusic(
     private var titleId: String? = null
     private var job: Job? = null
 
+    /** Whether the title's theme has begun (it may have finished since). */
+    private var begun = false
+
     /** A title's page has opened. Moving between a show's own pages leaves its theme playing. */
     fun enter(id: String) {
         if (settings.themeSongs.value <= 0f || busy()) return
-        if (titleId == id) {
+        if (titleId == id && begun) {
             // Back on the same title before its theme had faded out: bring it back up, or leave it finished.
             job?.cancel()
             job = scope.launch { player?.let { fade(it, settings.themeSongs.value, 500) } }
@@ -54,6 +57,7 @@ class ThemeMusic(
                 .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
                 .build()
             player = p
+            begun = true
             p.volume = 0f
             p.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
@@ -76,6 +80,7 @@ class ThemeMusic(
             player?.let { fade(it, 0f, 700) }
             release()
             titleId = null
+            begun = false
         }
     }
 
@@ -84,6 +89,7 @@ class ThemeMusic(
         job?.cancel()
         release()
         titleId = null
+        begun = false
     }
 
     private fun release() {

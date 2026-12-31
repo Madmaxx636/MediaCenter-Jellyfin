@@ -115,10 +115,11 @@ fun GuideScreen(dest: GuideDest) {
     val ok = remember { OkPress() }
 
     suspend fun load(from: Instant, to: Instant) {
-        val list = repo.programs(from, to)
+        // A listing without its times has no place on the guide.
+        val list = repo.programs(from, to).filter { it.start != null && it.end != null }
         list.groupBy { it.channelId }.forEach { (channelId, items) ->
             if (channelId == null) return@forEach
-            programs[channelId] = (programs[channelId].orEmpty() + items).distinctBy { it.id }.sortedBy { it.start }
+            programs[channelId] = (items + programs[channelId].orEmpty()).distinctBy { it.id }.sortedBy { it.start }
         }
         loadedUntil = to
     }
@@ -130,7 +131,8 @@ fun GuideScreen(dest: GuideDest) {
             if (dest.channel !in list.indices) {
                 dest.channel = list.indexOfFirst { it.id == app.store.lastChannelId }.coerceAtLeast(0)
             }
-            if (dest.anchorEpochSec == 0L) dest.anchorEpochSec = Instant.now().epochSecond
+            // Opening, or back after a while away: from what's on now.
+            if (dest.anchorEpochSec < earliest.epochSecond) dest.anchorEpochSec = Instant.now().epochSecond
             val anchor = Instant.ofEpochSecond(dest.anchorEpochSec)
             windowStart = maxOf(earliest, floorToSlot(anchor).minus(Slot))
             load(earliest, earliest.plus(LoadChunk))
@@ -145,6 +147,12 @@ fun GuideScreen(dest: GuideDest) {
         if (windowStart.plus(Slot.multipliedBy(VisibleSlots * 2L)) > until) {
             runCatching { load(until, until.plus(LoadChunk)) }
         }
+    }
+    // A recording set or cancelled from an item's menu: its red dot comes or goes.
+    val recordingsBefore = remember { app.recordingsChanged }
+    LaunchedEffect(app.recordingsChanged) {
+        val until = loadedUntil
+        if (app.recordingsChanged != recordingsBefore && until != null) runCatching { load(earliest, until) }
     }
     LaunchedEffect(channels != null) {
         if (channels == null) return@LaunchedEffect

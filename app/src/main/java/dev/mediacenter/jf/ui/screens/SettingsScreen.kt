@@ -47,8 +47,8 @@ private class Section(val title: String, val glyph: Glyph, val settings: List<Se
 
 /**
  * Media Center-style settings: sections down the left, the chosen section's
- * options on the right. OK steps an option to its next value; the line at the
- * bottom explains whatever is focused.
+ * options on the right. OK flips a switch or drops down a list of choices, and a
+ * row opens to explain itself while it's focused.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -73,7 +73,6 @@ fun SettingsScreen() {
     }
     // Saved with the screen, so coming back (e.g. from signing in more people) reopens the same section.
     var selected by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
-    var help by remember { mutableStateOf("") }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         app.sounds.quiet()
@@ -92,7 +91,7 @@ fun SettingsScreen() {
                             section.title, { selected = i },
                             if (i == selected) Modifier.focusRequester(first) else Modifier,
                             section.glyph,
-                            onFocus = { selected = i; help = "" },
+                            onFocus = { selected = i },
                         )
                     }
                 }
@@ -109,8 +108,8 @@ fun SettingsScreen() {
                     when (section.title) {
                         "codecs" -> CodecsSection(app)
                         "servers" -> ServersSection(app)
-                        "account" -> AccountSection(app) { help = it }
-                        "about" -> AboutSection { help = it }
+                        "account" -> AccountSection(app)
+                        "about" -> AboutSection()
                         else -> {
                             if (section.title == "general") OptimizeRow(app)
                             section.settings.forEach { setting -> SettingRowFor(setting) }
@@ -396,7 +395,7 @@ private fun ServersSection(app: AppState) {
 }
 
 @Composable
-private fun AccountSection(app: AppState, onHelp: (String) -> Unit) {
+private fun AccountSection(app: AppState) {
     val repo = app.repository ?: return
     SettingRow("server", repo.serverName, "The Jellyfin server this device is connected to.", {})
     SettingRow("signed in as", repo.userName, "The Jellyfin user whose libraries, watched state and favorites are shown.", {})
@@ -434,7 +433,7 @@ private fun AccountSection(app: AppState, onHelp: (String) -> Unit) {
 }
 
 @Composable
-private fun AboutSection(onHelp: (String) -> Unit) {
+private fun AboutSection() {
     SettingRow(
         "version", BuildConfig.VERSION_NAME,
         "Media Center for Jellyfin, an Android TV client. Free software under the GNU GPL, version 3. " +

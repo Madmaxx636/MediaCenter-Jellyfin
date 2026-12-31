@@ -99,6 +99,8 @@ class ServerControl(private val context: Context, private val settings: Settings
         }
         lastRefresh = System.currentTimeMillis()
         if (key != serverKey) return
+        val before = config
+        var newFiles = false
         if (fresh == null) {
             if (config != null) AppLog.i("Server", "The Media Center plugin isn't on this server (any more)")
             prefs.edit { remove("config:$key") }
@@ -106,14 +108,19 @@ class ServerControl(private val context: Context, private val settings: Settings
             withContext(Dispatchers.IO) { dir(key).deleteRecursively() }
         } else {
             AppLog.i("Server", "Media Center plugin ${fresh.pluginVersion}: ${fresh.settings.size} settings, ${fresh.notices.size} notices, ${fresh.branding.assets.size} branding files")
-            fetchAssets(repo, key, fresh)
+            newFiles = fetchAssets(repo, key, fresh)
             prefs.edit { putString("config:$key", JellyfinJson.encodeToString(ServerClientConfig.serializer(), fresh)) }
+            // Switched to another server while the files came: theirs is in use now.
+            if (key != serverKey) return
             config = fresh
             sendCatalogIfNewer(repo, fresh.catalogVersion)
         }
         applySettings()
-        applyBranding()
-        onSoundsChanged()
+        // Only when there's something new: reading a full-screen backdrop again would hold up the menus.
+        if (newFiles || fresh?.branding != before?.branding) {
+            applyBranding()
+            onSoundsChanged()
+        }
     }
 
     /**
@@ -133,9 +140,11 @@ class ServerControl(private val context: Context, private val settings: Settings
         }
     }
 
-    private suspend fun fetchAssets(repo: MediaRepository, key: String, fresh: ServerClientConfig) = withContext(Dispatchers.IO) {
+    /** Fetches the branding files that are new or have changed; true if there were any. */
+    private suspend fun fetchAssets(repo: MediaRepository, key: String, fresh: ServerClientConfig): Boolean = withContext(Dispatchers.IO) {
+        var fetched = false
         val folder = dir(key).apply { mkdirs() }
-        val wanted = fresh.branding.assets.associateBy { it.name }
+        val wanted = fresh.branding.assets.filter { a -> a.name.isNotEmpty() && a.name.all { it.isLetterOrDigit() || it == '_' || it == '-' } }.associateBy { it.name }
         folder.listFiles()?.filter { it.name !in wanted }?.forEach { it.delete() }
         wanted.values.forEach { asset ->
             val file = File(folder, asset.name)
@@ -144,8 +153,10 @@ class ServerControl(private val context: Context, private val settings: Settings
             runCatching {
                 file.writeBytes(repo.serverAsset(asset.name))
                 prefs.edit { putString(hashKey, asset.hash) }
+                fetched = true
             }.onFailure { AppLog.w("Server", "Couldn't fetch the server's ${asset.name}: ${it.message}") }
         }
+        fetched
     }
 
     private fun applyBranding() {

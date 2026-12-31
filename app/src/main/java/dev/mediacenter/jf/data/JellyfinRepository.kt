@@ -548,7 +548,6 @@ class JellyfinRepository(
          */
         fun passthroughAllowed(settings: Settings) = settings.passthrough.value && settings.surround.value != "stereo"
 
-        /** Media3's type for a subtitle format, or null if it isn't a text format we can load. */
         /** "4K · Dolby Vision · HEVC", as the info bar shows a video. */
         fun videoLabel(v: MediaStream): String = listOfNotNull(
             v.height?.let { h -> dev.mediacenter.jf.playback.AutoTune.qualityLabel(h, v.width ?: 0) },
@@ -574,6 +573,7 @@ class JellyfinRepository(
                 .joinToString("  \u00b7  ")
         }
 
+        /** Media3's type for a subtitle format, or null if it isn't a text format we can load. */
         private fun subtitleMime(format: String): String? = when (format.lowercase()) {
             "srt", "subrip" -> androidx.media3.common.MimeTypes.APPLICATION_SUBRIP
             "vtt", "webvtt" -> androidx.media3.common.MimeTypes.TEXT_VTT

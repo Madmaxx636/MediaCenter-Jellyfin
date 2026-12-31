@@ -62,7 +62,8 @@ fun ProgramScreen(dest: ProgramDest) {
             .onSuccess { program = it }
             .onFailure { if (program == null) error = it.message }
     }
-    LaunchedEffect(program != null) {
+    // Again after a recording is set or cancelled: the button pressed has been replaced by its opposite.
+    LaunchedEffect(program != null, program?.timerId, program?.seriesTimerId) {
         if (program == null) return@LaunchedEffect
         app.sounds.quiet()
         first.focusWhenReady()
@@ -71,6 +72,7 @@ fun ProgramScreen(dest: ProgramDest) {
     fun change(block: suspend () -> Unit) {
         if (busy) return
         busy = true
+        error = null
         scope.launch {
             try {
                 block()
@@ -114,7 +116,8 @@ fun ProgramScreen(dest: ProgramDest) {
                             ActionButton("watch", {
                                 scope.launch {
                                     val channels = runCatching { repo.channels() }.getOrDefault(emptyList())
-                                    app.watchLiveTv(channels, channels.firstOrNull { it.id == p.channelId })
+                                    val channel = channels.firstOrNull { it.id == p.channelId }
+                                    if (channel != null) app.watchLiveTv(channels, channel) else app.toast = "That channel couldn't be found"
                                 }
                             }, Modifier.firstButton(), Glyph.Play)
                         }

@@ -12,8 +12,41 @@
 - **Updates after this one** can be compiled as they install, so the app is quick from the first start rather
   than once the TV has been idle for a while (Android 9 and later).
 
+**Fixed: playback**
+- **A live channel that stops sending** says so after several tries, instead of showing the busy circle for good. Putting on
+  something else while it's being tuned in again no longer gets interrupted.
+- Play/pause works while a video is still loading, and "repeat all" repeats a queue of one song.
+- Songs that repeat are counted by the server each time, and removing what's playing from the queue tells the server it stopped.
+- Something that can't be opened no longer leaves the last thing playing behind the message.
+- A show's theme plays again when you come straight back to its page.
+- Looking for subtitles online waits until you stop at a language before it searches.
+
+**Fixed: screens**
+- **The start menu** stays as it was when the server doesn't answer for a moment, and tries again by itself. It used to lose everything but tasks.
+- **Libraries keep your place** when the list is brought up to date while you're in it, and don't take the remote away from
+  the toolbar. Choosing another list or order starts from its beginning, and a list that can't be loaded says so.
+- **The TV guide** no longer closes the app when a listing has no times, opens at what's on now after a while away, and shows
+  a recording set from the hold-OK menu.
+- **Search** keeps its results and your place in them when you come back, and no longer gets stuck on the busy circle.
+- **A slide show** isn't covered by the screensaver, and holding OK doesn't start and stop it over and over.
+- Seasons that can't be loaded, or shows with none, say so instead of showing the busy circle for good.
+- "Released" shows the right day in the Americas.
+- The message that a saved sign-in has expired can be read; it used to vanish at once. Quick Connect survives a brief loss of network.
+- A reminder that came up while the app was locked no longer holds back the ones after it.
+- The screensaver looks for pictures again if the server wasn't answering when it came on.
+
+**Privacy**
+- **Android's backup** leaves out sign-ins, saved PINs and crash reports. After restoring the app onto another TV, people sign in again.
+- Forgetting someone on this TV also forgets their saved lists.
+
 **Added**
 - The log says whether Android has compiled the app yet.
+- An address copied from a browser (ending in /web/…) works when adding a server.
+
+**Server plugin 1.0.3**
+- **Security:** someone with an ordinary account could send a settings list that ran their own script in an administrator's
+  dashboard. Update the plugin if other people have accounts on your server.
+- A notice's dates no longer move by your time zone's difference from UTC each time the page is saved.
 
 ## 1.5.3
 

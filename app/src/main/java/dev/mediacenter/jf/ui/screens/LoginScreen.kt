@@ -111,12 +111,15 @@ fun LoginScreen(setup: ServerSetupDest? = null) {
     val password = remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    // A message for the step being moved to, which otherwise starts with none.
+    var carried by remember { mutableStateOf<String?>(null) }
     var quick by remember { mutableStateOf<QuickConnectState?>(null) }
     val first = remember(step) { FocusRequester() }
     val firstFound = remember(step) { FocusRequester() }
 
     LaunchedEffect(step) {
-        error = null
+        error = carried
+        carried = null
         first.focusWhenReady()
     }
 
@@ -207,8 +210,8 @@ fun LoginScreen(setup: ServerSetupDest? = null) {
             server = store.server(s.id)
             username.value = saved.name
             password.value = ""
+            carried = "Please sign in again: your saved sign-in for ${saved.name} has expired."
             step = Step.Password
-            error = "Please sign in again: your saved sign-in for ${saved.name} has expired."
             return@run
         }
         app.signIn(session, saved.imageTag)
@@ -276,12 +279,14 @@ fun LoginScreen(setup: ServerSetupDest? = null) {
     if (step == Step.QuickConnect) {
         LaunchedEffect(Unit) {
             val url = server?.url ?: return@LaunchedEffect
+            quick = null
             try {
                 var state = api.quickConnectInitiate(url)
                 quick = state
                 while (!state.authenticated) {
                     delay(3_000)
-                    state = api.quickConnectPoll(url, state.secret)
+                    // A moment without the network doesn't spoil the code; only the server's own answer does.
+                    state = try { api.quickConnectPoll(url, state.secret) } catch (e: java.io.IOException) { state }
                 }
                 finish(api.quickConnectAuthenticate(url, state.secret))
             } catch (e: Exception) {

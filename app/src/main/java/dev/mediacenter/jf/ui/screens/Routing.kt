@@ -109,12 +109,12 @@ fun AppState.open(item: BaseItem, siblings: List<BaseItem>, view: BaseItem?, gen
             })))
         }
         "Audio" -> {
-            val tracks = siblings.filter { it.isAudio }
+            val tracks = siblings.filter { it.isAudio }.ifEmpty { listOf(item) }
             playback.play(tracks, tracks.indexOf(item).coerceAtLeast(0), resume = false)
             nav.showPlayer()
         }
         "Photo" -> {
-            val photos = siblings.filter { it.type == "Photo" }
+            val photos = siblings.filter { it.type == "Photo" }.ifEmpty { listOf(item) }
             nav.push(PhotoDest(photos, photos.indexOf(item).coerceAtLeast(0), slideshow = false))
         }
         else -> when {

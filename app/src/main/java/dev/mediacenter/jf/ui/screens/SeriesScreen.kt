@@ -68,7 +68,7 @@ fun SeriesScreen(dest: SeriesDest) {
             }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            error = e.message
+            error = e.message ?: "The server didn't answer. Is it running and on the same network?"
         }
     }
 
@@ -78,9 +78,13 @@ fun SeriesScreen(dest: SeriesDest) {
 
     val season = seasons?.getOrNull(dest.season)
     val episodes = season?.let { dest.episodes[it.id] }
+    // Why this season's episodes aren't showing, if they couldn't be fetched.
+    var problem by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(season?.id) {
         val s = season ?: return@LaunchedEffect
+        problem = null
         runCatching { repo.episodes(dest.seriesId, s.id) }.onSuccess { dest.episodes[s.id] = it }
+            .onFailure { if (it !is kotlinx.coroutines.CancellationException) problem = it.message ?: "The server didn't answer. Is it running and on the same network?" }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -97,7 +101,8 @@ fun SeriesScreen(dest: SeriesDest) {
         }
         when {
             error != null -> CenteredMessage("Couldn't load this series", error)
-            episodes == null -> CenteredBusy()
+            seasons?.isEmpty() == true -> CenteredMessage("No episodes")
+            episodes == null -> problem?.let { CenteredMessage("Couldn't load this series", it) } ?: CenteredBusy()
             episodes.isEmpty() -> CenteredMessage("No episodes")
             else -> EpisodeBrowser(dest, episodes, series, extras, takeFocus = { !onSeasons }) { app.navigator.push(DetailsDest(it.id, it)) }
         }

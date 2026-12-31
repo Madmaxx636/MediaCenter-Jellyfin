@@ -38,6 +38,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
@@ -115,7 +116,12 @@ fun LibraryScreen(dest: LibraryDest) {
             app.accountCache.get(cacheKey, AccountCache.Items)?.let { dest.cache[pivot] = it }
         }
         try {
-            dest.cache[pivot] = dest.pivots[pivot].load(repo).also { app.accountCache.put(cacheKey, AccountCache.Items, it) }
+            val fresh = dest.pivots[pivot].load(repo)
+            // The cursor stays on its title, wherever that is in the list now (at the start, on whatever's first).
+            val at = if (dest.focusIndex > 0) dest.cache[pivot]?.getOrNull(dest.focusIndex)?.id else null
+            if (at != null) fresh.indexOfFirst { it.id == at }.takeIf { it >= 0 }?.let { dest.focusIndex = it }
+            dest.cache[pivot] = fresh
+            app.accountCache.put(cacheKey, AccountCache.Items, fresh)
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             if (dest.cache[pivot] == null) error = e.message ?: "Couldn't load this library."
@@ -173,7 +179,7 @@ fun LibraryScreen(dest: LibraryDest) {
                                 if (photos.isNotEmpty()) {
                                     val ordered = if (app.settings.slideRandom.value) photos.shuffled() else photos
                                     app.navigator.push(dev.mediacenter.jf.ui.PhotoDest(ordered, 0, slideshow = true))
-                                }
+                                } else app.toast = "There are no pictures here"
                             }
                         },
                         Modifier.padding(start = 24.dp).width(230.dp), Glyph.Play, height = 38.dp,
@@ -182,7 +188,8 @@ fun LibraryScreen(dest: LibraryDest) {
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            when {
+            // Each view has its own place in its own list.
+            androidx.compose.runtime.key(pivot) { when {
                 error != null -> CenteredMessage("Something went wrong", error)
                 items == null -> CenteredBusy()
                 items.isEmpty() -> CenteredMessage("There's nothing here yet")
@@ -196,11 +203,20 @@ fun LibraryScreen(dest: LibraryDest) {
                 ) { item ->
                     app.open(item, items, dest.view, dest.pivots[pivot].genreItemType)
                 }
-            }
+            } }
         }
         FocusedFooter(dest, items, focused, left)
     }
     }
+}
+
+/**
+ * A key for each of [items]: its id (told apart where a title is listed twice), so a title keeps its
+ * tile, and the cursor, when others come and go around it.
+ */
+internal fun keysOf(items: List<BaseItem>): List<String> {
+    val seen = HashSet<String>(items.size * 2)
+    return items.mapIndexed { i, it -> if (seen.add(it.id)) it.id else "${it.id}#$i" }
 }
 
 /** Where gallery content starts, as a fraction of screen width (Media Center's left margin). */
@@ -232,9 +248,16 @@ private fun Gallery(
     val restore = remember { FocusRequester() }
     val restoreIndex = remember(items) { dest.focusIndex.coerceIn(0, items.lastIndex) }
 
+    val keys = remember(items) { keysOf(items) }
+    val placed = remember { booleanArrayOf(false) }
+    val inside = remember { booleanArrayOf(false) }
+
     LaunchedEffect(items) {
-        if (restoreIndex > 0) state.scrollToItem(restoreIndex)
+        // A refreshed list keeps its place by itself, except at the start, where something newly added comes in in front.
+        if (restoreIndex == 0 || !placed[0]) state.scrollToItem(restoreIndex)
         withFrameNanos { }
+        if (placed[0] && restoreIndex == 0 && inside[0]) restore.tryFocus()
+        placed[0] = true
         if (!entered.value) {
             entered.value = true
             sounds.quiet()
@@ -263,9 +286,9 @@ private fun Gallery(
                 contentPadding = PaddingValues(start = left, end = ScreenPadH, top = layout.padding, bottom = layout.padding),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(gap),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(gap),
-                modifier = Modifier.placeCoverRows(layout) { dest.focusIndex }.focusRestorer(restore),
+                modifier = Modifier.placeCoverRows(layout) { dest.focusIndex }.onFocusChanged { inside[0] = it.hasFocus }.focusRestorer(restore),
             ) {
-                itemsIndexed(items, key = { i, it -> "${it.id}#$i" }, contentType = { _, _ -> shape }) { i, item ->
+                itemsIndexed(items, key = { i, _ -> keys[i] }, contentType = { _, _ -> shape }) { i, item ->
                     FocusBox(
                         onClick = { onOpen(item) },
                         onLongClick = { onHold(item) },
@@ -440,8 +463,11 @@ private fun SongList(
     val restoreIndex = remember(items) { dest.focusIndex.coerceIn(0, items.lastIndex) }
     val jumpRequester = remember { FocusRequester() }
     val jumpTarget = dest.jump
+    val keys = remember(items) { keysOf(items) }
+    val placed = remember { booleanArrayOf(false) }
     LaunchedEffect(items) {
-        if (restoreIndex > 0) state.scrollToItem(restoreIndex)
+        if (restoreIndex == 0 || !placed[0]) state.scrollToItem(restoreIndex)
+        placed[0] = true
         if (!entered.value) {
             entered.value = true
             restore.focusWhenReady()
@@ -463,7 +489,7 @@ private fun SongList(
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxSize().focusRestorer(restore),
         ) {
-            itemsIndexed(items, key = { i, it -> "${it.id}#$i" }) { i, item ->
+            itemsIndexed(items, key = { i, _ -> keys[i] }) { i, item ->
                 FocusBox(
                     onClick = { onOpen(item) },
                     onLongClick = { onHold(item) },

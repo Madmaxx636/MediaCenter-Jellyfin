@@ -213,7 +213,8 @@ private fun Artwork(app: AppState, season: SaverSeason, flipped: Boolean, second
     LaunchedEffect(repo, shows) {
         if (repo == null) { empty = true; return@LaunchedEffect }
         var list = batch(repo, shows, season, forMosaic = false)
-        if (list.isEmpty()) { empty = true; return@LaunchedEffect }
+        // Nothing to show, or the server not answering: the ribbons, looking again every so often.
+        while (list.isEmpty()) { empty = true; delay(60_000); list = batch(repo, shows, season, forMosaic = false) }
         var i = 0
         var failedInARow = 0
         while (true) {
@@ -327,8 +328,9 @@ private fun Mosaic(app: AppState, season: SaverSeason, seconds: State<Float>) {
         val speeds = remember { List(MosaicRows) { r -> (if (r % 2 == 0) 1 else -1) * (12f + 5f * ((r * 3) % 4)) } }
         LaunchedEffect(repo, shows) {
             if (repo == null) { empty = true; return@LaunchedEffect }
-            val first = batch(repo, shows, season, forMosaic = true)
-            if (first.isEmpty()) { empty = true; return@LaunchedEffect }
+            var first = batch(repo, shows, season, forMosaic = true)
+            while (first.isEmpty()) { empty = true; delay(60_000); first = batch(repo, shows, season, forMosaic = true) }
+            empty = false
             orders = List(MosaicRows) { first.indices.shuffled() }
             wall.addAll(first)
             // Everything it can swap in: the wall's covers, and newer ones as they arrive (a few hundred at most).

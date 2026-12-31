@@ -47,6 +47,7 @@ import dev.mediacenter.jf.LocalAppState
 import dev.mediacenter.jf.data.ImageKind
 import dev.mediacenter.jf.ui.PhotoDest
 import dev.mediacenter.jf.ui.components.Artwork
+import dev.mediacenter.jf.ui.components.CenteredMessage
 import dev.mediacenter.jf.ui.components.Glyph
 import dev.mediacenter.jf.ui.components.ScreenPadH
 import dev.mediacenter.jf.ui.components.WText
@@ -66,6 +67,7 @@ fun PhotoScreen(dest: PhotoDest) {
     val repo = app.repository ?: return
     val s = app.settings
     val photos = dest.photos
+    if (photos.isEmpty()) return CenteredMessage("There are no pictures here")
     var slideshow by remember { mutableStateOf(dest.slideshow) }
     var shownAt by remember { mutableLongStateOf(System.nanoTime()) }
     var controlsVisible by remember { mutableStateOf(true) }
@@ -79,6 +81,10 @@ fun PhotoScreen(dest: PhotoDest) {
             delay(s.slideSeconds.value * 1000L)
             dest.index = (dest.index + 1) % photos.size
         }
+    }
+    androidx.compose.runtime.DisposableEffect(slideshow) {
+        app.slideShowOn = slideshow && photos.size > 1
+        onDispose { app.slideShowOn = false }
     }
     LaunchedEffect(shownAt) {
         controlsVisible = true
@@ -100,7 +106,7 @@ fun PhotoScreen(dest: PhotoDest) {
                 when (e.key) {
                     Key.DirectionRight -> dest.index = (dest.index + 1) % photos.size
                     Key.DirectionLeft -> dest.index = (dest.index - 1 + photos.size) % photos.size
-                    Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> slideshow = !slideshow
+                    Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> if (e.nativeKeyEvent.repeatCount == 0) slideshow = !slideshow else return@onPreviewKeyEvent true
                     Key.DirectionUp, Key.DirectionDown -> Unit
                     else -> return@onPreviewKeyEvent false
                 }

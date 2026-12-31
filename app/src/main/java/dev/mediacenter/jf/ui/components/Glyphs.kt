@@ -21,7 +21,7 @@ import kotlin.math.sin
 
 /** Line icons drawn in code, in a 24-unit box, so the APK carries no icon fonts or bitmaps. */
 enum class Glyph {
-    Movies, Tv, Music, Pictures, Video, Settings, Resume, NextUp, Recent, Playlist, NowPlaying, User, Exit, Guide,
+    Movies, Tv, Music, Pictures, Video, Settings, Resume, Playlist, NowPlaying, User, Exit, Guide,
     Folder, Info, Collections, LiveTv, Record, ListLines, Minus, Plus, Search, Grid, Sort,
     Play, Pause, Stop, Rewind, FastForward, SkipBack, SkipNext, Subtitles, Audio, Check, Star, Shuffle, Back,
     Server, Mic, Bell, Lock, People,
@@ -86,15 +86,6 @@ fun DrawScope.drawGlyph(glyph: Glyph, color: Color) {
         Glyph.Resume -> {
             circle(12f, 12f, 9f)
             poly(10f, 8f, 16.5f, 12f, 10f, 16f)
-        }
-        Glyph.NextUp -> {
-            poly(4f, 6f, 11f, 12f, 4f, 18f)
-            poly(12f, 6f, 19f, 12f, 12f, 18f)
-            line(21f, 6f, 21f, 18f)
-        }
-        Glyph.Recent -> {
-            circle(12f, 12f, 9f)
-            line(12f, 7f, 12f, 12f); line(12f, 12f, 15.5f, 14f)
         }
         Glyph.Playlist -> {
             line(3f, 6f, 15f, 6f); line(3f, 11f, 15f, 11f); line(3f, 16f, 10f, 16f)

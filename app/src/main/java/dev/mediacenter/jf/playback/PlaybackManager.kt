@@ -65,11 +65,6 @@ data class UpNext(val item: BaseItem, val secondsLeft: Int, val early: Boolean =
 data class TrackOption(val label: String, val group: Tracks.Group?, val trackIndex: Int, val selected: Boolean)
 
 /**
- * Owns the single ExoPlayer instance and the play queue, resolves Jellyfin streams
- * (falling back to a server transcode if direct play fails) and reports progress.
- * It outlives screens so playback continues in the "now playing" inset.
- */
-/**
  * Whoever playback belongs to while watching together: what the viewer asks for goes to the group,
  * and what the group decides comes back to the player.
  */
@@ -97,6 +92,11 @@ interface GroupControl {
     fun playerState(state: Int)
 }
 
+/**
+ * Owns the single ExoPlayer instance and the play queue, resolves Jellyfin streams
+ * (falling back to a server transcode if direct play fails) and reports progress.
+ * It outlives screens so playback continues in the "now playing" inset.
+ */
 class PlaybackManager(
     context: Context,
     private val scope: CoroutineScope,
@@ -399,8 +399,6 @@ class PlaybackManager(
     private var loadJob: Job? = null
     private var progressJob: Job? = null
 
-
-
     private fun createPlayer(context: Context): ExoPlayer {
         // The TV's own decoders first; the bundled FFmpeg then covers DTS, TrueHD, Dolby Digital and
         // the like when the TV has no decoder for them (and nothing takes them as passthrough).
@@ -615,6 +613,7 @@ class PlaybackManager(
 
             override fun onPlayerError(error: PlaybackException) {
                 val current = _nowPlaying.value ?: return
+                if (loadJob?.isActive == true) return // What played before; something else is already being opened.
                 dev.mediacenter.jf.AppLog.e(
                     "Player",
                     "Playback error ${error.errorCodeName} on \"${current.item.name}\" (${current.item.id}), " +
@@ -743,8 +742,9 @@ class PlaybackManager(
         if (index == np.index) {
             if (np.queue.size == 1) return stop()
             val rest = np.queue.toMutableList().apply { removeAt(index) }
-            _nowPlaying.update { it?.copy(queue = rest, index = index.coerceAtMost(rest.lastIndex)) }
+            // While it's still the one playing: afterwards the server would be told the next one had stopped.
             reportStopped()
+            _nowPlaying.update { it?.copy(queue = rest, index = index.coerceAtMost(rest.lastIndex), stream = null) }
             load(index.coerceAtMost(rest.lastIndex), 0L)
         } else {
             _nowPlaying.update { it?.copy(queue = it.queue.toMutableList().apply { removeAt(index) }, index = if (index < it.index) it.index - 1 else it.index) }
@@ -832,7 +832,9 @@ class PlaybackManager(
         if (_nowPlaying.value == null) return
         if (_stillWatching.value != null) return keepWatching()
         if (togetherWith != null) { if (player.playWhenReady) pause() else resume(); return }
-        if (player.isPlaying) player.pause() else player.play()
+        // Buffering counts as playing, so a press then pauses rather than doing nothing.
+        val going = player.playWhenReady && player.playbackState != Player.STATE_ENDED && player.playbackState != Player.STATE_IDLE
+        if (going) player.pause() else player.play()
     }
 
     fun replay() = seek(player.currentPosition - settings.replaySeconds.value * 1000L)
@@ -946,7 +948,8 @@ class PlaybackManager(
             if (subtitleCount(now) > before) {
                 _nowPlaying.update { it?.copy(queue = it.queue.toMutableList().also { q -> q[it.index] = now }) }
                 pendingTextLanguage = language
-                load(np.index, player.currentPosition * BaseItem.TicksPerMs, lastMode, fallback = true)
+                // Where it is in the queue now, which may have changed while the server looked.
+                load(_nowPlaying.value?.index ?: return false, player.currentPosition * BaseItem.TicksPerMs, lastMode, fallback = true)
                 return true
             }
         }
@@ -969,7 +972,6 @@ class PlaybackManager(
         if (remember) rememberForShow(type, option)
     }
 
-    /** Keeps an episode's soundtrack or subtitle choice for the rest of its show: the language, "off", or forced only. */
     /** Picks a soundtrack or subtitle by the server's number for it (-1: no subtitles), as other apps' remotes ask. */
     fun selectStream(type: Int, index: Int) {
         val np = _nowPlaying.value ?: return
@@ -983,6 +985,7 @@ class PlaybackManager(
         }
     }
 
+    /** Keeps an episode's soundtrack or subtitle choice for the rest of its show: the language, "off", or forced only. */
     private fun rememberForShow(type: Int, option: TrackOption) {
         val item = _nowPlaying.value?.item ?: return
         val show = item.seriesId?.takeIf { item.type == "Episode" && settings.rememberTracks.value } ?: return
@@ -1142,6 +1145,7 @@ class PlaybackManager(
         }
         outputEncoding = C.ENCODING_INVALID
         lastMode = mode
+        _error.value = null
         loadJob?.cancel()
         loadJob = scope.launch {
             try {
@@ -1206,7 +1210,9 @@ class PlaybackManager(
                 _subtitleDelay.value = 0L
                 // Everything starts at normal speed but audiobooks, which keep the listener's own.
                 val pace = if (item.type == "AudioBook") settings.bookSpeed else 1f
-                if (_speed.value != pace) { _speed.value = pace; player.setPlaybackSpeed(pace) }
+                // Always told to the player: it may have been built afresh, at normal speed, since the last book.
+                _speed.value = pace
+                player.setPlaybackSpeed(pace)
                 songGain = level
                 applyVolume()
                 applyTrackPreferences()
@@ -1224,7 +1230,11 @@ class PlaybackManager(
                 throw e
             } catch (e: Exception) {
                 dev.mediacenter.jf.AppLog.e("Player", "Couldn't start \"${item.name}\"", e)
-                _nowPlaying.update { it?.copy(index = index) }
+                // What was playing before mustn't carry on behind the message.
+                reportStopped()
+                if (hasPlayer) player.stop()
+                pendingTextLanguage = null
+                _nowPlaying.update { it?.copy(index = index.coerceAtMost(it.queue.lastIndex), stream = null) }
                 _error.value = e.message ?: "This item can't be played."
             }
         }
@@ -1232,17 +1242,26 @@ class PlaybackManager(
 
     private fun onEnded() {
         val np = _nowPlaying.value ?: return
+        // Something else is already being opened: this is only the last of what played before it.
+        if (loadJob?.isActive == true) return
         reportStopped()
         when {
             settings.sleepTimer.value == -1 -> stop()
             np.isLive -> stop()
             // The first player to finish moves everyone on.
             group != null -> if (np.hasNext || np.repeat != Repeat.Off) group?.next() else stop()
-            np.repeat == Repeat.One && !np.isVideo -> { player.seekTo(0); player.play() }
+            np.repeat == Repeat.One && !np.isVideo -> {
+                player.seekTo(0)
+                player.play()
+                // Another play of it, as far as the server's concerned.
+                stopReported = null
+                report { r, rep -> r.reportStart(rep) }
+                startProgressLoop()
+            }
             // The card has been up through the last moments, counting down to now: straight on to the next.
             _upNext.value?.early == true && canUpNext(np) -> advanceByItself()
             canUpNext(np) -> beginUpNext()
-            !np.hasNext && np.repeat == Repeat.All && np.queue.size > 1 -> load(0, 0L)
+            !np.hasNext && np.repeat == Repeat.All && (np.queue.size > 1 || !np.isVideo) -> load(0, 0L)
             np.hasNext && np.item.type != "Episode" -> load(np.index + 1, 0L)
             else -> stop()
         }
@@ -1316,12 +1335,18 @@ class PlaybackManager(
      */
     private fun checkLive() {
         val np = _nowPlaying.value ?: return
-        if (!np.isLive) return
         val now = SystemClock.elapsedRealtime()
+        // A minute's good playback: the next network problem gets a fresh try as it is, too, before anything's converted.
+        if (livePlayingSince > 0 && now - livePlayingSince > 60_000) networkRetried = false
+        if (!np.isLive) return
         if (livePlayingSince > 0 && now - livePlayingSince > 30_000) liveRetunes = 0
         if (liveBufferingSince > 0 && now - liveBufferingSince > 15_000 && player.playWhenReady) {
             liveBufferingSince = 0L
-            retuneLive(np, "stalled for 15 s")
+            if (!retuneLive(np, "stalled for 15 s")) {
+                player.stop()
+                reportStopped()
+                _error.value = "This channel has stopped sending. Try another, or come back to it later."
+            }
         }
     }
 
@@ -1342,14 +1367,15 @@ class PlaybackManager(
         if (liveRetunes >= 8) return false
         liveRetunes++
         dev.mediacenter.jf.AppLog.w("Player", "Live stream dropped ($why); tuning in again (try $liveRetunes)")
-        val index = current.index
         // Let go of the old stream first: the server closes its tuner when told playback stopped. Opening a
         // new stream while the old one still holds the tuner fails (the server answers 500).
         player.stop()
         reportStopped()
         scope.launch {
             delay(1_000L + (liveRetunes * 1_000L).coerceAtMost(4_000L))
-            if (_nowPlaying.value?.index == index) load(index, 0L, lastMode, fallback = true)
+            // Unless something else has been put on meanwhile.
+            val now = _nowPlaying.value ?: return@launch
+            if (now.item.id == current.item.id && loadJob?.isActive != true) load(now.index, 0L, lastMode, fallback = true)
         }
         return true
     }
@@ -1557,11 +1583,4 @@ class PlaybackManager(
         val rep = PlaybackReport(np.item.id, stream, player.currentPosition * BaseItem.TicksPerMs, !player.isPlaying, (_volume.value * 100).toInt(), _muted.value)
         scope.launch { runCatching { block(repo, rep) } }
     }
-
-    fun release() {
-        stop()
-        activePlayer?.release()
-        activePlayer = null
-    }
-
 }

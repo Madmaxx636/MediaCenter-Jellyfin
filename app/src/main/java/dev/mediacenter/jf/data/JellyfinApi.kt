@@ -78,7 +78,8 @@ class JellyfinApi(private val deviceId: String, private val deviceName: String) 
      * timeout; the first to answer wins.
      */
     suspend fun findServer(input: String): Pair<String, PublicSystemInfo> = coroutineScope {
-        val raw = input.trim().trimEnd('/')
+        // An address copied from a browser has the web page's own path on the end ("…:8096/web/#/home").
+        val raw = input.trim().replace(Regex("(?<=[^/:])/web(/.*)?$"), "").trimEnd('/')
         val candidates = if ("://" in raw) listOf(raw) else buildList {
             // "host[:port][/path]": a port belongs to the host, before any path ("192.168.1.5/jellyfin" is 192.168.1.5:8096/jellyfin).
             val host = raw.substringBefore('/')

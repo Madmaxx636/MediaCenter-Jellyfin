@@ -21,8 +21,11 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { state.playback.frameRate.collect { matchFrameRate(it) } }
         }
-        openSearch(intent)
-        openHomeRow(intent)
+        // Only as it's first opened: built again (the TV's language changed, say), what it was opened with has been done.
+        if (savedInstanceState == null) {
+            openSearch(intent)
+            openHomeRow(intent)
+        }
         // Android plays its own click and D-pad sounds on views; turn those off so only ours play.
         window.decorView.isSoundEffectsEnabled = false
         FrameStats.watch(window)

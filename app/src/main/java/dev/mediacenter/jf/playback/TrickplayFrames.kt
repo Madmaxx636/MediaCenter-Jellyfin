@@ -71,7 +71,7 @@ class TrickplayFrames(
             }.getOrNull()
         } ?: return null
         return mutex.withLock {
-            decoders[sheet] = decoder
+            decoders.put(sheet, decoder)?.recycle()
             // Three sheets cover the better part of an hour of scrubbing; let older ones go.
             while (decoders.size > 3) decoders.remove(decoders.keys.first())?.recycle()
             decoder

@@ -79,7 +79,6 @@ import dev.mediacenter.jf.ui.components.focusWhenReady
 import dev.mediacenter.jf.ui.theme.Wmc
 import dev.mediacenter.jf.ui.theme.WmcType
 import kotlinx.coroutines.launch
-import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 
@@ -351,7 +350,7 @@ private fun ActionsPivot(app: AppState, repo: MediaRepository, item: BaseItem, o
                     app.userDataEdits[item.id] = (data ?: dev.mediacenter.jf.data.UserData()).copy(
                         played = !played, playbackPositionTicks = 0, playedPercentage = null, unplayedItemCount = if (!played) 0 else null,
                     )
-                }
+                }.onFailure { app.toast = "Couldn't do that: ${it.message ?: "the server didn't answer"}" }
                 onChanged()
             }
         }, glyph = Glyph.Check)
@@ -360,7 +359,7 @@ private fun ActionsPivot(app: AppState, repo: MediaRepository, item: BaseItem, o
             scope.launch {
                 runCatching { repo.setFavorite(item.id, !fav) }.onSuccess {
                     app.userDataEdits[item.id] = (data ?: dev.mediacenter.jf.data.UserData()).copy(isFavorite = !fav)
-                }
+                }.onFailure { app.toast = "Couldn't do that: ${it.message ?: "the server didn't answer"}" }
                 onChanged()
             }
         }, glyph = Glyph.Star)
@@ -380,9 +379,9 @@ private fun Facts(item: BaseItem, modifier: Modifier) {
     val streams = streamsOf(app, item)
     val source = app.settings.sourceOf(item)
     val names = { type: String -> item.people.filter { it.type == type }.mapNotNull { it.name }.distinct() }
-    val released = item.premiereDate?.let { d ->
-        item.start ?: runCatching { java.time.Instant.parse(d) }.getOrNull()
-    }?.let { dev.mediacenter.jf.data.Lang.longDate().withZone(ZoneId.systemDefault()).format(it) }
+    // The day itself, not a moment in time: west of Greenwich that moment falls on the day before.
+    val released = item.premiereDate?.take(10)?.let { d -> runCatching { java.time.LocalDate.parse(d) }.getOrNull() }
+        ?.let { dev.mediacenter.jf.data.Lang.longDate().format(it) }
 
     val facts = listOfNotNull(
         names("Director").takeIf { it.isNotEmpty() }?.let { "director" to it.take(3).joinToString(", ") },
@@ -396,7 +395,6 @@ private fun Facts(item: BaseItem, modifier: Modifier) {
             listOfNotNull(s.container?.uppercase(), s.size?.let { "%.1f GB".format(it / 1e9) }).joinToString("  ·  ").ifEmpty { null }
         }?.let { "file" to it },
     ) + listOf("media info" to "select for full details  \u203a")
-    if (facts.isEmpty()) return
     // Two columns, filled down then across, like a printed fact sheet.
     val half = (facts.size + 1) / 2
     Row(
@@ -449,7 +447,7 @@ private fun CastRow(app: AppState, repo: MediaRepository, people: List<Person>, 
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         contentPadding = PaddingValues(vertical = 10.dp, horizontal = 4.dp),
     ) {
-        items(ordered.distinctBy { "${it.id}-${it.type}-${it.role}" }, key = { "${it.id}-${it.type}-${it.role}" }) { person ->
+        items(ordered, key = { "${it.id}-${it.type}-${it.role}" }) { person ->
             Column(Modifier.width(116.dp)) {
                 FocusBox(
                     onClick = { person.id?.let { id -> app.navigator.push(dev.mediacenter.jf.ui.PersonDest(id)) } },
@@ -472,7 +470,6 @@ private fun CastRow(app: AppState, repo: MediaRepository, people: List<Person>, 
         }
     }
 }
-
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable

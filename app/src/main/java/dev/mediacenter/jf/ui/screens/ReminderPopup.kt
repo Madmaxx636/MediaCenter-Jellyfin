@@ -67,7 +67,7 @@ fun ReminderHost() {
     val reminder = due ?: return
     // Someone else has signed in since it came up: it isn't theirs.
     if (app.locked || app.repository == null || app.viewerKey() != reminder.serverId to reminder.userId) {
-        LaunchedEffect(reminder) { if (!app.locked) due = null }
+        LaunchedEffect(reminder, app.locked) { if (!app.locked) due = null }
         return
     }
     val watch = remember(reminder) { FocusRequester() }

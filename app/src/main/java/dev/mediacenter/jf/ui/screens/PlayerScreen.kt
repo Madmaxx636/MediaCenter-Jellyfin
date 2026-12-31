@@ -435,6 +435,7 @@ private fun TransportStrip(
                     val repo = app.repository ?: return@launch
                     runCatching { if (recording) repo.cancelRecording(p, false) else repo.record(p, false) }
                         .onSuccess { recording = !recording }
+                        .onFailure { app.toast = "Couldn't do that: ${it.message ?: "the server didn't answer"}" }
                 }
             }
             StripButton(Glyph.Info, "more info") { program?.let { app.navigator.push(dev.mediacenter.jf.ui.ProgramDest(it.id)) } }
@@ -586,7 +587,6 @@ private fun SubtitleOverlay(pm: PlaybackManager, raised: Boolean) {
     }
 }
 
-/** While scrubbing: where you'll land, with a trickplay frame when the server has them. */
 /**
  * Paused with the controls hidden: what's playing, how far in, the time and when it'll end, over
  * a soft shade at the bottom, with the pause sign, as Media Center showed a paused film.
@@ -636,6 +636,7 @@ private fun PauseInfo(np: NowPlaying, progress: Progress, marks: List<Float>, vi
     }
 }
 
+/** While scrubbing: where you'll land, with a trickplay frame when the server has them. */
 @Composable
 private fun ScrubPreview(target: Long?, progress: Progress, trickplay: TrickplayFrames?, modifier: Modifier, marks: List<Float>) {
     AnimatedVisibility(target != null, modifier, enter = fadeIn(tween(120)), exit = fadeOut(tween(250))) {
@@ -887,7 +888,7 @@ private fun TrackMenu(pm: PlaybackManager, type: Int, modifier: Modifier, onFind
             // Subtitles missing, or not in the right language: look for them online.
             if (onFind != null) {
                 Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(1.dp).background(Color(0x40E6F4FF)))
-                ActionButton("find subtitles online\u2026", onFind, glyph = Glyph.Search)
+                ActionButton("find subtitles online\u2026", onFind, if (options.isEmpty()) Modifier.focusRequester(first) else Modifier, glyph = Glyph.Search)
             }
         }
     }

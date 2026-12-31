@@ -172,9 +172,21 @@ fun CatalogScreen(dest: CatalogDest) {
     var choices by remember { mutableStateOf<List<Pick>?>(null) }
     fun listKey() = "catalog:${dest.prefKey}:$list:${pick?.value}:$sort:$order"
     var items by remember { mutableStateOf(dest.shown?.takeIf { it.first == listKey() }?.second) }
+    // Which list [items] are: a different one starts from its own beginning, the same one refreshed keeps its place.
+    var itemsKey by remember { mutableStateOf(dest.shown?.first) }
     var error by remember { mutableStateOf<String?>(null) }
     var toolbarFocused by remember { mutableStateOf(false) }
-    val firstTool = remember { FocusRequester() }
+    // The toolbar buttons that open menus: closing one without choosing goes back to its button.
+    val tools = remember { mapOf(Menu.View to FocusRequester(), Menu.List to FocusRequester(), Menu.Sort to FocusRequester()) }
+    var closed by remember { mutableStateOf<Menu?>(null) }
+    LaunchedEffect(closed) {
+        val c = closed ?: return@LaunchedEffect
+        tools[c]?.focusWhenReady()
+        closed = null
+    }
+    fun closeMenu() {
+        if (menu == Menu.Choices) menu = Menu.List else { closed = menu; menu = null }
+    }
 
     LaunchedEffect(sort, order, list, pick) {
         error = null
@@ -188,7 +200,7 @@ fun CatalogScreen(dest: CatalogDest) {
         val cacheKey = listKey()
         if (dest.shown?.first != cacheKey) {
             app.accountCache.await()
-            app.accountCache.get(cacheKey, AccountCache.Items)?.let { items = it; dest.shown = cacheKey to it }
+            app.accountCache.get(cacheKey, AccountCache.Items)?.let { items = it; itemsKey = cacheKey; dest.shown = cacheKey to it }
         }
         runCatching {
             when (list) {
@@ -217,16 +229,24 @@ fun CatalogScreen(dest: CatalogDest) {
                     val known = before.associateBy { b -> b.id }
                     fetched.map { f -> known[f.id]?.takeIf { k -> k == f } ?: f }
                 }
+                // The cursor stays on its title, wherever that is in the list now (at the start, on whatever's first).
+                val at = if (itemsKey == cacheKey && dest.focusIndex > 0) items?.getOrNull(dest.focusIndex)?.id else null
+                if (at != null) it.indexOfFirst { t -> t.id == at }.takeIf { i -> i >= 0 }?.let { i -> dest.focusIndex = i }
                 items = it
+                itemsKey = cacheKey
                 dest.shown = cacheKey to it
                 if (dest.focusIndex > it.lastIndex) dest.focusIndex = 0
                 app.accountCache.put(cacheKey, AccountCache.Items, it)
             }
-            // With the list as last seen already showing, a failed refresh leaves it there.
-            .onFailure { if (it !is kotlinx.coroutines.CancellationException && items == null) error = it.message ?: "Couldn't load this library." }
+            // With this list as last seen already showing, a failed refresh leaves it there (another list doesn't stand in for it).
+            .onFailure {
+                if (it is kotlinx.coroutines.CancellationException || (items != null && itemsKey == cacheKey)) return@onFailure
+                items = null
+                error = it.message ?: "Couldn't load this library."
+            }
     }
 
-    BackHandler(enabled = menu != null) { app.sounds.back(); menu = if (menu == Menu.Choices) Menu.List else null }
+    BackHandler(enabled = menu != null) { app.sounds.back(); closeMenu() }
 
     // A tile's own title ("favorite movies") while its list is showing; the library's once another list is chosen.
     val title = dest.title?.takeIf { list == dest.start } ?: ((lib.name ?: if (isShows) "tv series" else "movies").lowercase() + " library")
@@ -250,7 +270,7 @@ fun CatalogScreen(dest: CatalogDest) {
             Toolbar(
                 Modifier.padding(start = left, top = 8.dp).alpha(if (hideTools) 0f else 1f)
                     .onFocusChanged { toolbarFocused = it.hasFocus },
-                firstTool,
+                tools,
                 onView = { menu = Menu.View },
                 onList = { menu = Menu.List },
                 onSort = { menu = Menu.Sort },
@@ -263,7 +283,9 @@ fun CatalogScreen(dest: CatalogDest) {
                     error != null -> CenteredMessage("Something went wrong", error)
                     current == null -> CenteredBusy()
                     current.isEmpty() -> CenteredMessage("There's nothing here", "Try a different list option.")
-                    else -> CatalogBody(app, repo, dest, view, current, left)
+                    else -> androidx.compose.runtime.key(itemsKey) {
+                        CatalogBody(app, repo, dest, view, current, left, takeFocus = { !toolbarFocused && menu == null })
+                    }
                 }
             }
         }
@@ -281,9 +303,11 @@ fun CatalogScreen(dest: CatalogDest) {
                     (if (choicesFor == list) choices.orEmpty().indexOfFirst { it.value == pick?.value } else -1)
             }
             DropMenu(
-                shown, selected,
+                shown, selected, busy = m == Menu.Choices && choices == null,
+                modifier =
                 Modifier.align(Alignment.TopStart).padding(start = left + 40.dp, top = 118.dp),
                 onPick = { i ->
+                    val before = listKey() to view
                     when (m) {
                         Menu.View -> { view = CatalogView.entries[i]; s.setLibraryPref(key, "view", view.name); menu = null }
                         Menu.Sort -> {
@@ -312,9 +336,12 @@ fun CatalogScreen(dest: CatalogDest) {
                             menu = null
                         }
                     }
-                    dest.focusIndex = 0
+                    if (menu == null) {
+                        // The choice it was on already: nothing below changes, so the remote goes back to the button.
+                        if (listKey() to view == before) closed = if (m == Menu.Choices) Menu.List else m else dest.focusIndex = 0
+                    }
                 },
-                onCancel = { menu = if (m == Menu.Choices) Menu.List else null },
+                onCancel = ::closeMenu,
             )
             if (m == Menu.Choices && choices == null) {
                 LaunchedEffect(choicesFor) {
@@ -326,7 +353,11 @@ fun CatalogScreen(dest: CatalogDest) {
                             "video type ›" -> VideoTypes.map { Pick(it.first, it.first) }
                             else -> emptyList()
                         }
-                    }.getOrDefault(emptyList())
+                    }.getOrElse {
+                        // Asked again the next time the menu's opened.
+                        choicesFor = ""
+                        emptyList()
+                    }
                 }
             }
         }
@@ -336,7 +367,7 @@ fun CatalogScreen(dest: CatalogDest) {
 @Composable
 private fun Toolbar(
     modifier: Modifier,
-    first: FocusRequester,
+    tools: Map<Menu, FocusRequester>,
     onView: () -> Unit,
     onList: () -> Unit,
     onSort: () -> Unit,
@@ -346,12 +377,12 @@ private fun Toolbar(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         // Two rows of three, as in Media Center: view / list / search, then sort / settings.
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            ToolButton("view", Glyph.Grid, Modifier.focusRequester(first), onView)
-            ToolButton("list", Glyph.ListLines, onClick = onList)
+            ToolButton("view", Glyph.Grid, Modifier.focusRequester(tools.getValue(Menu.View)), onView)
+            ToolButton("list", Glyph.ListLines, Modifier.focusRequester(tools.getValue(Menu.List)), onList)
             ToolButton("search", Glyph.Search, onClick = onSearch)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            ToolButton("sort", Glyph.Sort, onClick = onSort)
+            ToolButton("sort", Glyph.Sort, Modifier.focusRequester(tools.getValue(Menu.Sort)), onSort)
             ToolButton("settings", Glyph.Settings, onClick = onSettings)
         }
     }
@@ -371,7 +402,7 @@ private fun ToolButton(label: String, glyph: Glyph, modifier: Modifier = Modifie
 
 /** Media Center's drop-down: a glass panel of choices with "cancel" at the bottom. */
 @Composable
-private fun DropMenu(options: List<String>, selected: Int, modifier: Modifier, onPick: (Int) -> Unit, onCancel: () -> Unit) {
+private fun DropMenu(options: List<String>, selected: Int, busy: Boolean, modifier: Modifier, onPick: (Int) -> Unit, onCancel: () -> Unit) {
     val focus = remember(options) { FocusRequester() }
     LaunchedEffect(options) { focus.focusWhenReady() }
     Column(
@@ -384,7 +415,8 @@ private fun DropMenu(options: List<String>, selected: Int, modifier: Modifier, o
             .focusGroup()
             .verticalScroll(rememberScrollState()),
     ) {
-        if (options.isEmpty()) CenteredBusyInline()
+        if (busy) CenteredBusyInline()
+        else if (options.isEmpty()) WText("There's nothing here", WmcType.Label, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), color = Wmc.TextDim)
         options.forEachIndexed { i, label ->
             FocusBox(
                 onClick = { onPick(i) }, fill = true, scale = 1.01f, corner = 3.dp,
@@ -399,7 +431,7 @@ private fun DropMenu(options: List<String>, selected: Int, modifier: Modifier, o
             }
         }
         Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(1.dp).background(Color(0x40E6F4FF)))
-        FocusBox(onClick = onCancel, fill = true, scale = 1.01f, corner = 3.dp, modifier = Modifier.fillMaxWidth()) { f ->
+        FocusBox(onClick = onCancel, fill = true, scale = 1.01f, corner = 3.dp, modifier = Modifier.fillMaxWidth().then(if (options.isEmpty()) Modifier.focusRequester(focus) else Modifier)) { f ->
             WText("Cancel", WmcType.Label, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), color = if (f) Wmc.Text else Wmc.TextDim)
         }
     }
@@ -443,12 +475,15 @@ private fun CatalogBody(
     view: CatalogView,
     items: List<BaseItem>,
     left: Dp,
+    /** False while the remote is on the toolbar or in a menu: a list arriving then doesn't take it away. */
+    takeFocus: () -> Boolean,
 ) {
     // Read only by the details and the footer (WithFocused): moving the cursor mustn't rebuild the wall of covers.
     val focused = remember(items) { mutableStateOf(items.getOrNull(dest.focusIndex)) }
     val restore = remember { FocusRequester() }
     val restoreIndex = remember(items, view) { dest.focusIndex.coerceIn(0, items.lastIndex) }
-    LaunchedEffect(items, view) { restore.focusWhenReady() }
+    val keys = remember(items) { keysOf(items) }
+    LaunchedEffect(items, view) { if (takeFocus()) restore.focusWhenReady() }
 
     fun open(item: BaseItem) = app.open(item, items, dest.view)
     val onFocus: (Int, BaseItem) -> Unit = { i, item ->
@@ -459,13 +494,14 @@ private fun CatalogBody(
     when (view) {
         CatalogView.ListDetails -> Row(Modifier.fillMaxSize().padding(start = left, end = ScreenPadH, bottom = 24.dp)) {
             val listState = rememberLazyListState(restoreIndex)
+            LaunchedEffect(items) { if (restoreIndex == 0) listState.scrollToItem(0) }
             LazyColumn(
                 state = listState,
                 modifier = Modifier.width(420.dp).fillMaxHeight().focusRestorer(restore),
                 contentPadding = PaddingValues(vertical = 12.dp, horizontal = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                itemsIndexed(items, key = { i, it -> "${it.id}#$i" }) { i, item ->
+                itemsIndexed(items, key = { i, _ -> keys[i] }) { i, item ->
                     FocusBox(
                         onClick = { open(item) }, onLongClick = { app.showItemMenu(item, items, dest.view) }, onFocus = { onFocus(i, item) }, fill = true, scale = 1.02f, corner = 4.dp,
                         modifier = Modifier.fillMaxWidth().then(if (i == restoreIndex) Modifier.focusRequester(restore) else Modifier),
@@ -500,6 +536,8 @@ private fun CatalogBody(
             val imageHeight = with(LocalDensity.current) { ((tileH.toPx() * 1.15f / 60).toInt() + 1) * 60 }
             // The covers just off either side are made ready while nothing else is going on, not as the remote reaches them.
             val gridState = rememberLazyGridState(remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.25f) }, restoreIndex)
+            // At the start, something newly added comes in at the front, in view.
+            LaunchedEffect(items) { if (restoreIndex == 0) gridState.scrollToItem(0) }
             // Opening: the covers nearest the cursor first, then a few more each frame, rather than all in one long one.
             val ready = remember { androidx.compose.runtime.mutableIntStateOf(rows * 2) }
             LaunchedEffect(Unit) {
@@ -542,7 +580,7 @@ private fun CatalogBody(
                         verticalArrangement = Arrangement.spacedBy(gap),
                         modifier = Modifier.placeCoverRows(layout) { dest.focusIndex }.focusRestorer(restore),
                     ) {
-                        itemsIndexed(items, key = { i, it -> "${it.id}#$i" }, contentType = { _, _ -> "cover" }) { i, item ->
+                        itemsIndexed(items, key = { i, _ -> keys[i] }, contentType = { _, _ -> "cover" }) { i, item ->
                             FocusBox(
                                 onClick = { open(item) }, onLongClick = { app.showItemMenu(item, items, dest.view) }, onFocus = { onFocus(i, item) },
                                 scale = 1.16f, corner = 1.dp, artwork = true,

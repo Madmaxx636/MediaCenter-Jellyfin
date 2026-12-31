@@ -879,3 +879,4 @@ passer le résumé
 passer l'aperçu
 passer la publicité
 passer
+Cette chaîne n’émet plus. Essayez-en une autre ou revenez plus tard.

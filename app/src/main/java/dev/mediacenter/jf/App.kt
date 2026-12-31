@@ -264,6 +264,12 @@ class AppState(private val app: App) {
     /** A short confirmation along the bottom of the screen ("Added … to the queue"). */
     var toast by mutableStateOf<String?>(null)
 
+    /** A slide show is running: the screensaver stays away, as it does from a video. */
+    var slideShowOn = false
+
+    /** Goes up when a recording is set or cancelled from a menu, so the guide shows it. */
+    var recordingsChanged by androidx.compose.runtime.mutableIntStateOf(0)
+
     /** Watched and favourite marks changed from a hold-OK menu, shown until the lists are loaded again. */
     val userDataEdits = androidx.compose.runtime.mutableStateMapOf<String, dev.mediacenter.jf.data.UserData>()
 
@@ -483,7 +489,7 @@ class AppState(private val app: App) {
         val inUse = currentServer()?.id == server.id
         store.setAddress(server.id, url) ?: return
         val current = store.load()
-        if (inUse && current != null) signIn(current.copy(serverUrl = url), resetNavigation = false)
+        if (inUse && current != null) signIn(current.copy(serverUrl = url), imageTag = currentUser()?.imageTag, resetNavigation = false)
     }
 
     /** Forgets a server and everyone saved on it; if it's the one in use, goes back to the server list. */
@@ -499,12 +505,12 @@ class AppState(private val app: App) {
         val you = currentServer()?.id == server.id && store.load()?.userId == user.id
         store.forgetUser(server.id, user.id)
         accountCache.forget(dev.mediacenter.jf.data.AccountCache.key(server.id, user.id))
-        if (you) switchUser()
+        if (you) switchUser(keep = false)
     }
 
     /** Back to the "who's watching" list of the server you're on (or the server list, from the demo). */
-    fun switchUser() {
-        keepAccount()
+    fun switchUser(keep: Boolean = true) {
+        if (keep) keepAccount()
         val current = store.load()
         val repo = repository
         switchingServer = if (repo?.isDemo == false && current != null) store.server(current.serverId.ifEmpty { current.serverUrl }) else null

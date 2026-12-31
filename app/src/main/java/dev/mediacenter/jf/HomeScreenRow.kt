@@ -68,8 +68,9 @@ object HomeScreenRow {
         val dismissed = prefs.getStringSet("dismissed", emptySet()).orEmpty().associate { it.substringBeforeLast('@') to it.substringAfterLast('@') }.toMutableMap()
 
         val wanted = if (repo == null) emptyList() else {
-            val resume = runCatching { repo.resume() }.getOrDefault(emptyList()).filter { it.type == "Movie" || it.type == "Episode" || it.type == "Video" }
-            val next = runCatching { repo.nextUp(limit = 12) }.getOrDefault(emptyList()).filter { n -> resume.none { it.id == n.id } }
+            // If the server can't be asked, this stops here and the row stays as it was.
+            val resume = repo.resume().filter { it.type == "Movie" || it.type == "Episode" || it.type == "Video" }
+            val next = repo.nextUp(limit = 12).filter { n -> resume.none { it.id == n.id } }
             resume.map { it to true } + next.map { it to false }
         }.take(20)
 

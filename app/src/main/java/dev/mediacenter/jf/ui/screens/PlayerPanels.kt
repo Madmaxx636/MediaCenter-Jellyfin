@@ -356,8 +356,10 @@ internal fun SubtitleSearchPanel(pm: PlaybackManager, item: BaseItem, modifier: 
     LaunchedEffect(language) {
         results = null
         status = "searching…"
+        // Stepping through the languages only searches in the one stopped at: these services limit how often they're asked.
+        if (language != start) kotlinx.coroutines.delay(600)
         try {
-            results = repo.searchSubtitles(item.id, language)
+            results = repo.searchSubtitles(item.id, language).distinctBy { it.id }
             status = if (results!!.isEmpty()) "Nothing found in ${languageName(language)}. (The server needs a subtitle plugin, such as OpenSubtitles, under Dashboard › Plugins.)" else null
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e

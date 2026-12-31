@@ -54,11 +54,6 @@ class LibraryDest(
     var jump by mutableIntStateOf(-1)
 }
 
-/** [preview] is the list item that was selected, shown instantly while the full item loads. */
-/**
- * A movie or TV library in My Movies / Media Center style: toolbar (view, list,
- * sort, search, settings), six layouts, and per-library remembered choices.
- */
 /**
  * A movie or TV library with Media Center's toolbar. [start] opens it on one of its lists
  * (favorites, last added, continue watching, next up) under its own [title]; its view, sort
@@ -73,6 +68,7 @@ class CatalogDest(val view: BaseItem, val start: String? = null, val title: Stri
     var shown: Pair<String, List<BaseItem>>? = null
 }
 
+/** [preview] is the list item that was selected, shown instantly while the full item loads. */
 class DetailsDest(val itemId: String, val preview: BaseItem? = null) : Destination()
 
 class SeriesDest(val seriesId: String) : Destination() {
@@ -121,6 +117,10 @@ class SearchDest : Destination() {
     var query by androidx.compose.runtime.mutableStateOf("")
     var pivot by mutableIntStateOf(0)
     var results by androidx.compose.runtime.mutableStateOf<List<BaseItem>?>(null)
+
+    /** What [results] are for, and which of them has the cursor, for coming back to. */
+    var searched = ""
+    var focusIndex = 0
 }
 
 class Navigator {

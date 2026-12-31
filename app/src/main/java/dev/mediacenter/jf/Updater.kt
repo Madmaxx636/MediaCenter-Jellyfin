@@ -177,7 +177,7 @@ class Updater(private val context: Context) {
 
     /** The update's compile profile, if it has one and it's intact. The update goes ahead without it otherwise. */
     private fun profile(update: AppUpdate): File? {
-        if (prefs.getBoolean("noProfile", false)) return null
+        if (prefs.getInt("noProfileFrom", 0) == BuildConfig.VERSION_CODE) return null
         val url = update.profileUrl ?: return null
         val sums = update.sumsUrl ?: return null
         return runCatching {
@@ -193,7 +193,7 @@ class Updater(private val context: Context) {
 
     /** An install failed: if it had a compile profile with it, the next try goes without, in case that was why. */
     fun installFailed() {
-        if (prefs.getBoolean("sentProfile", false)) prefs.edit { putBoolean("noProfile", true) }
+        if (prefs.getBoolean("sentProfile", false)) prefs.edit { putInt("noProfileFrom", BuildConfig.VERSION_CODE) }
     }
 
     private fun startInstall(file: File, profile: File?) {

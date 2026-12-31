@@ -112,7 +112,7 @@ private enum class TileLayout {
 private class Category(val title: String, val items: List<StripItem>)
 
 @kotlinx.serialization.Serializable
-private class StartData(
+private data class StartData(
     val views: List<BaseItem>,
     val resume: List<BaseItem>,
     val nextUp: List<BaseItem>,
@@ -153,9 +153,17 @@ fun StartScreen(dest: StartDest) {
             app.accountCache.await()
             value = app.accountCache.get("start", StartData.serializer())?.also { dest.cache = it }
         }
-        value = loadStart(repo).also {
-            dest.cache = it
-            if (it.error == null) app.accountCache.put("start", StartData.serializer(), it)
+        while (true) {
+            val fresh = loadStart(repo)
+            // The server not answering just now leaves the menu as it was, with word of it, and tries again.
+            val shown = value?.takeIf { fresh.error != null && it.views.isNotEmpty() }?.copy(error = fresh.error) ?: fresh
+            value = shown
+            dest.cache = shown
+            if (fresh.error == null) {
+                app.accountCache.put("start", StartData.serializer(), fresh)
+                break
+            }
+            kotlinx.coroutines.delay(20_000)
         }
     }
     // Rebuilt when what's playing changes (its picture is on the now playing tile) or the queue gains a second item.

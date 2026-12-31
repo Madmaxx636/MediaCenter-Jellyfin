@@ -131,11 +131,11 @@ private fun AppState.itemChoices(
                 val channels = repo.channels()
                 channels.firstOrNull { it.id == item.channelId }?.let { watchLiveTv(channels, it) }
             }
-            if (item.timerId != null) add("don't record", Glyph.Record) { repo.cancelRecording(item, series = false); toast = "“$name” won't be recorded" }
-            else add("record", Glyph.Record) { repo.record(item, series = false); toast = "“$name” will be recorded" }
+            if (item.timerId != null) add("don't record", Glyph.Record) { repo.cancelRecording(item, series = false); recordingsChanged++; toast = "“$name” won't be recorded" }
+            else add("record", Glyph.Record) { repo.record(item, series = false); recordingsChanged++; toast = "“$name” will be recorded" }
             if (item.isSeries == true) {
-                if (item.seriesTimerId != null) add("stop recording series", Glyph.Record) { repo.cancelRecording(item, series = true); toast = "Stopped recording the series" }
-                else add("record series", Glyph.Record) { repo.record(item, series = true); toast = "The series will be recorded" }
+                if (item.seriesTimerId != null) add("stop recording series", Glyph.Record) { repo.cancelRecording(item, series = true); recordingsChanged++; toast = "Stopped recording the series" }
+                else add("record series", Glyph.Record) { repo.record(item, series = true); recordingsChanged++; toast = "The series will be recorded" }
             }
             if (canRemind(item)) add(if (reminders.has(item.id)) "don't remind me" else "remind me", Glyph.Bell) { toggleReminder(item) }
             add("more info", Glyph.Info) { navigator.push(ProgramDest(item.id)) }
