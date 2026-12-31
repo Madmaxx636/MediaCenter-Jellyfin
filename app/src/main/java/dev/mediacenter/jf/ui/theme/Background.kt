@@ -6,16 +6,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * The backdrop behind every screen. It is static on purpose: a full-screen
@@ -78,19 +74,3 @@ private fun DrawScope.drawPicture(picture: androidx.compose.ui.graphics.ImageBit
 
 /** The chosen wallpaper (settings › general): Media Center's blue glow unless another is picked. */
 fun DrawScope.drawBackdrop() = drawWallpaper(Wmc.palette, Wmc.wallpaperStyle)
-
-/** Draws [block] into a new bitmap of [size]; null if the size is empty. */
-fun androidx.compose.ui.draw.CacheDrawScope.rasterize(
-    size: androidx.compose.ui.geometry.Size,
-    layoutDirection: androidx.compose.ui.unit.LayoutDirection,
-    block: DrawScope.() -> Unit,
-): androidx.compose.ui.graphics.ImageBitmap? {
-    val w = kotlin.math.ceil(size.width).toInt()
-    val h = kotlin.math.ceil(size.height).toInt()
-    if (w <= 0 || h <= 0) return null
-    val bitmap = androidx.compose.ui.graphics.ImageBitmap(w, h)
-    androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(
-        this, layoutDirection, androidx.compose.ui.graphics.Canvas(bitmap), size, block,
-    )
-    return bitmap
-}

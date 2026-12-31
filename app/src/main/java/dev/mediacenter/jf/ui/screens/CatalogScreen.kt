@@ -169,7 +169,8 @@ fun CatalogScreen(dest: CatalogDest) {
     // The list whose choices the second menu shows, and the choices once loaded.
     var choicesFor by remember { mutableStateOf("") }
     var choices by remember { mutableStateOf<List<Pick>?>(null) }
-    var items by remember { mutableStateOf<List<BaseItem>?>(null) }
+    fun listKey() = "catalog:${dest.prefKey}:$list:${pick?.value}:$sort:$order"
+    var items by remember { mutableStateOf(dest.shown?.takeIf { it.first == listKey() }?.second) }
     var error by remember { mutableStateOf<String?>(null) }
     var focused by remember { mutableStateOf<BaseItem?>(null) }
     var toolbarFocused by remember { mutableStateOf(false) }
@@ -184,9 +185,11 @@ fun CatalogScreen(dest: CatalogDest) {
         val episodes = ItemQuery(lib.id, listOf("Episode"), sortBy = "DatePlayed", descending = true, limit = 200)
         val value = pick?.value
         // This list as it was last seen (kept across switching users and servers), while it's fetched afresh.
-        val cacheKey = "catalog:${dest.prefKey}:$list:$value:$sort:$order"
-        app.accountCache.await()
-        app.accountCache.get(cacheKey, AccountCache.Items)?.let { items = it }
+        val cacheKey = listKey()
+        if (dest.shown?.first != cacheKey) {
+            app.accountCache.await()
+            app.accountCache.get(cacheKey, AccountCache.Items)?.let { items = it; dest.shown = cacheKey to it }
+        }
         runCatching {
             when (list) {
                 "next up" -> repo.nextUp(lib.id, 100)
@@ -209,6 +212,7 @@ fun CatalogScreen(dest: CatalogDest) {
         }
             .onSuccess {
                 items = it
+                dest.shown = cacheKey to it
                 if (dest.focusIndex > it.lastIndex) dest.focusIndex = 0
                 app.accountCache.put(cacheKey, AccountCache.Items, it)
             }

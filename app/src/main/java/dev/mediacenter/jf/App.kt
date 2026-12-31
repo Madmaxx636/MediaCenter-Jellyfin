@@ -50,9 +50,17 @@ class App : Application(), SingletonImageLoader.Factory {
         ImageLoader.Builder(context)
             .crossfade(250)
             // Artwork over the same connection setup as the API (including the older-Android HTTPS fix).
+            // Ten pictures at a time rather than five, so a wall of posters fills in sooner.
             .components {
                 add(coil3.network.ktor3.KtorNetworkFetcherFactory(httpClient = {
-                    io.ktor.client.HttpClient(io.ktor.client.engine.okhttp.OkHttp) { engine { config { dev.mediacenter.jf.data.Tls.apply(this) } } }
+                    io.ktor.client.HttpClient(io.ktor.client.engine.okhttp.OkHttp) {
+                        engine {
+                            config {
+                                dev.mediacenter.jf.data.Tls.apply(this)
+                                dispatcher(okhttp3.Dispatcher().apply { maxRequestsPerHost = 10 })
+                            }
+                        }
+                    }
                 }))
             }
             // Decoded artwork kept in memory, sized to the TV: more on roomy ones, less on 1 GB boxes.
@@ -231,6 +239,12 @@ class AppState(private val app: App) {
      * (and power saving) still happens overnight. Any button, or something playing, clears it.
      */
     var idleLong by mutableStateOf(false)
+
+    /** Set once the screensaver has faded all the way in. */
+    var saverSettled by mutableStateOf(false)
+
+    /** True while the screensaver hides everything else, so the screen under it needn't move or be drawn. */
+    val saverCovers get() = screensaver && saverSettled
 
     /** A short confirmation along the bottom of the screen ("Added … to the queue"). */
     var toast by mutableStateOf<String?>(null)

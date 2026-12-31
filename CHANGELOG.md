@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.2
+
+**Faster and smoother**
+- **Going back to a film or TV library** shows it straight away. Its whole list used to be unpacked again
+  first, which froze the screen for a moment on large libraries.
+- **Opening and refreshing the start menu and libraries** no longer holds up the picture while the lists
+  are saved for next time.
+- **Settings and other large glass panels** are drawn once by the graphics chip, instead of being drawn
+  by the processor each time their size changes.
+- **The screensaver** has the TV to itself: the start menu's ribbons no longer keep moving, unseen, behind it.
+- **Posters** load ten at a time instead of five, and lists from the server are a little smaller.
+
+**Cleaned up**
+- Unused code and an unused library are gone, and the log now names a screen that was slow to open.
+
 ## 1.5.1
 
 **Fixed**

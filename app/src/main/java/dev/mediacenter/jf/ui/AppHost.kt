@@ -64,7 +64,7 @@ fun AppHost() {
     ) {
         // The screen underneath loads while the intro plays, and is revealed as it hands over. While the
         // intro covers the whole screen, it isn't drawn at all (a clear layer is skipped outright).
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (app.introCovers) 0f else 1f }) {
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (app.introCovers || app.saverCovers) 0f else 1f }) {
             if (app.repository == null) LoginScreen() else if (app.locked) dev.mediacenter.jf.ui.screens.LockScreen() else Screens()
         }
         // Signing in has nothing to load first; the intro needn't wait for it.
@@ -88,6 +88,10 @@ fun AppHost() {
                 val playing = np != null && app.playback.player.isPlaying
                 app.idleLong = idle >= 4 * 3_600_000L && !playing
             }
+        }
+        LaunchedEffect(app.screensaver) {
+            app.saverSettled = false
+            if (app.screensaver) { kotlinx.coroutines.delay(1_700); app.saverSettled = true }
         }
         androidx.compose.animation.AnimatedVisibility(
             app.screensaver,

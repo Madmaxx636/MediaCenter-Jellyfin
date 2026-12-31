@@ -121,7 +121,7 @@ class JellyfinRepository(
     override suspend fun people(role: String?): List<BaseItem> =
         api.get<ItemsResult>(
             session, "/Persons",
-            user + mapOf("personTypes" to role, "limit" to 1500, "enableImageTypes" to "Primary", "fields" to "PrimaryImageAspectRatio"),
+            user + mapOf("personTypes" to role, "limit" to 1500, "enableImageTypes" to "Primary"),
         ).items.map { it.copy(type = "Person") }
 
     override suspend fun composers(parentId: String): List<BaseItem> =
@@ -496,7 +496,7 @@ class JellyfinRepository(
 
     companion object {
         // Galleries only need what the footer shows; details pages fetch the full item.
-        const val ListFields = "DateCreated,ChildCount,PrimaryImageAspectRatio"
+        const val ListFields = "DateCreated,ChildCount"
         const val ImageTypes = "Primary,Backdrop,Thumb,Logo"
         const val MaxBitrate = AutoTune.MaxBitrate
 

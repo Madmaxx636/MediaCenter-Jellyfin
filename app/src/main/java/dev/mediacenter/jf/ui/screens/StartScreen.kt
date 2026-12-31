@@ -16,7 +16,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -64,7 +62,6 @@ import dev.mediacenter.jf.AppState
 import dev.mediacenter.jf.LocalAppState
 import dev.mediacenter.jf.data.BaseItem
 import dev.mediacenter.jf.data.MediaRepository
-import dev.mediacenter.jf.data.backdropUrl
 import dev.mediacenter.jf.data.posterUrl
 import dev.mediacenter.jf.ui.components.aeroGlass
 import dev.mediacenter.jf.data.thumbUrl
@@ -83,7 +80,6 @@ import dev.mediacenter.jf.ui.components.TopChrome
 import dev.mediacenter.jf.ui.components.WText
 import dev.mediacenter.jf.ui.components.focusFrame
 import dev.mediacenter.jf.ui.components.focusWhenReady
-import dev.mediacenter.jf.ui.components.tryFocus
 import dev.mediacenter.jf.ui.theme.Wmc
 import dev.mediacenter.jf.ui.theme.WmcType
 import kotlinx.coroutines.async
@@ -170,7 +166,7 @@ fun StartScreen(dest: StartDest) {
     Box(Modifier.fillMaxSize()) {
         // The intro's ribbons carry on behind the menu (not over a video playing behind it).
         if (app.settings.animatedBackground.value && !dev.mediacenter.jf.ui.LocalVideoBehind.current) {
-            dev.mediacenter.jf.ui.theme.RibbonBackdrop(Modifier.fillMaxSize(), fadeIn = { app.introHandoff })
+            dev.mediacenter.jf.ui.theme.RibbonBackdrop(Modifier.fillMaxSize(), paused = app.saverCovers, fadeIn = { app.introHandoff })
         }
         TopChrome(showBack = false)
         // A notice from the server (or of a newer version), once the intro is over.

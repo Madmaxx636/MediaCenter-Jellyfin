@@ -74,10 +74,6 @@ class SessionStore(context: Context) {
 
     private fun persistServers() = prefs.edit { putString("servers", json.encodeToString(servers.toList())) }
 
-    var lastServerUrl: String
-        get() = prefs.getString("last_server", "") ?: ""
-        set(value) = prefs.edit { putString("last_server", value) }
-
     var lastChannelId: String?
         get() = prefs.getString("last_channel", null)
         set(value) = prefs.edit { putString("last_channel", value) }
@@ -102,7 +98,6 @@ class SessionStore(context: Context) {
             putString("user_id", session.userId)
             putString("user_name", session.userName)
             putString("token", session.token)
-            putString("last_server", session.serverUrl)
         }
         remember(session, imageTag)
     }

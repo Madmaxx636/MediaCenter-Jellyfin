@@ -16,8 +16,8 @@ android {
         // boxes (and Fire TV) run it too.
         minSdk = 23
         targetSdk = 36
-        versionCode = 45
-        versionName = "1.5.1"
+        versionCode = 46
+        versionName = "1.5.2"
     }
 
     // Release signing comes from signing/keystore.properties, which stays out of git.
@@ -112,7 +112,6 @@ dependencies {
 
     implementation(platform(libs.compose.bom))
     implementation(libs.bundles.compose)
-    debugImplementation(libs.compose.ui.tooling)
 
     implementation(libs.bundles.media3)
     implementation(libs.bundles.coil)

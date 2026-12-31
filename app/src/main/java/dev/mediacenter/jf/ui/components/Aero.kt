@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.mediacenter.jf.ui.theme.Wmc
@@ -35,9 +36,10 @@ fun Modifier.aeroGlass(
     // Bumped when this panel's glass bitmap has been drawn in the background, so it's swapped in.
     val ready = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val lastSize = remember { arrayOf(Size.Zero) }
+    val settled = remember { arrayOf(Size.Zero) }
     // The dark base under the tint, in the wallpaper's colour too.
     val base = Wmc.themed(Color(if (strong) 0xC0041430 else 0x80051838))
-    glassModifier(corner, tint, base, streaks, ready, lastSize)
+    glassModifier(corner, tint, base, streaks, ready, lastSize, settled)
 }
 
 private fun Modifier.glassModifier(
@@ -47,6 +49,7 @@ private fun Modifier.glassModifier(
     streaks: Boolean,
     ready: androidx.compose.runtime.MutableIntState,
     lastSize: Array<Size>,
+    settled: Array<Size>,
 ): Modifier = drawWithCache {
     ready.intValue // read, so a finished background drawing rebuilds this
     val r = corner.toPx()
@@ -57,14 +60,37 @@ private fun Modifier.glassModifier(
 
     val paint = glassPaint(w, h, r, tint, base, streaks)
 
-    // The glass under the content is drawn once per size into a bitmap, so each frame costs one
+    // A large panel is kept as a layer the graphics chip draws once and then reuses. While the panel is changing
+    // size it's drawn directly instead, as a new layer for every step would cost more than it saves.
+    val large = w * h >= LayerFrom
+    var layer: androidx.compose.ui.graphics.layer.GraphicsLayer? = null
+    if (large) {
+        val requested = size
+        if (lastSize[0] == Size.Zero) settled[0] = requested
+        lastSize[0] = requested
+        if (settled[0] == requested) {
+            layer = obtainGraphicsLayer().apply {
+                compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
+                record { paint() }
+            }
+        } else {
+            settleHandler.postDelayed({
+                if (lastSize[0] == requested && settled[0] != requested) {
+                    settled[0] = requested
+                    ready.intValue++
+                }
+            }, 160)
+        }
+    }
+
+    // A small panel's glass is drawn once per size into a bitmap, so each frame costs one
     // texture copy instead of four gradient fills and a path clip; the bitmaps are kept across
     // screens (GlassCache). Drawing that bitmap is slow in software on TV processors, so it's done
     // on a background thread once the panel's size has settled; until then the graphics chip draws
     // the same glass directly. The main thread never waits on it.
     val key = GlassKey(size.width.toInt(), size.height.toInt(), r, tint.value, base.value, streaks)
-    val glass = GlassCache.get(key)
-    if (glass == null) {
+    val glass = if (large) null else GlassCache.get(key)
+    if (glass == null && !large) {
         // Captured now: "size" on this scope always reads the panel's current size.
         val requested = size
         lastSize[0] = requested
@@ -75,7 +101,8 @@ private fun Modifier.glassModifier(
     }
 
     onDrawWithContent {
-        if (glass != null) drawImage(glass) else paint()
+        val kept = layer
+        if (kept != null) drawLayer(kept) else if (glass != null) drawImage(glass) else paint()
         drawContent()
         // Two-tone edge: a dark hairline outside and a bright one just inside.
         drawRoundRect(Color(0xB0000814), cornerRadius = radius, style = Stroke(inner))
@@ -88,6 +115,11 @@ private fun Modifier.glassModifier(
         )
     }
 }
+
+/** Panels of at least this many pixels are kept as layers; smaller ones, often many alike, share bitmaps. */
+private const val LayerFrom = 160_000f
+
+private val settleHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
 /**
  * The glass under the content, as drawing commands. Built separately for the screen and for the

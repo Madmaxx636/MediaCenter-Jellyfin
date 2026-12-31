@@ -91,8 +91,6 @@ object Wmc {
         return floatArrayOf(hue, if (max == 0f) 0f else d / max, max)
     }
 
-    val Green = Color(0xFF4DBB36)
-    val GreenDark = Color(0xFF1E6E12)
     val Warning = Color(0xFFFFC66B)
 }
 

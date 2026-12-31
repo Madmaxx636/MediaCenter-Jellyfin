@@ -28,7 +28,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -43,9 +42,6 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import dev.mediacenter.jf.ui.components.PivotBar
 import dev.mediacenter.jf.ui.components.GlyphIcon
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -59,7 +55,6 @@ import dev.mediacenter.jf.AppState
 import dev.mediacenter.jf.LocalAppState
 import dev.mediacenter.jf.data.BaseItem
 import dev.mediacenter.jf.data.ImageKind
-import dev.mediacenter.jf.data.ItemQuery
 import dev.mediacenter.jf.data.MediaRepository
 import dev.mediacenter.jf.data.MediaStream
 import dev.mediacenter.jf.data.Person
@@ -67,8 +62,6 @@ import dev.mediacenter.jf.data.backdropUrl
 import dev.mediacenter.jf.data.posterUrl
 import dev.mediacenter.jf.data.thumbUrl
 import dev.mediacenter.jf.ui.DetailsDest
-import dev.mediacenter.jf.ui.LibraryDest
-import dev.mediacenter.jf.ui.Pivot
 import dev.mediacenter.jf.ui.SeriesDest
 import dev.mediacenter.jf.ui.components.ActionButton
 import dev.mediacenter.jf.ui.components.Artwork
@@ -76,19 +69,16 @@ import dev.mediacenter.jf.ui.components.CenteredBusy
 import dev.mediacenter.jf.ui.components.CenteredMessage
 import dev.mediacenter.jf.ui.components.FocusBox
 import dev.mediacenter.jf.ui.components.Glyph
-import dev.mediacenter.jf.ui.components.Reflected
 import dev.mediacenter.jf.ui.components.ScreenPadH
 import dev.mediacenter.jf.ui.components.TopChrome
 import dev.mediacenter.jf.ui.components.WText
 import dev.mediacenter.jf.ui.components.formatDuration
 import dev.mediacenter.jf.ui.components.formatTime
 import dev.mediacenter.jf.ui.components.focusWhenReady
-import dev.mediacenter.jf.ui.components.tryFocus
 import dev.mediacenter.jf.ui.theme.Wmc
 import dev.mediacenter.jf.ui.theme.WmcType
 import kotlinx.coroutines.launch
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 
@@ -443,10 +433,6 @@ private fun subtitleLabel(streams: List<MediaStream>): String? {
     if (langs.isEmpty()) return null
     return if (langs.size > 4) langs.take(4).joinToString(", ") + " +${langs.size - 4}" else langs.joinToString(", ")
 }
-
-@Composable
-private fun SectionTitle(text: String) =
-    WText(text, WmcType.Heading, Modifier.padding(top = 30.dp, bottom = 8.dp), color = Wmc.TextDim)
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable

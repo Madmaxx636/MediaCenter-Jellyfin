@@ -68,6 +68,9 @@ class CatalogDest(val view: BaseItem, val start: String? = null, val title: Stri
     val prefKey get() = if (start == null) view.id else "${view.id}:$start"
     var focusIndex by mutableIntStateOf(0)
     val details = mutableStateMapOf<String, BaseItem>()
+
+    /** The list last shown and what it was of, so coming back to the library shows it at once. */
+    var shown: Pair<String, List<BaseItem>>? = null
 }
 
 class DetailsDest(val itemId: String, val preview: BaseItem? = null) : Destination()

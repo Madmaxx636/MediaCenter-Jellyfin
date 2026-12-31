@@ -179,7 +179,8 @@ private fun easeOut(x: Float) = 1f - (1f - x) * (1f - x) * (1f - x)
  * The intro's ribbons of light, carried on behind the start menu. Each one sweeps in
  * from the left with a glint at its head, sways gently, has a glint run along it now
  * and then, fades, and sweeps in again; they're staggered, so something is always
- * moving left to right. [fadeIn] (0..1) brings them in as the intro hands over.
+ * moving left to right. [fadeIn] (0..1) brings them in as the intro hands over;
+ * [paused] holds them still while something covers them.
  *
  * Cheap enough for every frame on a TV chip: each ribbon's glow is drawn once into
  * a half-size bitmap of just its strip, and after that only moved and faded. The thin bright thread and
@@ -187,9 +188,10 @@ private fun easeOut(x: Float) = 1f - (1f - x) * (1f - x) * (1f - x)
  * only while drawing.
  */
 @Composable
-fun RibbonBackdrop(modifier: Modifier = Modifier, fadeIn: () -> Float = { 1f }) {
+fun RibbonBackdrop(modifier: Modifier = Modifier, paused: Boolean = false, fadeIn: () -> Float = { 1f }) {
     val clock = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(paused) {
+        if (paused) return@LaunchedEffect
         // Seconds within the hour: every period below divides 3600, so the wrap is seamless.
         while (true) withFrameNanos { clock.floatValue = (it / 1_000_000L % 3_600_000L) / 1000f }
     }

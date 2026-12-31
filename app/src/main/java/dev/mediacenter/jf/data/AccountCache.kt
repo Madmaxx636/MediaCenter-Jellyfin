@@ -2,6 +2,7 @@ package dev.mediacenter.jf.data
 
 import dev.mediacenter.jf.AppLog
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
@@ -24,6 +25,12 @@ class AccountCache(context: android.content.Context) {
     private val entries = LinkedHashMap<String, String>(32, 0.75f, true)
     private var size = 0L
 
+    /** Goes up whenever the lists change hands, so one still being packed for the last person isn't put in with the next one's. */
+    private var generation = 0
+
+    /** Packing a big library takes long enough to drop frames, so it's done here, one list at a time. */
+    private val packing = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default.limitedParallelism(1))
+
     /** Reading a switched-to account's file, which screens wait for before looking here. */
     @Volatile var restoring: kotlinx.coroutines.Job? = null
 
@@ -31,15 +38,24 @@ class AccountCache(context: android.content.Context) {
         restoring?.join()
     }
 
-    @Synchronized
-    fun <T> get(key: String, serializer: KSerializer<T>): T? =
-        entries[key]?.let { runCatching { JellyfinJson.decodeFromString(serializer, it) }.getOrNull() }
+    suspend fun <T> get(key: String, serializer: KSerializer<T>): T? {
+        val text = synchronized(this) { entries[key] } ?: return null
+        return withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { JellyfinJson.decodeFromString(serializer, text) }.getOrNull() }
+    }
+
+    /** Keeps [value], shortly: it's packed in the background, and finishes even if the screen that asked is left. */
+    fun <T> put(key: String, serializer: KSerializer<T>, value: T) {
+        val asked = synchronized(this) { generation }
+        packing.launch {
+            val text = JellyfinJson.encodeToString(serializer, value)
+            // A very long list (a whole music library's songs) isn't worth holding; it loads in pages anyway.
+            if (text.length <= MaxEntryChars) store(key, text, asked)
+        }
+    }
 
     @Synchronized
-    fun <T> put(key: String, serializer: KSerializer<T>, value: T) {
-        val text = JellyfinJson.encodeToString(serializer, value)
-        // A very long list (a whole music library's songs) isn't worth holding; it loads in pages anyway.
-        if (text.length > MaxEntryChars) return
+    private fun store(key: String, text: String, asked: Int) {
+        if (asked != generation) return
         entries.put(key, text)?.let { size -= it.length }
         size += text.length
         // The most recently used lists, within reason for a TV box's memory.
@@ -52,6 +68,7 @@ class AccountCache(context: android.content.Context) {
     /** Signing out without switching: nothing is kept. */
     @Synchronized
     fun clear() {
+        generation++
         entries.clear()
         size = 0
     }
@@ -61,7 +78,7 @@ class AccountCache(context: android.content.Context) {
      * file already kept (so lists from an earlier visit stay), and memory is cleared.
      */
     suspend fun saveAndClear(account: String) {
-        val snapshot = synchronized(this) { entries.toMap().also { entries.clear(); size = 0 } }
+        val snapshot = synchronized(this) { entries.toMap().also { generation++; entries.clear(); size = 0 } }
         if (snapshot.isEmpty()) return
         withContext(Dispatchers.IO) {
             runCatching {
@@ -84,6 +101,7 @@ class AccountCache(context: android.content.Context) {
     suspend fun restore(account: String) {
         val restored = withContext(Dispatchers.IO) { read(file(account)) }
         synchronized(this) {
+            generation++
             entries.clear()
             restored?.let { entries.putAll(it) }
             size = entries.values.sumOf { it.length.toLong() }

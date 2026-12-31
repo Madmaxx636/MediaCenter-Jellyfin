@@ -41,7 +41,6 @@ data class BaseItem(
     val isFolder: Boolean = false,
     val userData: UserData? = null,
     val people: List<Person> = emptyList(),
-    val primaryImageAspectRatio: Double? = null,
     // Live TV
     val channelId: String? = null,
     val channelName: String? = null,
@@ -83,7 +82,6 @@ data class BaseItem(
     val start: Instant? by lazy { startDate?.let(::parseInstant) }
     val end: Instant? by lazy { endDate?.let(::parseInstant) }
     val isChannel get() = type == "TvChannel"
-    val isProgram get() = type == "Program"
 
     val isVideo get() = mediaType == "Video" || type in VideoTypes
     val isAudio get() = mediaType == "Audio" || type == "Audio"
@@ -138,7 +136,6 @@ data class Chapter(val startPositionTicks: Long = 0, val name: String? = null) {
 @Serializable
 data class UserData(
     val playbackPositionTicks: Long = 0,
-    val playCount: Int = 0,
     val isFavorite: Boolean = false,
     val played: Boolean = false,
     val unplayedItemCount: Int? = null,
@@ -203,7 +200,6 @@ data class MediaStream(
 @Serializable
 data class ItemsResult(
     val items: List<BaseItem> = emptyList(),
-    val totalRecordCount: Int = 0,
 )
 
 @Serializable
@@ -250,7 +246,6 @@ data class MediaSource(
     val container: String? = null,
     val supportsDirectPlay: Boolean = false,
     val supportsDirectStream: Boolean = false,
-    val supportsTranscoding: Boolean = false,
     val transcodingUrl: String? = null,
     val transcodingSubProtocol: String? = null,
     val liveStreamId: String? = null,

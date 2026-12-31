@@ -47,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -250,10 +249,6 @@ fun WmcTextField(
 fun GlassPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(modifier.aeroGlass(corner = 8.dp, strong = true)) { content() }
 }
-
-@Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier) =
-    WText(text, WmcType.Caption, modifier.fillMaxWidth().padding(vertical = 6.dp), color = Wmc.Accent)
 
 /**
  * A settings row that opens, when focused, into an Aero glass panel holding the

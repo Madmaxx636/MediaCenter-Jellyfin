@@ -568,6 +568,4 @@ class Settings(context: Context) {
             "audio + subtitles" to audioSubtitles, "codecs" to codecs, "live tv" to liveTv, "recording" to recording,
             "pictures" to pictures, "general" to interfaceSettings + listOf(tasksSwitchServer),
         ).flatMap { (section, list) -> list.map { section to it } }
-
-    fun byKey(key: String): Setting<*>? = catalog.firstOrNull { it.second.key == key }?.second
 }
