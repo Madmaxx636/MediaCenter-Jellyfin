@@ -267,6 +267,9 @@ class AppState(private val app: App) {
     /** The TV is at a film's own low refresh rate (24 Hz, say), too few frames for the menus' full animations. */
     var slowScreen by mutableStateOf(false)
 
+    /** The TV is changing to the film's refresh rate with the player in front: the film's held, not paused, under black. */
+    var changingRate by mutableStateOf(false)
+
     /** A slide show is running: the screensaver stays away, as it does from a video. */
     var slideShowOn = false
 

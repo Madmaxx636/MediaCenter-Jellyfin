@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.6
+
+**Fixed**
+- **Going back to a film from the menus** is one smooth move. The menus fade off the picture that's already playing,
+  instead of it cutting to black and starting again. When the TV changes to the film's refresh rate, the picture fades
+  out and back in, and the "paused" display no longer comes up in between.
+
 ## 1.5.5
 
 **Smoother menus while a film or show plays behind them**

@@ -72,7 +72,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.C
 import androidx.media3.common.Player
-import androidx.media3.ui.compose.ContentFrame
 import dev.mediacenter.jf.LocalAppState
 import dev.mediacenter.jf.data.BaseItem
 import dev.mediacenter.jf.data.posterUrl
@@ -142,7 +141,8 @@ fun PlayerScreen() {
             progress.position = p.currentPosition
             progress.duration = p.duration.takeIf { it > 0 } ?: 0L
             progress.buffered = if (p.duration > 0) p.bufferedPosition.toFloat() / p.duration else 0f
-            progress.playing = p.isPlaying
+            // Held while the TV changes refresh rate isn't paused.
+            progress.playing = p.isPlaying || app.changingRate
             progress.buffering = p.playbackState == Player.STATE_BUFFERING
             delay(250)
         }
@@ -243,7 +243,6 @@ fun PlayerScreen() {
     Box(
         Modifier
             .fillMaxSize()
-            .then(if (isVideo) Modifier.background(Color.Black) else Modifier)
             .focusRequester(root)
             .focusable()
             .onPreviewKeyEvent { e ->
@@ -305,7 +304,7 @@ fun PlayerScreen() {
             },
     ) {
         if (isVideo) {
-            ContentFrame(player = pm.player, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            // The picture itself is under every screen (see AppHost), so it carries on between the menus and here.
             val ass by pm.assHandler.collectAsState()
             ass?.let { AssLayer(it, pm.player) }
             SubtitleOverlay(pm, raised = osd)
@@ -329,7 +328,7 @@ fun PlayerScreen() {
             }
             PauseInfo(
                 current, progress, marks,
-                visible = app.settings.pauseInfo.value && !osd && !progress.playing && !progress.buffering &&
+                visible = app.settings.pauseInfo.value && !app.changingRate && !osd && !progress.playing && !progress.buffering &&
                     stillWatching == null && scrubTarget == null && error == null && trackMenu == null && upNext == null && !panel && !current.isLive,
             )
             segment?.let { seg ->

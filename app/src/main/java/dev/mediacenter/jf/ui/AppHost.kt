@@ -157,10 +157,20 @@ private fun Screens() {
     }
     CompositionLocalProvider(LocalInsetPadding provides if (showInset || videoBehind) InsetWidth + 24.dp else 0.dp) {
         Box(Modifier.fillMaxSize()) {
-            if (videoBehind) {
-                ContentFrame(player = app.playback.player, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            // One picture for the player and the menus over it, so going between them never cuts it off.
+            if (videoBehind || (nowPlaying?.isVideo == true && top is PlayerDest)) {
+                val shade = androidx.compose.animation.core.animateFloatAsState(if (videoBehind) 1f else 0f, tween(220), label = "videoShade")
+                val dark = androidx.compose.animation.core.animateFloatAsState(
+                    if (app.changingRate && !videoBehind) 1f else 0f, tween(if (app.changingRate) 180 else 450), label = "videoDark",
+                )
+                Box(Modifier.fillMaxSize().background(Color.Black))
+                ContentFrame(
+                    player = app.playback.player, modifier = Modifier.fillMaxSize().align(Alignment.Center),
+                    contentScale = if (videoBehind) ContentScale.Crop else ContentScale.Fit,
+                )
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha = dark.value }.background(Color.Black))
                 Box(
-                    Modifier.fillMaxSize().background(
+                    Modifier.fillMaxSize().graphicsLayer { alpha = shade.value }.background(
                         Brush.verticalGradient(listOf(Wmc.themed(Color(0xD9020B22)), Wmc.themed(Color(0xA6041A44)), Wmc.themed(Color(0xC0020B22))))
                     )
                 )
@@ -170,7 +180,9 @@ private fun Screens() {
                 targetState = top,
                 contentKey = { it.key },
                 transitionSpec = {
-                    if (dev.mediacenter.jf.ui.theme.Motion.videoActive || initialState is PlayerDest) fadeIn(tween(120)) togetherWith fadeOut(tween(90))
+                    // Into the player, the menus fade off the picture that's already there.
+                    if (targetState is PlayerDest) fadeIn(tween(220)) togetherWith fadeOut(tween(220))
+                    else if (dev.mediacenter.jf.ui.theme.Motion.videoActive || initialState is PlayerDest) fadeIn(tween(120)) togetherWith fadeOut(tween(90))
                     else (fadeIn(tween(260, delayMillis = 60)) + scaleIn(tween(300), initialScale = 0.965f)) togetherWith fadeOut(tween(140))
                 },
                 label = "screens",

@@ -131,7 +131,7 @@ class MainActivity : ComponentActivity() {
      * The menus are drawn at the TV's rate too, and 24 Hz makes them jerky: [inMenus], with the video carrying
      * on behind them, the TV goes back to the rate it had before, unless the film's is quick enough for both.
      */
-    private fun matchFrameRate(fps: Float?, inMenus: Boolean) {
+    private suspend fun matchFrameRate(fps: Float?, inMenus: Boolean) {
         val display = screen() ?: return
         val current = display.mode
         // The mode at this resolution whose rate is closest to a whole multiple of the film's (23.976 → 23.976 Hz rather
@@ -154,7 +154,18 @@ class MainActivity : ComponentActivity() {
         val mode = forMenus ?: wanted
         val modeId = mode?.modeId ?: 0
         if (attrs.preferredDisplayModeId == modeId) return
-        val switching = mode != null && mode.modeId != current.modeId
+        // Watching together, going to the menus and back doesn't hold everyone up.
+        val hold = mode != null && mode.modeId != current.modeId && !(midway && state.playback.group != null)
+        if (hold && !inMenus && (state.playback.player.playWhenReady || holdJob?.isActive == true)) {
+            // The picture fades to black first, so the TV going dark isn't a cut in the middle of it.
+            state.changingRate = true
+            try {
+                kotlinx.coroutines.delay(200)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                state.changingRate = false
+                throw e
+            }
+        }
         AppLog.i(
             "Display",
             when {
@@ -164,8 +175,7 @@ class MainActivity : ComponentActivity() {
             },
         )
         window.attributes = attrs.apply { preferredDisplayModeId = modeId }
-        // Watching together, going to the menus and back doesn't hold everyone up.
-        if (switching && !(midway && state.playback.group != null)) holdWhileSwitching()
+        if (hold) holdWhileSwitching(inPlayer = !inMenus)
     }
 
     /** The mode the TV was in before a film changed it. */
@@ -185,14 +195,18 @@ class MainActivity : ComponentActivity() {
     private var holdJob: kotlinx.coroutines.Job? = null
 
     /** Pauses while the TV changes mode (until it reports the change, at most four seconds), then carries on. */
-    private fun holdWhileSwitching() {
+    private fun holdWhileSwitching(inPlayer: Boolean) {
         val player = state.playback.player
         // Already held by a switch that's still under way: hold on for this one instead.
-        if (!player.playWhenReady && holdJob?.isActive != true) return
+        if (!player.playWhenReady && holdJob?.isActive != true) { state.changingRate = false; return }
         player.playWhenReady = false
+        state.changingRate = inPlayer
         val itemId = state.playback.nowPlaying.value?.item?.id
         holdJob?.cancel()
         holdJob = lifecycleScope.launch {
+            val job = coroutineContext[kotlinx.coroutines.Job]
+            // However this ends, unless another switch has taken over.
+            job?.invokeOnCompletion { if (holdJob === job) state.changingRate = false }
             val displays = getSystemService(android.hardware.display.DisplayManager::class.java)
             val changed = kotlinx.coroutines.CompletableDeferred<Unit>()
             val listener = object : android.hardware.display.DisplayManager.DisplayListener {
