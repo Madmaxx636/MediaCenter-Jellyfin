@@ -101,12 +101,14 @@ internal fun MusicVisualizer(levels: AudioLevels, playing: Boolean, modifier: Mo
  * songs without lyrics.
  */
 @Composable
-internal fun LyricsView(lyrics: Lyrics, positionMs: Long, durationMs: Long, modifier: Modifier = Modifier) {
+internal fun LyricsView(lyrics: Lyrics, position: () -> Long, duration: () -> Long, modifier: Modifier = Modifier) {
     val lines = lyrics.lyrics.takeIf { it.isNotEmpty() } ?: return
-    val current = if (lyrics.timed) {
-        lines.indexOfLast { (it.startMs ?: Long.MAX_VALUE) <= positionMs }.coerceAtLeast(0)
-    } else {
-        if (durationMs > 0) ((positionMs.toFloat() / durationMs) * lines.size).toInt().coerceIn(0, lines.lastIndex) else 0
+    // Changes only from one line to the next.
+    val current by androidx.compose.runtime.remember(lyrics) {
+        androidx.compose.runtime.derivedStateOf {
+            if (lyrics.timed) lines.indexOfLast { (it.startMs ?: Long.MAX_VALUE) <= position() }.coerceAtLeast(0)
+            else if (duration() > 0) ((position().toFloat() / duration()) * lines.size).toInt().coerceIn(0, lines.lastIndex) else 0
+        }
     }
     // A window of lines around the one being sung.
     val from = (current - 2).coerceAtLeast(0)

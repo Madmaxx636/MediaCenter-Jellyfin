@@ -758,6 +758,19 @@ private fun StillWatchingPanel(next: BaseItem, pm: PlaybackManager) {
     }
 }
 
+/** How far through the song is; on its own, so the clock doesn't rebuild the page around it. */
+@Composable
+private fun SongPosition(progress: Progress, marks: List<Float>) {
+    Column {
+        ProgressBar(progress.fraction, Modifier.padding(top = 20.dp), progress.buffered, marks = marks)
+        Row(Modifier.fillMaxWidth()) {
+            WText(formatDuration(progress.position), WmcType.Caption)
+            Box(Modifier.weight(1f))
+            WText(formatDuration(progress.duration), WmcType.Caption)
+        }
+    }
+}
+
 @Composable
 private fun NowPlayingPage(
     np: NowPlaying, pm: PlaybackManager, progress: Progress, playButton: FocusRequester,
@@ -771,7 +784,10 @@ private fun NowPlayingPage(
         value = if (app.settings.lyrics.value) runCatching { repo.lyrics(item.id) }.getOrNull()?.takeIf { it.lyrics.isNotEmpty() } else null
     }
     val book = item.isAudiobook
-    val chapter = if (book) chapters.indexOfLast { it.startMs <= progress.position } else -1
+    // Changes only from one chapter to the next, not with every tick of the clock.
+    val chapter by remember(book, chapters) {
+        androidx.compose.runtime.derivedStateOf { if (book) chapters.indexOfLast { it.startMs <= progress.position } else -1 }
+    }
     if (app.settings.visualizer.value && !book) MusicVisualizer(pm.audioLevels, progress.playing)
     Column(Modifier.fillMaxSize()) {
         TopChrome()
@@ -787,12 +803,7 @@ private fun NowPlayingPage(
                     listOfNotNull("chapter ${chapter + 1} of ${chapters.size}", chapters[chapter].name).joinToString("  ·  "), WmcType.Label, color = Wmc.Text,
                 )
                 else item.album?.let { WText(it, WmcType.Label, color = Wmc.TextFaint) }
-                ProgressBar(progress.fraction, Modifier.padding(top = 20.dp), progress.buffered, marks = marks)
-                Row(Modifier.fillMaxWidth()) {
-                    WText(formatDuration(progress.position), WmcType.Caption)
-                    Box(Modifier.weight(1f))
-                    WText(formatDuration(progress.duration), WmcType.Caption)
-                }
+                SongPosition(progress, marks)
                 Box(Modifier.padding(top = 14.dp)) { TransportStrip(np, pm, progress.playing, playButton) }
                 // Media Center's Now Playing actions.
                 val scope = rememberCoroutineScope()
@@ -834,7 +845,7 @@ private fun NowPlayingPage(
                 val upNext = np.queue.drop(np.index + 1).take(4)
                 val words = lyrics
                 if (words != null) {
-                    LyricsView(words, progress.position, progress.duration, Modifier.padding(top = 22.dp))
+                    LyricsView(words, { progress.position }, { progress.duration }, Modifier.padding(top = 22.dp))
                 } else if (upNext.isNotEmpty()) {
                     WText("up next", WmcType.Label, Modifier.padding(top = 22.dp, bottom = 4.dp), color = Wmc.Accent)
                     upNext.forEachIndexed { i, track ->

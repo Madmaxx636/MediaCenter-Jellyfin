@@ -226,6 +226,8 @@ fun FocusBox(
             .zIndex(if (focused) 2f else if (settling) 1f else 0f)
             .then(
                 if (decorate && artwork) Modifier
+                    // Outside the zoom and lift, so a cover that's still raised knows its true centre.
+                    .onPlaced { here.place = it }
                     // Covers zoom and lift off the grid together, on the same spring.
                     .graphicsLayer {
                         val grow = growing.value
@@ -237,7 +239,6 @@ fun FocusBox(
                     }
                     .focusFrame({ glowing.value }, fill, corner, artwork)
                     .featherOverhang({ growing.value }, { if (scale > 1f) (growing.value - 1f) / (scale - 1f) else glowing.value }, leaving, towards)
-                    .onPlaced { here.place = it }
                 else if (decorate) Modifier.graphicsLayer { scaleX = growing.value; scaleY = growing.value }.focusFrame({ glowing.value }, fill, corner, artwork)
                 else Modifier
             )

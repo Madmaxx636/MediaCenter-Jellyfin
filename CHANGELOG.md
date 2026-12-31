@@ -7,7 +7,7 @@
   where you are, the next ones are made ready before you reach them, and moving the glow and zoom from
   one to another no longer rebuilds the posters.
 - **Moving through** libraries, films, shows and episode lists only updates the details of the title you're
-  on, not the whole page. In the player, the clock no longer refreshes the whole screen four times a second.
+  on, not the whole page. For video and music, the clock no longer refreshes the whole screen four times a second.
 - **Settings, title pages and other glass panels** are easier on the TV's graphics chip.
 - **Updates after this one** can be compiled as they install, so the app is quick from the first start rather
   than once the TV has been idle for a while (Android 9 and later).
