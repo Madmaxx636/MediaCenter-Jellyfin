@@ -395,6 +395,20 @@ class PlaybackManager(
                     .build()
             }
 
+            override fun buildAudioRenderers(
+                context: Context, extensionRendererMode: Int, mediaCodecSelector: MediaCodecSelector, enableDecoderFallback: Boolean,
+                audioSink: AudioSink, eventHandler: android.os.Handler, eventListener: androidx.media3.exoplayer.audio.AudioRendererEventListener,
+                out: ArrayList<Renderer>,
+            ) {
+                val built = ArrayList<Renderer>()
+                super.buildAudioRenderers(context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, audioSink, eventHandler, eventListener, built)
+                built.mapTo(out) {
+                    if (it is androidx.media3.exoplayer.audio.MediaCodecAudioRenderer) {
+                        RoomyAudioRenderer(context, codecAdapterFactory, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink)
+                    } else it
+                }
+            }
+
             override fun buildVideoRenderers(
                 context: Context, extensionRendererMode: Int, mediaCodecSelector: MediaCodecSelector, enableDecoderFallback: Boolean,
                 eventHandler: android.os.Handler, eventListener: androidx.media3.exoplayer.video.VideoRendererEventListener,
@@ -511,6 +525,11 @@ class PlaybackManager(
 
             override fun onAudioSinkError(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, audioSinkError: Exception) {
                 dev.mediacenter.jf.AppLog.w("Player", "Audio output problem: ${audioSinkError.message}")
+            }
+
+            // Media3 carries on after these, so without a line here the log would only show what went wrong later.
+            override fun onAudioCodecError(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, audioCodecError: Exception) {
+                dev.mediacenter.jf.AppLog.w("Player", "Audio decoder problem: $audioCodecError")
             }
         })
         p.addListener(object : Player.Listener {

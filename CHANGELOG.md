@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1
+
+**Fixed**
+- **Films and shows with a high-quality FLAC soundtrack** (24-bit 5.1, common in Blu-ray copies) play as
+  they are. The sound used to jump ahead or playback stopped for several seconds at the start, and then
+  the server had to convert the sound to AAC.
+
 ## 1.5.0
 
 **New**
