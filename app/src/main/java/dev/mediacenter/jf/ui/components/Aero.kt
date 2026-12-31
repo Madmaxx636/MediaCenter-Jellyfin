@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -36,10 +35,10 @@ fun Modifier.aeroGlass(
     // Bumped when this panel's glass bitmap has been drawn in the background, so it's swapped in.
     val ready = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val lastSize = remember { arrayOf(Size.Zero) }
-    val settled = remember { arrayOf(Size.Zero) }
+    val resized = remember { booleanArrayOf(false) }
     // The dark base under the tint, in the wallpaper's colour too.
     val base = Wmc.themed(Color(if (strong) 0xC0041430 else 0x80051838))
-    glassModifier(corner, tint, base, streaks, ready, lastSize, settled)
+    glassModifier(corner, tint, base, streaks, ready, lastSize, resized)
 }
 
 private fun Modifier.glassModifier(
@@ -49,7 +48,7 @@ private fun Modifier.glassModifier(
     streaks: Boolean,
     ready: androidx.compose.runtime.MutableIntState,
     lastSize: Array<Size>,
-    settled: Array<Size>,
+    resized: BooleanArray,
 ): Modifier = drawWithCache {
     ready.intValue // read, so a finished background drawing rebuilds this
     val r = corner.toPx()
@@ -60,27 +59,18 @@ private fun Modifier.glassModifier(
 
     val paint = glassPaint(w, h, r, tint, base, streaks)
 
-    // A large panel is kept as a layer the graphics chip draws once and then reuses. While the panel is changing
-    // size it's drawn directly instead, as a new layer for every step would cost more than it saves.
+    // A large panel that keeps its size is a layer the graphics chip draws once and then reuses. One that grows and
+    // shrinks (settings, as its rows open) is drawn directly: a new layer each time would cost more than it saves.
     val large = w * h >= LayerFrom
     var layer: androidx.compose.ui.graphics.layer.GraphicsLayer? = null
     if (large) {
-        val requested = size
-        if (lastSize[0] == Size.Zero) settled[0] = requested
-        lastSize[0] = requested
-        if (settled[0] == requested) {
+        if (lastSize[0] == Size.Zero || (lastSize[0] == size && !resized[0])) {
             layer = obtainGraphicsLayer().apply {
                 compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
                 record { paint() }
             }
-        } else {
-            settleHandler.postDelayed({
-                if (lastSize[0] == requested && settled[0] != requested) {
-                    settled[0] = requested
-                    ready.intValue++
-                }
-            }, 160)
-        }
+        } else resized[0] = true
+        lastSize[0] = size
     }
 
     // A small panel's glass is drawn once per size into a bitmap, so each frame costs one
@@ -119,15 +109,12 @@ private fun Modifier.glassModifier(
 /** Panels of at least this many pixels are kept as layers; smaller ones, often many alike, share bitmaps. */
 private const val LayerFrom = 160_000f
 
-private val settleHandler = android.os.Handler(android.os.Looper.getMainLooper())
-
 /**
  * The glass under the content, as drawing commands. Built separately for the screen and for the
  * background thread: gradient brushes keep internal state, so each thread gets its own.
  */
 private fun glassPaint(w: Float, h: Float, r: Float, tint: Color, base: Color, streaks: Boolean): androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit {
     val radius = CornerRadius(r)
-    val outline = Path().apply { addRoundRect(RoundRect(0f, 0f, w, h, radius)) }
 
     val body = Brush.verticalGradient(
         0f to tint.copy(alpha = 0.34f),
@@ -135,12 +122,16 @@ private fun glassPaint(w: Float, h: Float, r: Float, tint: Color, base: Color, s
         1f to tint.copy(alpha = 0.30f),
     )
     // The gloss is an ellipse-bottomed band over the top ~45%, like the Aero title bar.
-    val gloss = Path().apply {
+    // Its top corners follow the panel's, so nothing needs clipping to the panel's shape (slow on TV graphics chips).
+    val band = Path().apply {
         moveTo(0f, 0f)
         lineTo(w, 0f)
         lineTo(w, h * 0.38f)
         quadraticTo(w * 0.5f, h * 0.52f, 0f, h * 0.38f)
         close()
+    }
+    val gloss = Path().apply {
+        op(Path().apply { addRoundRect(RoundRect(0f, 0f, w, h, radius)) }, band, androidx.compose.ui.graphics.PathOperation.Intersect)
     }
     val glossBrush = Brush.verticalGradient(listOf(Color(0x4DFFFFFF), Color(0x0FFFFFFF)), startY = 0f, endY = h * 0.5f)
     val streakBrush = Brush.linearGradient(
@@ -158,11 +149,9 @@ private fun glassPaint(w: Float, h: Float, r: Float, tint: Color, base: Color, s
     return {
         drawRoundRect(base, cornerRadius = radius)
         drawRoundRect(body, cornerRadius = radius)
-        clipPath(outline) {
-            drawRect(bottomGlow)
-            if (streaks) drawRect(streakBrush)
-            drawPath(gloss, glossBrush)
-        }
+        drawRoundRect(bottomGlow, cornerRadius = radius)
+        if (streaks) drawRoundRect(streakBrush, cornerRadius = radius)
+        drawPath(gloss, glossBrush)
     }
 }
 

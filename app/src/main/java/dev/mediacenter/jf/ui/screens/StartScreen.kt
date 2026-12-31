@@ -610,7 +610,8 @@ private fun Strip(category: Category, selected: Int, visible: Int, width: androi
 @Composable
 private fun StripTile(item: StripItem, focused: Boolean) {
     val repo = LocalAppState.current.repository
-    val amount by animateFloatAsState(if (focused) 1f else 0f, dev.mediacenter.jf.ui.theme.Motion.spec(tween(200)), label = "tile")
+    val amount = animateFloatAsState(if (focused) 1f else 0f, dev.mediacenter.jf.ui.theme.Motion.spec(tween(200)), label = "tile")
+    val fading by remember { androidx.compose.runtime.derivedStateOf { amount.value > 0f } }
     val scale by animateFloatAsState(if (focused) 1f else 0.92f, dev.mediacenter.jf.ui.theme.Motion.spec(spring(dampingRatio = 0.7f, stiffness = 500f)), label = "tileScale")
     val hasPictures = repo != null && (item.pictures.isNotEmpty() || item.image != null)
     Column(Modifier.requiredWidth(SlotW), horizontalAlignment = Alignment.Start) {
@@ -625,18 +626,18 @@ private fun StripTile(item: StripItem, focused: Boolean) {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .fadeLayer { amount }
-                    .focusFrame(amount, fill = false, corner = 4.dp)
+                    .fadeLayer { amount.value }
+                    .focusFrame({ amount.value }, fill = false, corner = 4.dp)
                     .aeroGlass(corner = 4.dp, tint = Wmc.themed(Color(0xFF5AA8EE))),
             )
             // Media Center's pale picture; where the library's own pictures take over, it fades out for them.
             TileArtwork(
                 item.art, Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 6.dp),
-                alpha = { if (hasPictures) 0.62f * (1f - amount) else 0.62f + 0.38f * amount },
+                alpha = { if (hasPictures) 0.62f * (1f - amount.value) else 0.62f + 0.38f * amount.value },
             )
             // Only composed while focused (or fading), so a strip's pictures load as it's reached.
-            if (hasPictures && (focused || amount > 0f)) {
-                Box(Modifier.fillMaxSize().padding(6.dp).fadeLayer { amount }) {
+            if (hasPictures && (focused || fading)) {
+                Box(Modifier.fillMaxSize().padding(6.dp).fadeLayer { amount.value }) {
                     when {
                         item.image != null -> Artwork(item.image, null, Modifier.fillMaxSize(), corner = 2.dp, showTitle = false)
                         item.layout == TileLayout.Shelf -> CaseShelf(item.pictures, Modifier.fillMaxSize())

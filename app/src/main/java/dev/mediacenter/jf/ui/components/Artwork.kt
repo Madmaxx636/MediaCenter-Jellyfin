@@ -54,6 +54,10 @@ fun Artwork(
     // The tinted placeholder only exists until the image arrives, so a wall of
     // posters doesn't keep laying out hidden titles and icons.
     var loaded by remember(url) { mutableStateOf(false) }
+    // Its title and icon wait a moment: most pictures are here by then, and laying them out only to
+    // take them away again was a good part of the work of opening a library.
+    var slow by remember(url) { mutableStateOf(url == null) }
+    if (url != null) androidx.compose.runtime.LaunchedEffect(url) { kotlinx.coroutines.delay(200); slow = true }
     Box(
         modifier
             .clip(RoundedCornerShape(corner))
@@ -63,7 +67,7 @@ fun Artwork(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        if (!loaded) {
+        if (!loaded && slow) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(8.dp)) {
                 if (glyph != null) GlyphIcon(glyph, size = 30.dp, color = Wmc.TextDim)
                 if (showTitle && title != null) {

@@ -1,5 +1,6 @@
 package dev.mediacenter.jf.ui.screens
 
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -210,7 +211,13 @@ fun CatalogScreen(dest: CatalogDest) {
                 else -> repo.items(base)
             }
         }
-            .onSuccess {
+            .onSuccess { fetched ->
+                // Titles that haven't changed stay the very same ones, so only what's new is built again.
+                val before = items
+                val it = if (before == null) fetched else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    val known = before.associateBy { b -> b.id }
+                    fetched.map { f -> known[f.id]?.takeIf { k -> k == f } ?: f }
+                }
                 items = it
                 dest.shown = cacheKey to it
                 if (dest.focusIndex > it.lastIndex) dest.focusIndex = 0
@@ -482,7 +489,14 @@ private fun CatalogBody(
             val tileH = layout.tile
             val tileW = tileH * 2f / 3f
             val imageHeight = with(LocalDensity.current) { ((tileH.toPx() * 1.15f / 60).toInt() + 1) * 60 }
-            val gridState = rememberLazyGridState(restoreIndex)
+            // The covers just off either side are made ready while nothing else is going on, not as the remote reaches them.
+            val gridState = rememberLazyGridState(remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.25f) }, restoreIndex)
+            // Opening: the covers nearest the cursor first, then a few more each frame, rather than all in one long one.
+            val ready = remember { androidx.compose.runtime.mutableIntStateOf(rows * 2) }
+            LaunchedEffect(Unit) {
+                repeat(12) { androidx.compose.runtime.withFrameNanos { }; ready.intValue += rows }
+                ready.intValue = Int.MAX_VALUE
+            }
             val centered = view == CatalogView.CoversCentered
             val edgeMargin = with(LocalDensity.current) { (tileW * 0.08f + 20.dp + gap).toPx() }
             // "Covers centered" keeps the focused cover in the middle of the screen; the other
@@ -524,7 +538,10 @@ private fun CatalogBody(
                                 onClick = { open(item) }, onLongClick = { app.showItemMenu(item, items, dest.view) }, onFocus = { onFocus(i, item) },
                                 scale = 1.16f, corner = 1.dp, artwork = true,
                                 modifier = Modifier.size(tileW, tileH).then(if (i == restoreIndex) Modifier.focusRequester(restore) else Modifier),
-                            ) { f -> Tile(repo, item, TileShape.Poster, f, imageHeight) }
+                            ) { f ->
+                                val show by remember { androidx.compose.runtime.derivedStateOf { kotlin.math.abs(i - restoreIndex) <= ready.intValue } }
+                                if (show) Tile(repo, item, TileShape.Poster, f, imageHeight)
+                            }
                         }
                     }
                 }

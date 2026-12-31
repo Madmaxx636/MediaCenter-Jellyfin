@@ -26,7 +26,10 @@ import java.net.URL
 import java.security.MessageDigest
 
 /** A newer version of the app on GitHub, and the APK that suits this TV. */
-class AppUpdate(val version: String, val notes: String, val apkUrl: String, val apkName: String, val size: Long, val sumsUrl: String?)
+class AppUpdate(val version: String, val notes: String, val apkUrl: String, val apkName: String, val size: Long, val sumsUrl: String?,
+    /** Which of the app's code Android should compile as it installs, so it's quick from the first start. */
+    val profileUrl: String? = null, val profileName: String? = null,
+)
 
 /**
  * Keeps the app up to date from its GitHub releases: finds a newer version (at most twice a day,
@@ -96,11 +99,17 @@ class Updater(private val context: Context) {
             abis.firstOrNull()?.startsWith("armeabi") == true -> asset("-arm32.apk")
             else -> null
         } ?: asset("-universal.apk") ?: assets.firstOrNull { it.name.endsWith(".apk") } ?: return null
+        val profile = when {
+            Build.VERSION.SDK_INT < 28 -> null
+            Build.VERSION.SDK_INT < 31 -> asset("-profile-android9.dm")
+            else -> asset("-profile.dm")
+        }
         return AppUpdate(
             version = version,
             notes = release["body"]?.jsonPrimitive?.content.orEmpty(),
             apkUrl = apk.url, apkName = apk.name, size = apk["size"]?.jsonPrimitive?.long ?: 0L,
             sumsUrl = asset("SHA256SUMS.txt")?.url,
+            profileUrl = profile?.url, profileName = profile?.name,
         )
     }
 
@@ -111,7 +120,7 @@ class Updater(private val context: Context) {
         try {
             val file = withContext(Dispatchers.IO) { download(update) }
             status = "installing…"
-            withContext(Dispatchers.IO) { startInstall(file) }
+            withContext(Dispatchers.IO) { startInstall(file, profile(update)) }
             // Android's own screen takes over from here (and the app restarts once it's installed).
             status = "confirm on the next screen"
         } catch (e: Exception) {
@@ -166,16 +175,43 @@ class Updater(private val context: Context) {
         return file
     }
 
-    private fun startInstall(file: File) {
+    /** The update's compile profile, if it has one and it's intact. The update goes ahead without it otherwise. */
+    private fun profile(update: AppUpdate): File? {
+        if (prefs.getBoolean("noProfile", false)) return null
+        val url = update.profileUrl ?: return null
+        val sums = update.sumsUrl ?: return null
+        return runCatching {
+            val c = open(url)
+            val bytes = try { c.inputStream.use { it.readBytes() } } finally { c.disconnect() }
+            val expected = get(sums).lineSequence().map { it.trim().split(Regex("\\s+")) }
+                .firstOrNull { it.size >= 2 && it.last().trimStart('*') == update.profileName }?.first()?.lowercase()
+            val actual = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+            if (expected != actual) error("its checksum doesn't match")
+            File(downloads, "update.dm").apply { writeBytes(bytes) }
+        }.onFailure { AppLog.w("Update", "Installing without the compile profile: ${it.message}") }.getOrNull()
+    }
+
+    /** An install failed: if it had a compile profile with it, the next try goes without, in case that was why. */
+    fun installFailed() {
+        if (prefs.getBoolean("sentProfile", false)) prefs.edit { putBoolean("noProfile", true) }
+    }
+
+    private fun startInstall(file: File, profile: File?) {
+        prefs.edit { putBoolean("sentProfile", profile != null) }
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
-            setSize(file.length())
+            setSize(file.length() + (profile?.length() ?: 0L))
         }
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->
             session.openWrite("update.apk", 0, file.length()).use { out ->
                 file.inputStream().use { it.copyTo(out) }
+                session.fsync(out)
+            }
+            // Android pairs it with the APK by name.
+            if (profile != null) session.openWrite("update.dm", 0, profile.length()).use { out ->
+                profile.inputStream().use { it.copyTo(out) }
                 session.fsync(out)
             }
             val intent = Intent(context, UpdateReceiver::class.java).setAction(ActionInstalled)
@@ -256,6 +292,7 @@ class UpdateReceiver : BroadcastReceiver() {
             else -> {
                 val why = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $result"
                 AppLog.w("Update", "Not installed: $why")
+                if (result != PackageInstaller.STATUS_FAILURE_ABORTED) (context.applicationContext as? App)?.state?.updater?.installFailed()
                 (context.applicationContext as? App)?.state?.updater?.status =
                     if (result == PackageInstaller.STATUS_FAILURE_ABORTED) "update cancelled" else "couldn't install: $why"
             }

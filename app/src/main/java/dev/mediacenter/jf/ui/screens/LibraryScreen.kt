@@ -1,5 +1,6 @@
 package dev.mediacenter.jf.ui.screens
 
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -204,7 +205,7 @@ fun LibraryScreen(dest: LibraryDest) {
 /** Where gallery content starts, as a fraction of screen width (Media Center's left margin). */
 private const val GalleryLeft = 0.17f
 
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun Gallery(
     dest: LibraryDest,
@@ -217,7 +218,8 @@ private fun Gallery(
 ) {
     val sounds = LocalAppState.current.sounds
     val shape = if (dest.pivots[dest.pivot].layout == dev.mediacenter.jf.ui.PivotLayout.Text) TileShape.Text else TileShape.of(items)
-    val state = rememberLazyGridState()
+    // The tiles just off either side are made ready while nothing else is going on, not as the remote reaches them.
+    val state = rememberLazyGridState(remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.25f) })
     val jumpRequester = remember { FocusRequester() }
     val jumpTarget = dest.jump
     LaunchedEffect(jumpTarget) {

@@ -1,6 +1,8 @@
 package dev.mediacenter.jf.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -106,9 +108,12 @@ private object FocusedCover {
     var center = Offset.Unspecified
 }
 
-/** A cover's own on-screen centre; a plain holder, since it's only read while drawing. */
+/** Where a cover is on screen; its centre is only worked out when asked for, not for every cover on every step of a scroll. */
 private class CenterHolder {
-    var center = Offset.Unspecified
+    var place: androidx.compose.ui.layout.LayoutCoordinates? = null
+
+    val center: Offset
+        get() = place?.takeIf { it.isAttached }?.let { it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f) } ?: Offset.Unspecified
 }
 
 /** How far a focused cover rises off the grid. */
@@ -195,8 +200,17 @@ fun FocusBox(
     val sounds = LocalAppState.current.sounds
     var focused by remember { mutableStateOf(false) }
     // The glow fades out quicker than it fades in, so a departing cover's frame doesn't linger over its neighbours.
-    val amount by animateFloatAsState(if (focused) 1f else 0f, dev.mediacenter.jf.ui.theme.Motion.spec(tween(if (focused) 160 else 90)), label = "glow")
-    val grow by animateFloatAsState(if (focused) scale else 1f, dev.mediacenter.jf.ui.theme.Motion.spec(spring(dampingRatio = 0.7f, stiffness = 600f)), label = "scale")
+    // Both are read only while drawing, so a moving glow never rebuilds the tile; and a tile that's never been focused
+    // (most of a wall of covers) starts none of the machinery.
+    val glowing = remember { Animatable(0f) }
+    val growing = remember { Animatable(1f) }
+    val everFocused = remember { booleanArrayOf(false) }
+    if (focused) everFocused[0] = true
+    if (everFocused[0]) {
+        LaunchedEffect(focused) { glowing.animateTo(if (focused) 1f else 0f, dev.mediacenter.jf.ui.theme.Motion.spec(tween(if (focused) 160 else 90))) }
+        LaunchedEffect(focused, scale) { growing.animateTo(if (focused) scale else 1f, dev.mediacenter.jf.ui.theme.Motion.spec(spring(dampingRatio = 0.7f, stiffness = 600f))) }
+    }
+    val settling by remember { derivedStateOf { growing.value > 1.001f || glowing.value > 0.01f } }
     // A cover that just lost focus fades its overhang from the first frame, before the
     // newly focused cover (drawn above it) can show a hard edge across it.
     val leaving = { if (focused) 0f else 1f }
@@ -209,20 +223,22 @@ fun FocusBox(
         modifier
             // Stay above the neighbours until fully shrunk back, not just while focused;
             // while settling, the cover turns partly clear (below), then rests behind them.
-            .zIndex(if (focused) 2f else if (grow > 1.001f || amount > 0.01f) 1f else 0f)
+            .zIndex(if (focused) 2f else if (settling) 1f else 0f)
             .then(
                 if (decorate && artwork) Modifier
                     // Covers zoom and lift off the grid together, on the same spring.
                     .graphicsLayer {
+                        val grow = growing.value
+                        val amount = glowing.value
                         scaleX = grow; scaleY = grow
                         translationY = -HoverLift.toPx() * (if (scale > 1f) (grow - 1f) / (scale - 1f) else amount)
                         // Offscreen only while a settling cover fades its overhang.
                         compositingStrategy = if (!focused && grow > 1.001f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
                     }
-                    .focusFrame({ amount }, fill, corner, artwork)
-                    .featherOverhang({ grow }, { if (scale > 1f) (grow - 1f) / (scale - 1f) else amount }, leaving, towards)
-                    .onPlaced { here.center = it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f) }
-                else if (decorate) Modifier.graphicsLayer { scaleX = grow; scaleY = grow }.focusFrame({ amount }, fill, corner, artwork)
+                    .focusFrame({ glowing.value }, fill, corner, artwork)
+                    .featherOverhang({ growing.value }, { if (scale > 1f) (growing.value - 1f) / (scale - 1f) else glowing.value }, leaving, towards)
+                    .onPlaced { here.place = it }
+                else if (decorate) Modifier.graphicsLayer { scaleX = growing.value; scaleY = growing.value }.focusFrame({ glowing.value }, fill, corner, artwork)
                 else Modifier
             )
             .onFocusChanged {

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.4
+
+**Smoother, with every animation and effect as it was**
+- **Film, TV and other galleries** hitch less as they open and scroll. Posters come in a few at a time from
+  where you are, the next ones are made ready before you reach them, and moving the glow and zoom from
+  one to another no longer rebuilds the posters.
+- **Settings, title pages and other glass panels** are easier on the TV's graphics chip.
+- **Updates after this one** can be compiled as they install, so the app is quick from the first start rather
+  than once the TV has been idle for a while (Android 9 and later).
+
+**Added**
+- The log says whether Android has compiled the app yet.
+
 ## 1.5.3
 
 **Fixed**

@@ -1,5 +1,6 @@
 package dev.mediacenter.jf.ui.screens
 
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.focus.focusProperties
 import dev.mediacenter.jf.ui.components.aeroGlass
 import androidx.compose.foundation.background
@@ -200,7 +201,12 @@ private fun CurvedPanel(modifier: Modifier, content: @Composable () -> Unit) {
                 fadeEnd to Wmc.themed(Color(0xD00A2E64)),
                 1f to Wmc.themed(Color(0xEE03153A)),
             )
-            onDrawBehind { drawPath(shape, body) }
+            // Drawn once and kept: it covers most of the screen, and never changes while the page is up.
+            val layer = obtainGraphicsLayer().apply {
+                compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
+                record { drawPath(shape, body) }
+            }
+            onDrawBehind { drawLayer(layer) }
         },
     ) { content() }
 }

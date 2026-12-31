@@ -290,18 +290,19 @@ fun SettingRow(
 
     val expanded = focused || open
     // The whole row (header, description or drop-down) grows slightly and glows, as a single focused tile.
-    val glow by animateFloatAsState(if (expanded) 1f else 0f, dev.mediacenter.jf.ui.theme.Motion.spec(androidx.compose.animation.core.tween(160)), label = "rowGlow")
-    val grow by animateFloatAsState(
+    val glow = animateFloatAsState(if (expanded) 1f else 0f, dev.mediacenter.jf.ui.theme.Motion.spec(androidx.compose.animation.core.tween(160)), label = "rowGlow")
+    val grow = animateFloatAsState(
         if (expanded) 1.015f else 1f,
         dev.mediacenter.jf.ui.theme.Motion.spec(androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 600f)),
         label = "rowScale",
     )
+    val settling by remember { androidx.compose.runtime.derivedStateOf { grow.value > 1.001f || glow.value > 0.01f } }
     Column(
         modifier
             .fillMaxWidth()
-            .zIndex(if (expanded) 2f else if (grow > 1.001f || glow > 0.01f) 1f else 0f)
-            .graphicsLayer { scaleX = grow; scaleY = grow }
-            .focusFrame({ glow }, fill = false, corner = 6.dp)
+            .zIndex(if (expanded) 2f else if (settling) 1f else 0f)
+            .graphicsLayer { scaleX = grow.value; scaleY = grow.value }
+            .focusFrame({ glow.value }, fill = false, corner = 6.dp)
             .onFocusChanged { focused = it.hasFocus }
             .then(if (expanded) Modifier.aeroGlass(corner = 6.dp, tint = Wmc.themed(Color(0xFF4A9BEA))) else Modifier)
             .animateContentSize(dev.mediacenter.jf.ui.theme.Motion.finite(androidx.compose.animation.core.tween(180))),

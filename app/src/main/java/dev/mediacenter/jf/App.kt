@@ -42,8 +42,23 @@ class App : Application(), SingletonImageLoader.Factory {
         dev.mediacenter.jf.playback.DeviceCodecs.init(this)
         dev.mediacenter.jf.playback.AutoTune.init(this)
         state = AppState(this)
+        logCompiled()
         // Draw the backdrop and ribbon glows on a background thread while the intro plays.
         dev.mediacenter.jf.ui.theme.Prewarm.start(this, state.settings.uiScale.value, state.settings.textSize.value)
+    }
+
+    /** Notes whether Android has compiled the app yet: until it has (often a day after an update), everything runs slower. */
+    private fun logCompiled() {
+        Thread({
+            runCatching {
+                val s = androidx.profileinstaller.ProfileVerifier.getCompilationStatusAsync().get(20, java.util.concurrent.TimeUnit.SECONDS)
+                AppLog.i("Perf", when {
+                    s.isCompiledWithProfile -> "Compiled by Android: yes"
+                    s.hasProfileEnqueuedForCompilation() -> "Compiled by Android: not yet, waiting for the TV to be idle (slower until then)"
+                    else -> "Compiled by Android: no (code ${s.profileInstallResultCode})"
+                })
+            }
+        }, "compiled").apply { priority = Thread.MIN_PRIORITY }.start()
     }
 
     override fun newImageLoader(context: PlatformContext) =
