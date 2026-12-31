@@ -99,7 +99,8 @@ fun LibraryScreen(dest: LibraryDest) {
     val pivot = dest.pivot
     val items = dest.cache[pivot]
     var error by remember { mutableStateOf<String?>(null) }
-    var focused by remember { mutableStateOf<BaseItem?>(null) }
+    // Read only by the footer: moving along the gallery mustn't rebuild the page around it.
+    val focused = remember { mutableStateOf<BaseItem?>(null) }
     // Focus the gallery when the screen opens (or is returned to), but not when
     // the user is scrolling through pivots.
     val entered = remember { mutableStateOf(false) }
@@ -186,18 +187,18 @@ fun LibraryScreen(dest: LibraryDest) {
                 items == null -> CenteredBusy()
                 items.isEmpty() -> CenteredMessage("There's nothing here yet")
                 dest.pivots[pivot].layout == dev.mediacenter.jf.ui.PivotLayout.Songs ->
-                    SongList(dest, items, entered, left, onFocused = { focused = it }, onHold = { app.showItemMenu(it, items, dest.view) }) { item ->
+                    SongList(dest, items, entered, left, onFocused = { focused.value = it }, onHold = { app.showItemMenu(it, items, dest.view) }) { item ->
                         app.open(item, items, dest.view)
                     }
                 else -> Gallery(
-                    dest, repo, items, entered, onFocused = { focused = it },
+                    dest, repo, items, entered, onFocused = { focused.value = it },
                     onHold = { app.showItemMenu(it, items, dest.view, dest.pivots[pivot].genreItemType) },
                 ) { item ->
                     app.open(item, items, dest.view, dest.pivots[pivot].genreItemType)
                 }
             }
         }
-        Footer(focused.takeIf { items != null && it in items }, items?.indexOf(focused) ?: -1, items?.size ?: 0, left)
+        FocusedFooter(dest, items, focused, left)
     }
     }
 }
@@ -351,6 +352,14 @@ private fun androidx.compose.foundation.layout.BoxScope.Badges(item: BaseItem) {
     if (!data.played && pct != null && pct > 0) {
         ProgressBar((pct / 100).toFloat(), Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp, vertical = 2.dp), thickness = 3.dp)
     }
+}
+
+/** The footer for whichever title has the cursor; the only part of the page that follows it. */
+@Composable
+private fun FocusedFooter(dest: LibraryDest, items: List<BaseItem>?, focused: androidx.compose.runtime.State<BaseItem?>, left: Dp) {
+    val index = dest.focusIndex
+    val item = items?.getOrNull(index)?.takeIf { it.id == focused.value?.id }
+    Footer(item, if (item != null) index else -1, items?.size ?: 0, left)
 }
 
 @Composable

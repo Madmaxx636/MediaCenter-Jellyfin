@@ -79,7 +79,7 @@ import java.util.Date
  * and what the picture and sound are, in a slim band along the top. It goes by itself.
  */
 @Composable
-internal fun InfoBar(np: NowPlaying, positionMs: Long, durationMs: Long, visible: Boolean, modifier: Modifier = Modifier) {
+internal fun InfoBar(np: NowPlaying, position: () -> Long, duration: () -> Long, visible: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     AnimatedVisibility(
         visible, modifier,
@@ -88,6 +88,9 @@ internal fun InfoBar(np: NowPlaying, positionMs: Long, durationMs: Long, visible
     ) {
         val item = np.item
         val stream = np.stream
+        // Asked for in here, so the clock moving on only rebuilds this bar, and only while it's up.
+        val positionMs = position()
+        val durationMs = duration()
         var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
         LaunchedEffect(Unit) { while (true) { delay(1_000); now = System.currentTimeMillis() } }
         Box(

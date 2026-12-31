@@ -173,7 +173,6 @@ fun CatalogScreen(dest: CatalogDest) {
     fun listKey() = "catalog:${dest.prefKey}:$list:${pick?.value}:$sort:$order"
     var items by remember { mutableStateOf(dest.shown?.takeIf { it.first == listKey() }?.second) }
     var error by remember { mutableStateOf<String?>(null) }
-    var focused by remember { mutableStateOf<BaseItem?>(null) }
     var toolbarFocused by remember { mutableStateOf(false) }
     val firstTool = remember { FocusRequester() }
 
@@ -264,7 +263,7 @@ fun CatalogScreen(dest: CatalogDest) {
                     error != null -> CenteredMessage("Something went wrong", error)
                     current == null -> CenteredBusy()
                     current.isEmpty() -> CenteredMessage("There's nothing here", "Try a different list option.")
-                    else -> CatalogBody(app, repo, dest, view, current, left, onFocused = { focused = it })
+                    else -> CatalogBody(app, repo, dest, view, current, left)
                 }
             }
         }
@@ -425,6 +424,16 @@ private fun rememberDetails(dest: CatalogDest, repo: MediaRepository, item: Base
     return loaded
 }
 
+/** Shows [content] for the title with the cursor (with its overview and cast, where [details] are wanted) and its place in the list. */
+@Composable
+private fun WithFocused(
+    dest: CatalogDest, repo: MediaRepository, focused: androidx.compose.runtime.State<BaseItem?>, details: Boolean = true,
+    content: @Composable (BaseItem?, Int) -> Unit,
+) {
+    val item = focused.value
+    content(if (details) rememberDetails(dest, repo, item) ?: item else item, dest.focusIndex)
+}
+
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun CatalogBody(
@@ -434,19 +443,17 @@ private fun CatalogBody(
     view: CatalogView,
     items: List<BaseItem>,
     left: Dp,
-    onFocused: (BaseItem) -> Unit,
 ) {
-    var focused by remember(items) { mutableStateOf(items.getOrNull(dest.focusIndex)) }
+    // Read only by the details and the footer (WithFocused): moving the cursor mustn't rebuild the wall of covers.
+    val focused = remember(items) { mutableStateOf(items.getOrNull(dest.focusIndex)) }
     val restore = remember { FocusRequester() }
     val restoreIndex = remember(items, view) { dest.focusIndex.coerceIn(0, items.lastIndex) }
     LaunchedEffect(items, view) { restore.focusWhenReady() }
-    val details = rememberDetails(dest, repo, focused)
 
     fun open(item: BaseItem) = app.open(item, items, dest.view)
     val onFocus: (Int, BaseItem) -> Unit = { i, item ->
         dest.focusIndex = i
-        focused = item
-        onFocused(item)
+        focused.value = item
     }
 
     when (view) {
@@ -467,7 +474,9 @@ private fun CatalogBody(
                     }
                 }
             }
-            DetailsPanel(repo, details ?: focused, Modifier.weight(1f).padding(start = 36.dp, top = 12.dp), withCover = true, count = items.size, index = dest.focusIndex)
+            WithFocused(dest, repo, focused) { item, index ->
+                DetailsPanel(repo, item, Modifier.weight(1f).padding(start = 36.dp, top = 12.dp), withCover = true, count = items.size, index = index)
+            }
         }
 
         else -> BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -549,25 +558,25 @@ private fun CatalogBody(
             CompositionLocalProvider(LocalBringIntoViewSpec provides if (centered) centerSpec else edgeSpec) { grid() }
 
             when (view) {
-                CatalogView.CoverStrip -> focused?.let {
-                    StripFooter(it, dest.focusIndex, items.size, Modifier.align(Alignment.BottomStart).padding(start = left, end = ScreenPadH, bottom = 20.dp))
+                CatalogView.CoverStrip -> WithFocused(dest, repo, focused, details = false) { item, index ->
+                    if (item != null) StripFooter(item, index, items.size, Modifier.align(Alignment.BottomStart).padding(start = left, end = ScreenPadH, bottom = 20.dp))
                 }
-                CatalogView.CoversDetails -> DetailsPanel(
-                    repo, details ?: focused,
+                CatalogView.CoversDetails -> WithFocused(dest, repo, focused) { item, index -> DetailsPanel(
+                    repo, item,
                     Modifier.align(Alignment.TopEnd).width(maxWidth * 0.40f).fillMaxHeight().padding(end = ScreenPadH, top = 10.dp, bottom = 24.dp),
-                    withCover = false, count = items.size, index = dest.focusIndex,
-                )
-                CatalogView.CoversCentered -> DetailsPanel(
-                    repo, details ?: focused,
+                    withCover = false, count = items.size, index = index,
+                ) }
+                CatalogView.CoversCentered -> WithFocused(dest, repo, focused) { item, index -> DetailsPanel(
+                    repo, item,
                     Modifier.align(Alignment.Center).offset(x = tileW * 0.62f + 150.dp).width(360.dp)
                         .aeroGlass(corner = 6.dp, strong = true).padding(16.dp),
-                    withCover = false, count = items.size, index = dest.focusIndex, compact = true,
-                )
-                CatalogView.RowDetails -> DetailsPanel(
-                    repo, details ?: focused,
+                    withCover = false, count = items.size, index = index, compact = true,
+                ) }
+                CatalogView.RowDetails -> WithFocused(dest, repo, focused) { item, index -> DetailsPanel(
+                    repo, item,
                     Modifier.align(Alignment.TopStart).fillMaxWidth().height(maxHeight * 0.5f).padding(start = left, end = ScreenPadH, top = 4.dp),
-                    withCover = false, count = items.size, index = dest.focusIndex, wide = true,
-                )
+                    withCover = false, count = items.size, index = index, wide = true,
+                ) }
                 else -> Unit
             }
         }

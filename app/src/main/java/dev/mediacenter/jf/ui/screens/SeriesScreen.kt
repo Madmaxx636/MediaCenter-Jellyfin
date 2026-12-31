@@ -113,7 +113,6 @@ private fun EpisodeBrowser(dest: SeriesDest, episodes: List<BaseItem>, series: B
     val listState = rememberLazyListState()
     val restore = remember { FocusRequester() }
     val restoreIndex = remember(episodes) { dest.episode.coerceIn(0, episodes.lastIndex) }
-    val focused = episodes.getOrNull(dest.episode.coerceIn(0, episodes.lastIndex))
 
     LaunchedEffect(episodes) {
         listState.scrollToItem((restoreIndex - 2).coerceAtLeast(0))
@@ -171,15 +170,18 @@ private fun EpisodeBrowser(dest: SeriesDest, episodes: List<BaseItem>, series: B
                 }
             }
         }
-        Box(Modifier.weight(1f).padding(start = 40.dp, top = 8.dp)) {
-            if (focused != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Artwork(repo.thumbUrl(focused, 480), focused.name, Modifier.size(352.dp, 198.dp), glyph = Glyph.Tv)
-                    WText(focused.name ?: "", WmcType.Heading, Modifier.padding(top = 8.dp))
-                    WText(metaLine(focused), WmcType.Caption, color = Wmc.TextDim)
-                    focused.overview?.let { WText(it, WmcType.Body, maxLines = 6) }
-                }
-            }
-        }
+        FocusedEpisode(dest, episodes, repo, Modifier.weight(1f).padding(start = 40.dp, top = 8.dp))
+    }
+}
+
+/** The episode with the cursor; on its own, so moving down the list doesn't rebuild the list. */
+@Composable
+private fun FocusedEpisode(dest: SeriesDest, episodes: List<BaseItem>, repo: dev.mediacenter.jf.data.MediaRepository, modifier: Modifier) {
+    val focused = episodes.getOrNull(dest.episode.coerceIn(0, episodes.lastIndex)) ?: return Box(modifier) { }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Artwork(repo.thumbUrl(focused, 480), focused.name, Modifier.size(352.dp, 198.dp), glyph = Glyph.Tv)
+        WText(focused.name ?: "", WmcType.Heading, Modifier.padding(top = 8.dp))
+        WText(metaLine(focused), WmcType.Caption, color = Wmc.TextDim)
+        focused.overview?.let { WText(it, WmcType.Body, maxLines = 6) }
     }
 }

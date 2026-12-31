@@ -323,7 +323,7 @@ fun PlayerScreen() {
                 }
             }
             ScrubPreview(scrubTarget, progress, trickplay, Modifier.align(Alignment.BottomCenter), marks)
-            InfoBar(current, progress.position, progress.duration, infoBar && !osd, Modifier.align(Alignment.TopCenter))
+            InfoBar(current, { progress.position }, { progress.duration }, infoBar && !osd, Modifier.align(Alignment.TopCenter))
             if (miniGuide && current.isLive) {
                 MiniGuide(current, pm, Modifier.align(Alignment.BottomCenter)) { miniGuide = false; root.tryFocus() }
             }
