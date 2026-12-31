@@ -108,10 +108,10 @@
             var users = [];
             var scope = '';
 
+            // Safe both between tags and inside a quoted attribute: the settings list comes from any signed-in device.
             function esc(text) {
-                var div = document.createElement('div');
-                div.textContent = text == null ? '' : String(text);
-                return div.innerHTML;
+                return (text == null ? '' : String(text))
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             }
 
             function authHeader() {
@@ -193,8 +193,8 @@
                     return '<div class="mc-notice" data-index="' + i + '">' +
                         '<div class="inputContainer"><input is="emby-input" type="text" class="mc-n-title" label="Title" value="' + esc(n.Title) + '" /></div>' +
                         '<div class="inputContainer"><textarea is="emby-textarea" class="mc-n-text" label="Message" rows="3">' + esc(n.Text) + '</textarea></div>' +
-                        '<div class="inputContainer"><input is="emby-input" type="datetime-local" class="mc-n-from" label="Show from (optional)" value="' + esc(n.StartsAt ? n.StartsAt.substring(0, 16) : '') + '" /></div>' +
-                        '<div class="inputContainer"><input is="emby-input" type="datetime-local" class="mc-n-until" label="Show until (optional)" value="' + esc(n.EndsAt ? n.EndsAt.substring(0, 16) : '') + '" /></div>' +
+                        '<div class="inputContainer"><input is="emby-input" type="datetime-local" class="mc-n-from" label="Show from (optional)" value="' + esc(toLocal(n.StartsAt)) + '" /></div>' +
+                        '<div class="inputContainer"><input is="emby-input" type="datetime-local" class="mc-n-until" label="Show until (optional)" value="' + esc(toLocal(n.EndsAt)) + '" /></div>' +
                         '<div class="selectContainer"><label class="selectLabel">Who sees it (none selected: everyone)</label><select multiple class="mc-n-users" style="width:100%;min-height:5em">' + who + '</select></div>' +
                         '<label><input type="checkbox" class="mc-n-enabled"' + (n.Enabled ? ' checked' : '') + ' /> Showing</label> ' +
                         '<button is="emby-button" type="button" class="raised mc-n-remove"><span>Remove</span></button></div>';
@@ -206,6 +206,13 @@
                         renderNotices();
                     });
                 });
+            }
+
+            /** A saved time (UTC) as the date box wants it: this browser's own time, "2026-12-24T18:00". */
+            function toLocal(iso) {
+                var d = iso ? new Date(iso) : null;
+                if (!d || isNaN(d.getTime())) return '';
+                return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().substring(0, 16);
             }
 
             function toIso(local) {

@@ -133,6 +133,7 @@ public class MediaCenterController : ControllerBase
     /// offers exactly what the app has. Kept from the newest app version that connects.
     /// </summary>
     [HttpPost("Catalog")]
+    [RequestSizeLimit(1024 * 1024)]
     public async Task<ActionResult> PostCatalog()
     {
         using var reader = new StreamReader(Request.Body);
