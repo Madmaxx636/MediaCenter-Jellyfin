@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.0.3.0",
+        "changelog": "Security: a settings list sent by someone with an ordinary account can no longer run script on this page. A notice's dates no longer move by your time zone each time the page is saved.",
+        "targetAbi": "12.1.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Madmaxx636/MediaCenter-Jellyfin/main/plugin/repo/jellyfin-plugin-mediacenter_1.0.3.0.zip",
+        "checksum": "5e3b3abd543f55039fdda5c141e81c61",
+        "timestamp": "2026-12-31T04:49:10Z"
+      },
+      {
         "version": "1.0.2.0",
         "changelog": "Sound, logo and backdrop uploads work from any browser: the plugin now reads what a file is from the file itself instead of trusting the browser's label (Firefox calls .ogg files video/ogg, which 1.0.1 turned away). FLAC sounds are accepted too.",
         "targetAbi": "12.1.0.0",
