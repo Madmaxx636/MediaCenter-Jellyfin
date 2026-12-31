@@ -127,6 +127,9 @@ class Navigator {
     val stack = mutableStateListOf<Destination>(StartDest())
     val current get() = stack.last()
 
+    /** The player fills the screen, or only its queue is open over it. */
+    val playerInFront get() = current is PlayerDest || (current is QueueDest && stack.getOrNull(stack.size - 2) is PlayerDest)
+
     fun push(destination: Destination) {
         stack.add(destination)
     }

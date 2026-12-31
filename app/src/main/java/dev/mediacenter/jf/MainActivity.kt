@@ -1,6 +1,7 @@
 package dev.mediacenter.jf
 
 import android.os.Bundle
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -19,7 +20,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
-            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { state.playback.frameRate.collect { matchFrameRate(it) } }
+            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                kotlinx.coroutines.flow.combine(
+                    state.playback.frameRate,
+                    androidx.compose.runtime.snapshotFlow { state.navigator.playerInFront || !state.settings.smoothMenus.value },
+                ) { fps, forFilm -> fps to forFilm }.collectLatest { (fps, forFilm) ->
+                    // Only once the viewer has settled in the menus: a quick look doesn't switch the TV back and forth.
+                    if (fps != null && !forFilm) kotlinx.coroutines.delay(1_500)
+                    matchFrameRate(fps, inMenus = !forFilm)
+                }
+            }
         }
         // Only as it's first opened: built again (the TV's language changed, say), what it was opened with has been done.
         if (savedInstanceState == null) {
@@ -117,10 +127,12 @@ class MainActivity : ComponentActivity() {
      * resolution whose refresh rate is that rate (or a whole multiple: 23.976 fps on 23.976 or 47.95 Hz,
      * 25 on 50), and goes back to the TV's own choice afterwards. Playback holds still while the TV
      * switches (the screen usually goes dark for a moment), so nothing is missed.
+     *
+     * The menus are drawn at the TV's rate too, and 24 Hz makes them jerky: [inMenus], with the video carrying
+     * on behind them, the TV goes back to the rate it had before, unless the film's is quick enough for both.
      */
-    private fun matchFrameRate(fps: Float?) {
-        @Suppress("DEPRECATION")
-        val display = (if (android.os.Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay) ?: return
+    private fun matchFrameRate(fps: Float?, inMenus: Boolean) {
+        val display = screen() ?: return
         val current = display.mode
         // The mode at this resolution whose rate is closest to a whole multiple of the film's (23.976 → 23.976 Hz rather
         // than 24, 25 → 50 Hz), and the lowest multiple of those.
@@ -133,13 +145,41 @@ class MainActivity : ComponentActivity() {
                 }
                 .minWithOrNull(compareBy<Triple<android.view.Display.Mode, Int, Float>> { it.third }.thenBy { it.second })?.first
         }
-        val modeId = wanted?.modeId ?: 0
         val attrs = window.attributes
+        val midway = attrs.preferredDisplayModeId != 0
+        // Not if it's still at the last film's rate, on its way back.
+        if (!midway && (ownMode == null || current.modeId != filmModeId)) ownMode = current
+        if (wanted != null) filmModeId = wanted.modeId
+        val forMenus = ownMode?.takeIf { inMenus && wanted != null && wanted.refreshRate < SmoothHz && it.refreshRate > wanted.refreshRate }
+        val mode = forMenus ?: wanted
+        val modeId = mode?.modeId ?: 0
         if (attrs.preferredDisplayModeId == modeId) return
-        val switching = wanted != null && wanted.modeId != current.modeId
-        AppLog.i("Display", if (wanted == null) "Back to the TV's own refresh rate" else "Frame rate ${"%.3f".format(fps)}: ${"%.3f".format(wanted.refreshRate)} Hz")
+        val switching = mode != null && mode.modeId != current.modeId
+        AppLog.i(
+            "Display",
+            when {
+                mode == null -> "Back to the TV's own refresh rate"
+                forMenus != null -> "Menus over the video: ${"%.3f".format(mode.refreshRate)} Hz"
+                else -> "Frame rate ${"%.3f".format(fps)}: ${"%.3f".format(mode.refreshRate)} Hz"
+            },
+        )
         window.attributes = attrs.apply { preferredDisplayModeId = modeId }
-        if (switching) holdWhileSwitching()
+        // Watching together, going to the menus and back doesn't hold everyone up.
+        if (switching && !(midway && state.playback.group != null)) holdWhileSwitching()
+    }
+
+    /** The mode the TV was in before a film changed it. */
+    private var ownMode: android.view.Display.Mode? = null
+    private var filmModeId = 0
+
+    @Suppress("DEPRECATION")
+    private fun screen(): android.view.Display? = if (android.os.Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay
+
+    /** Keeps [AppState.slowScreen] up to date with the TV's refresh rate. */
+    private val rateListener = object : android.hardware.display.DisplayManager.DisplayListener {
+        override fun onDisplayChanged(displayId: Int) { state.slowScreen = (screen()?.refreshRate ?: 60f) < SmoothHz }
+        override fun onDisplayAdded(displayId: Int) {}
+        override fun onDisplayRemoved(displayId: Int) {}
     }
 
     private var holdJob: kotlinx.coroutines.Job? = null
@@ -147,7 +187,8 @@ class MainActivity : ComponentActivity() {
     /** Pauses while the TV changes mode (until it reports the change, at most four seconds), then carries on. */
     private fun holdWhileSwitching() {
         val player = state.playback.player
-        if (!player.playWhenReady) return
+        // Already held by a switch that's still under way: hold on for this one instead.
+        if (!player.playWhenReady && holdJob?.isActive != true) return
         player.playWhenReady = false
         val itemId = state.playback.nowPlaying.value?.item?.id
         holdJob?.cancel()
@@ -176,6 +217,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        getSystemService(android.hardware.display.DisplayManager::class.java).registerDisplayListener(rateListener, null)
+        rateListener.onDisplayChanged(0)
         state.onBack()
         state.remote.foreground = true
         state.remote.pressKey = { code -> dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code)); dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code)) }
@@ -183,6 +226,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        getSystemService(android.hardware.display.DisplayManager::class.java).unregisterDisplayListener(rateListener)
         if (!isChangingConfigurations) state.onAway()
         state.remote.pressKey = null
         if (!isChangingConfigurations) state.remote.foreground = false
@@ -195,5 +239,10 @@ class MainActivity : ComponentActivity() {
             // Once the server has heard where playback stopped.
             state.refreshHomeRow(afterMs = 2_000)
         }
+    }
+
+    private companion object {
+        /** From this refresh rate up, menus move smoothly. */
+        const val SmoothHz = 45f
     }
 }

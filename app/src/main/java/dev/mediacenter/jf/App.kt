@@ -264,6 +264,9 @@ class AppState(private val app: App) {
     /** A short confirmation along the bottom of the screen ("Added … to the queue"). */
     var toast by mutableStateOf<String?>(null)
 
+    /** The TV is at a film's own low refresh rate (24 Hz, say), too few frames for the menus' full animations. */
+    var slowScreen by mutableStateOf(false)
+
     /** A slide show is running: the screensaver stays away, as it does from a video. */
     var slideShowOn = false
 

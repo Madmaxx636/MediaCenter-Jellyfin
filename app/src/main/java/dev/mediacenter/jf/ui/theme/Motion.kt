@@ -8,9 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * While a video is playing (full screen or behind the menus), menu animations
+ * Over a full-screen video, and while the TV is at a film's own 24 Hz or so, animations
  * switch to short, simple tweens so the GPU stays free for decoding and frames
- * aren't dropped. With no video, the full springs and fades are used.
+ * aren't dropped. Everywhere else, the menus over a video included, the full springs and fades are used.
  */
 object Motion {
     var videoActive by mutableStateOf(false)

@@ -880,3 +880,5 @@ saltar avance
 saltar anuncios
 saltar
 Este canal ha dejado de emitir. Prueba con otro o vuelve más tarde.
+menús fluidos sobre el vídeo
+Con la frecuencia de imagen igualada, la baja frecuencia de una película hace que los menús vayan a saltos mientras se reproduce detrás. Esto devuelve el televisor a su propia frecuencia mientras estás en los menús, y a la de la película cuando vuelves a ella. La pantalla puede oscurecerse un momento cada vez.

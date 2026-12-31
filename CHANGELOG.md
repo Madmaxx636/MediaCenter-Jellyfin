@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.5
+
+**Smoother menus while a film or show plays behind them**
+- With "match frame rate" on, the TV stayed at the film's 24 frames a second after you left the player, and the menus
+  with it. The TV now goes back to its own rate a moment after you leave, and to the film's when you return. The
+  screen may go dark for a moment each time; to keep the film's rate throughout, turn off "smooth menus over video"
+  in settings › playback.
+- The menus keep their full animations over a video, instead of short ones.
+
+**Changed**
+- The smoothness report in the log counts the menus over a video separately, and no longer misses some slow frames.
+
 ## 1.5.4
 
 **Smoother, with every animation and effect as it was**

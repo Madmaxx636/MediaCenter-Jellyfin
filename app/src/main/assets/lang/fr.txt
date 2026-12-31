@@ -880,3 +880,5 @@ passer l'aperçu
 passer la publicité
 passer
 Cette chaîne n’émet plus. Essayez-en une autre ou revenez plus tard.
+menus fluides sur la vidéo
+Quand la fréquence d'image est adaptée, la faible fréquence d'un film rend les menus saccadés pendant qu'il passe derrière. Ceci remet le téléviseur à sa propre fréquence tant que vous êtes dans les menus, et à celle du film quand vous y revenez. L'écran peut s'assombrir un instant à chaque fois.

@@ -880,3 +880,5 @@ skip preview
 skip advert
 skip
 This channel has stopped sending. Try another, or come back to it later.
+smooth menus over video
+With match frame rate on, a film's low rate makes the menus jerky while it plays behind them. This puts the TV back to its own rate while you're in the menus, and to the film's when you go back to it. The screen may go dark for a moment each time.

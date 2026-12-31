@@ -62,7 +62,8 @@ object FrameStats {
             missed += dropped
             val t = tallies.getOrPut(screen) { Tally() }
             t.frames++
-            if (total > due) {
+            // When the app falls behind, Android moves the time a frame is due; one this slow is late whatever it says.
+            if (total > due || timing.total >= 100) {
                 t.late++
                 if (waiting + app > total / 2) t.byApp++
             }

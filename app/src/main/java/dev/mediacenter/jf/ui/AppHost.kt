@@ -77,14 +77,18 @@ fun AppHost() {
         dev.mediacenter.jf.ui.screens.PinPromptHost()
         dev.mediacenter.jf.ui.screens.ReminderHost()
         // Which screen is in front, for counting its late frames.
-        LaunchedEffect(Unit) {
+        val playing by app.playback.nowPlaying.collectAsState()
+        val video = playing?.isVideo == true
+        LaunchedEffect(video) {
             androidx.compose.runtime.snapshotFlow {
                 when {
                     app.screensaver -> "Screensaver"
                     !app.introShown && app.settings.intro.value -> "Intro"
                     app.repository == null -> "Sign-in"
                     app.locked -> "Lock"
-                    else -> app.navigator.current::class.simpleName?.removeSuffix("Dest") ?: "Other"
+                    else -> app.navigator.current::class.simpleName?.removeSuffix("Dest").orEmpty() +
+                        // Counted apart: there's more to draw, and the TV may be at the film's rate.
+                        if (video && !app.navigator.playerInFront) " over video" else ""
                 }
             }.collect { dev.mediacenter.jf.FrameStats.showing = it }
         }
@@ -125,7 +129,7 @@ private fun Screens() {
     // Video carries on full-screen behind the menus (as in Media Center); music gets the corner window.
     val videoBehind = browsing && nowPlaying?.isVideo == true && app.settings.backgroundVideo.value
     val showInset = browsing && !videoBehind
-    val videoActive = nowPlaying?.isVideo == true
+    val videoActive = nowPlaying?.isVideo == true && (nav.playerInFront || app.slowScreen)
     if (dev.mediacenter.jf.ui.theme.Motion.videoActive != videoActive) dev.mediacenter.jf.ui.theme.Motion.videoActive = videoActive
 
     // How long each screen takes to show its first frame, noted in the log when slow (for tuning on TV chips).
@@ -166,7 +170,7 @@ private fun Screens() {
                 targetState = top,
                 contentKey = { it.key },
                 transitionSpec = {
-                    if (dev.mediacenter.jf.ui.theme.Motion.videoActive) fadeIn(tween(120)) togetherWith fadeOut(tween(90))
+                    if (dev.mediacenter.jf.ui.theme.Motion.videoActive || initialState is PlayerDest) fadeIn(tween(120)) togetherWith fadeOut(tween(90))
                     else (fadeIn(tween(260, delayMillis = 60)) + scaleIn(tween(300), initialScale = 0.965f)) togetherWith fadeOut(tween(140))
                 },
                 label = "screens",

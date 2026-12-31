@@ -880,3 +880,5 @@ Vorschau überspringen
 Werbung überspringen
 überspringen
 Dieser Sender sendet nicht mehr. Versuche einen anderen oder komm später zurück.
+flüssige Menüs über dem Video
+Bei angepasster Bildrate ruckeln die Menüs, während ein Film mit niedriger Bildrate dahinter läuft. Damit wechselt der Fernseher in den Menüs zu seiner eigenen Rate zurück und zur Rate des Films, wenn du zu ihm zurückkehrst. Der Bildschirm kann dabei jedes Mal kurz dunkel werden.

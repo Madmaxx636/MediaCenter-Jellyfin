@@ -409,6 +409,12 @@ class Settings(context: Context) {
             "The screen may go dark for a moment as the TV switches. Only where the TV offers that rate at the same resolution.",
         true,
     )
+    val smoothMenus = onOff(
+        "smooth_menus", "smooth menus over video",
+        "With match frame rate on, a film's low rate makes the menus jerky while it plays behind them. This puts the TV back to its own rate while you're in the menus, and to the film's when you go back to it. " +
+            "The screen may go dark for a moment each time.",
+        true,
+    )
     val styledSubtitles = onOff(
         "styled_subtitles", "styled subtitles",
         "Shows ASS/SSA subtitles (common with anime) with their own fonts, colours and positions. Off shows them as plain text.", true,
@@ -431,7 +437,7 @@ class Settings(context: Context) {
         "mini_guide", "mini guide",
         "While watching live TV, OK brings up Media Center's mini guide: what's on now and next on each channel, without leaving the picture.", true,
     )
-    val playback get() = listOf(maxBitrate, maxResolution, directPlay, surround, matchFrameRate, autoplayNext, upNextLead, nextCountdown, stillWatching, trickplay, sleepTimer)
+    val playback get() = listOf(maxBitrate, maxResolution, directPlay, surround, matchFrameRate, smoothMenus, autoplayNext, upNextLead, nextCountdown, stillWatching, trickplay, sleepTimer)
     val playerControls get() = listOf(okPauses, arrowSkip, replaySeconds, skipSeconds, controlsAtStart, upForInfo, pauseInfo, downForTracks, replaySubtitles)
     val skipping get() = listOf(skipIntro, skipCredits, skipCommercials, skipRecaps)
     val audioSubtitles get() = listOf(audioLanguage, subtitleMode, subtitleLanguage, subtitleSize, subtitleBackground, styledSubtitles, rememberTracks, nightMode, evenVolume)
