@@ -10,6 +10,10 @@
 - **Playback that stands still for another reason** is started again as it is, before the server is asked to
   convert anything.
 
+**Added**
+- **A smoothness report in the log** you can send from settings › about: for each screen, how many frames
+  were late and the longest one. It's only counted in memory, and only leaves the TV when you send the log.
+
 ## 1.5.2
 
 **Faster and smoother**

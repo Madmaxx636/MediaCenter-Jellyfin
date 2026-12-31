@@ -76,6 +76,18 @@ fun AppHost() {
         dev.mediacenter.jf.ui.screens.TextPromptHost()
         dev.mediacenter.jf.ui.screens.PinPromptHost()
         dev.mediacenter.jf.ui.screens.ReminderHost()
+        // Which screen is in front, for counting its late frames.
+        LaunchedEffect(Unit) {
+            androidx.compose.runtime.snapshotFlow {
+                when {
+                    app.screensaver -> "Screensaver"
+                    !app.introShown && app.settings.intro.value -> "Intro"
+                    app.repository == null -> "Sign-in"
+                    app.locked -> "Lock"
+                    else -> app.navigator.current::class.simpleName?.removeSuffix("Dest") ?: "Other"
+                }
+            }.collect { dev.mediacenter.jf.FrameStats.showing = it }
+        }
         // The screensaver, over everything, after the idle time set in settings (not while a video plays).
         LaunchedEffect(Unit) {
             while (true) {

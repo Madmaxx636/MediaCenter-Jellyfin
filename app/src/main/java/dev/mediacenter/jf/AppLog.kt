@@ -74,6 +74,9 @@ object AppLog {
             appendLine(sanitize(it.readText()))
         }
         appendLine()
+        appendLine("===== Smoothness =====")
+        appendLine(FrameStats.report())
+        appendLine()
         appendLine("===== Recent log =====")
         lines.forEach(::appendLine)
     }

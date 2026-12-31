@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
         openHomeRow(intent)
         // Android plays its own click and D-pad sounds on views; turn those off so only ours play.
         window.decorView.isSoundEffectsEnabled = false
+        FrameStats.watch(window)
         setContent {
             val composeView = androidx.compose.ui.platform.LocalView.current
             androidx.compose.runtime.SideEffect { composeView.isSoundEffectsEnabled = false }
