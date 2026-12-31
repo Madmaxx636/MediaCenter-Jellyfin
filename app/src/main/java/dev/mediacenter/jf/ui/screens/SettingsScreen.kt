@@ -228,7 +228,7 @@ private fun CodecsSection(app: AppState) {
         if (caps.passthroughAudio.isEmpty()) " Nothing connected here takes Dolby or DTS as-is right now." else "",
         onChange = { app.playback.rebuildPlayer() },
     )
-    CodecSwitch(s.hiResAudio, "", onChange = { app.playback.rebuildPlayer() })
+    CodecSwitch(s.hiResAudio, "", onChange = { app.playback.retryHighResolution(); app.playback.rebuildPlayer() })
     CodecSwitch(s.losslessConversions, "")
 }
 

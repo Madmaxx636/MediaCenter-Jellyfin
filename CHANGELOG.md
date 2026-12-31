@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.3
+
+**Fixed**
+- **A freeze of about ten seconds at the start** of films and shows with 24-bit surround sound, on TVs and
+  boxes that accept high-resolution sound but never play it. The app now notices within a few seconds, plays
+  the same surround sound in 16-bit, and starts that way from then on. To try high-resolution sound again,
+  switch it off and on in settings.
+- **Playback that stands still for another reason** is started again as it is, before the server is asked to
+  convert anything.
+
 ## 1.5.2
 
 **Faster and smoother**

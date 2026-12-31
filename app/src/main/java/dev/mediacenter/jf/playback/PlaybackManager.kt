@@ -124,6 +124,54 @@ class PlaybackManager(
     /** Soundtracks (e.g. "flac/6") this TV has failed to play as-is, and the sound they start in from then on. */
     private val soundFallbacks = mutableMapOf<String, Attempt>()
 
+    /**
+     * Outputs that took high-resolution sound and then stood still, by where the sound goes and its channels
+     * ("HDMI/6"). Kept on the TV: they start in plain sound from then on, rather than freezing each time to find out.
+     */
+    private val stalls by lazy { context.applicationContext.getSharedPreferences("sound", Context.MODE_PRIVATE) }
+
+    private fun stallKey(stream: Stream) = "stalls_${AutoTune.device.outputName}/${stream.audioKey?.substringAfterLast('/') ?: 0}"
+
+    /** High-resolution sound was switched off or on in settings: it gets a fresh chance. */
+    fun retryHighResolution() {
+        stalls.edit().clear().apply()
+        soundFallbacks.clear()
+    }
+
+    /** Where playback stood when it was last seen to move, and when that was, while high-resolution sound plays. */
+    private var movedTo = -1L
+    private var movedAt = 0L
+
+    /** Whether the current item has been started again after standing still. */
+    private var stallRetried = false
+
+    /**
+     * High-resolution sound that some TVs' audio drivers accept and then never play: nothing moves, picture
+     * included. The player itself only gives up after ten seconds; this moves on to plain sound sooner.
+     */
+    private fun checkSoundStalled() {
+        val np = _nowPlaying.value ?: return
+        val now = SystemClock.elapsedRealtime()
+        val position = player.currentPosition
+        if (outputEncoding != C.ENCODING_PCM_FLOAT || plainAudio || !player.isPlaying || position != movedTo) {
+            movedTo = position
+            movedAt = now
+            return
+        }
+        if (now - movedAt < 3_500) return
+        movedAt = now
+        dev.mediacenter.jf.AppLog.w("Player", "High-resolution sound isn't playing (stood still at $position ms)")
+        rememberStall(np)
+        recover(np, ErrorSide.Unknown)
+    }
+
+    private fun rememberStall(np: NowPlaying) {
+        np.stream?.let { stalls.edit().putBoolean(stallKey(it), true).apply() }
+    }
+
+    private fun stoodStill(error: PlaybackException) = generateSequence<Throwable>(error) { it.cause }
+        .any { it is androidx.media3.common.util.StuckPlayerException && it.stuckType == androidx.media3.common.util.StuckPlayerException.STUCK_PLAYING_NO_PROGRESS }
+
     /** The output encoding of the current item's sound, once it's started (for choosing a fallback). */
     private var outputEncoding = C.ENCODING_INVALID
 
@@ -581,6 +629,16 @@ class PlaybackManager(
                     dev.mediacenter.jf.AppLog.w("Player", "Network problem; trying again")
                     load(current.index, player.currentPosition * BaseItem.TicksPerMs, lastMode, fallback = true)
                     return
+                }
+                if (stoodStill(error)) {
+                    if (outputEncoding == C.ENCODING_PCM_FLOAT && !plainAudio) rememberStall(current)
+                    else if (!stallRetried) {
+                        // Not down to high-resolution sound: often the TV was still settling (a change of refresh rate).
+                        stallRetried = true
+                        dev.mediacenter.jf.AppLog.w("Player", "Playback stood still; starting it again")
+                        load(current.index, player.currentPosition * BaseItem.TicksPerMs, lastMode, fallback = true)
+                        return
+                    }
                 }
                 // Unexpected errors don't say where they came from: log where, for the box's logcat.
                 if (error.errorCode == PlaybackException.ERROR_CODE_FAILED_RUNTIME_CHECK || error.errorCode == PlaybackException.ERROR_CODE_UNSPECIFIED) {
@@ -1079,6 +1137,7 @@ class PlaybackManager(
             compatibleAudio = false
             plainAudio = false
             networkRetried = false
+            stallRetried = false
             liveRetunes = 0
         }
         outputEncoding = C.ENCODING_INVALID
@@ -1106,6 +1165,10 @@ class PlaybackManager(
                 if (known != null && !stream.isTranscode && attempt < known) {
                     dev.mediacenter.jf.AppLog.i("Player", "Using ${if (known == Attempt.PlainSound) "plain" else "compatible"} sound for ${stream.audioKey} (failed as it is earlier)")
                     if (known == Attempt.PlainSound) plainAudio = true else compatibleAudio = true
+                }
+                if (!stream.isTranscode && settings.hiResAudio.value && !plainAudio && !compatibleAudio && stalls.getBoolean(stallKey(stream), false)) {
+                    dev.mediacenter.jf.AppLog.i("Player", "Using plain sound: high-resolution sound stood still on this output before")
+                    plainAudio = true
                 }
                 ensurePlayerSetup()
                 dev.mediacenter.jf.AppLog.i(
@@ -1238,6 +1301,7 @@ class PlaybackManager(
         monitorJob = scope.launch {
             while (isActive) {
                 delay(400)
+                checkSoundStalled()
                 checkSegments()
                 checkUpNextEarly()
                 checkSleep()
